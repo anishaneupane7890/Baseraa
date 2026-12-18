@@ -22,7 +22,9 @@ import {
 } from "./shared";
 
 export const ModerateListingInputSchema = t.Object({
-  status: t.UnionEnum(["approved", "rejected"] as const),
+  status: t.UnionEnum(["approved", "rejected"] as const, {
+    default: undefined,
+  }),
 });
 export type ModerateListingInput = Static<typeof ModerateListingInputSchema>;
 

@@ -217,6 +217,7 @@ describe("db typebox enums (t.UnionEnum)", () => {
         "UnionEnum",
       );
       expect(schema.enum).toBe(values);
+      expect(schema.default).toBeUndefined();
       const compiled = TypeCompiler.Compile(schema);
       for (const val of values) {
         expect(compiled.Check(val)).toBe(true);

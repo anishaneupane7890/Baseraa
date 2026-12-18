@@ -176,7 +176,9 @@ export const SearchListingsFilterSchema = t.Object({
     }),
   ),
   sortBy: t.Optional(
-    t.UnionEnum(["newest", "price_asc", "price_desc"] as const),
+    t.UnionEnum(["newest", "price_asc", "price_desc"] as const, {
+      default: undefined,
+    }),
   ),
   page: t.Optional(t.Integer({ minimum: 1 })),
   pageSize: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),

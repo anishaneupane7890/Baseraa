@@ -1,15 +1,47 @@
-# Elysia with Bun runtime
+# Baseraa Backend (Bun + ElysiaJS + Drizzle ORM + PostgreSQL)
 
-## Getting Started
-To get started with this template, simply paste this command into your terminal:
+HTTP API and domain service backend for **Baseraa** (buying, selling, and renting homes, land, and apartments with escrow booking reservations, ultimatum deadlines, site-visit appointments, wishlists, mortgage quotes, and market news).
+
+## Scripts
+
 ```bash
-bun create elysia ./elysia-example
+bun run dev        # Start Elysia server with watch mode
+bun test           # Run TypeBox, service, and HTTP route integration tests (PGlite)
+bun run typecheck  # TypeScript check (tsc --noEmit)
+bun run db:check   # Validate Drizzle migrations & schema snapshots
+bun run db:migrate # Run migrations against DATABASE_URL
 ```
 
-## Development
-To start the development server run:
-```bash
-bun run dev
-```
+## Environment Variables (`.env`)
 
-Open http://localhost:3000/ with your browser to see the result.
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | — | PostgreSQL connection string (`postgres://...`) |
+| `PORT` | `3001` | HTTP server port (`frontend/` defaults to `3000`) |
+| `HOSTNAME` | `0.0.0.0` | Network interface bind address |
+| `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated allowed origins (with credentials) |
+| `SESSION_COOKIE_NAME` | `baseraa_session` | `HttpOnly` cookie name for browser sessions |
+| `UPLOAD_DIR` | `""` | Local disk directory for uploads; uses in-memory storage when empty |
+| `ESCROW_SWEEP_INTERVAL_MS` | `60000` | Background interval to expire overdue seller ultimatums (`0` disables) |
+
+## Authentication & Error Format
+
+- **Dual Session Transport**: `POST /api/v1/auth/register` and `POST /api/v1/auth/login` return `sessionToken` + `session` (without `tokenHash`) and set an `HttpOnly`, `SameSite=Lax` cookie (`baseraa_session`). Protected routes accept `Authorization: Bearer <token>` first, then the cookie.
+- **Unified User Account**: All regular accounts register with `role = 'user'` (`BSR-ACC-*`). Any `'user'` can act as buyer on other listings and seller on their own listings.
+- **Error Envelope**: All HTTP errors return `{ "error": { "code": "...", "message": "...", "details?": { ... } } }` with status codes mapped from `ServiceError` (`401`, `403`, `404`, `409`, `410`, `412`, `422`), `400` (`PARSE_ERROR`), and `500` (`INTERNAL_ERROR`).
+
+## API Endpoints (`/api/v1`)
+
+| Group | Endpoints |
+| :--- | :--- |
+| **Health & Media** | `GET /health`, `GET /api/v1/health`, `POST /api/v1/media/upload`, `GET /uploads/*` |
+| **Auth** | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/sessions/revoke-all`, `POST /auth/password/change`, `POST /auth/password/forgot`, `POST /auth/password/reset`, `POST /auth/admin/bootstrap` |
+| **Users** | `GET /users/me`, `PATCH /users/me`, `DELETE /users/me`, `GET /users/:id`, `PATCH /users/:id`, `DELETE /users/:id`, `POST /users/:id/sessions/revoke-all` |
+| **Properties & Media** | `GET /properties`, `GET /properties/mine`, `POST /properties`, `GET /properties/:idOrSlug`, `PATCH /properties/:id`, `DELETE /properties/:id`, `GET /properties/:propertyId/media`, `POST /properties/:propertyId/media`, `POST /properties/:propertyId/media/upload`, `PUT /properties/:propertyId/media/reorder`, `POST /properties/:propertyId/media/:mediaId/primary`, `PATCH /properties/:propertyId/media/:mediaId`, `DELETE /properties/:propertyId/media/:mediaId` |
+| **Wishlists** | `GET /wishlists`, `GET /wishlists/:propertyId/status`, `PUT /wishlists/:propertyId`, `POST /wishlists/:propertyId/toggle`, `DELETE /wishlists/:propertyId` |
+| **Appointments** | `POST /appointments`, `GET /appointments/buyer`, `GET /appointments/seller`, `PATCH /appointments/:id/decision`, `POST /appointments/:id/cancel` |
+| **Escrow** | `POST /escrow/bookings`, `GET /escrow/bookings/buyer`, `GET /escrow/bookings/seller`, `GET /escrow/bookings/:id`, `POST /escrow/bookings/:id/cancel`, `POST /escrow/bookings/:id/verify-fee`, `POST /escrow/bookings/:id/seller-decision`, `POST /escrow/bookings/:id/full-payment`, `POST /escrow/bookings/:id/verify-full-payment`, `POST /escrow/bookings/:id/confirm-transfer`, `POST /escrow/bookings/:id/release-payout`, `POST /escrow/bookings/:id/refund` |
+| **Mortgage** | `POST /mortgage/quote`, `GET /mortgage/analyses`, `POST /mortgage/analyses`, `GET /mortgage/analyses/:id`, `PATCH /mortgage/analyses/:id`, `DELETE /mortgage/analyses/:id` |
+| **Blog** | `GET /blog/posts`, `GET /blog/posts/featured`, `GET /blog/posts/:slug` |
+| **Dashboards** | `GET /dashboards/me` |
+| **Admin** | `GET /admin/dashboard`, `POST /admin/accounts`, `GET /admin/users`, `PATCH /admin/users/:id/verified`, `GET /admin/properties/moderation-queue`, `PATCH /admin/properties/:id/moderation`, `PATCH /admin/properties/:id/title-verified`, `PATCH /admin/properties/:id/featured`, `GET /admin/escrow/bookings`, `POST /admin/escrow/sweep-expired`, `GET /admin/blog/posts`, `POST /admin/blog/posts`, `PATCH /admin/blog/posts/:id`, `POST /admin/blog/posts/:id/publish`, `POST /admin/blog/posts/:id/unpublish`, `PATCH /admin/blog/posts/:id/featured`, `DELETE /admin/blog/posts/:id` |

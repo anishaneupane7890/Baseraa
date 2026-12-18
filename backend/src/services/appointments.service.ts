@@ -41,7 +41,9 @@ export type ScheduleAppointmentInput = Static<
 >;
 
 export const DecideAppointmentInputSchema = t.Object({
-  status: t.UnionEnum(["approved", "rejected"] as const),
+  status: t.UnionEnum(["approved", "rejected"] as const, {
+    default: undefined,
+  }),
 });
 export type DecideAppointmentInput = Static<typeof DecideAppointmentInputSchema>;
 

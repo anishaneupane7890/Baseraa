@@ -50,12 +50,16 @@ export const CreateBookingInputSchema = t.Object({
 export type CreateBookingInput = Static<typeof CreateBookingInputSchema>;
 
 export const VerifyTransferInputSchema = t.Object({
-  status: t.UnionEnum(["verified", "failed"] as const),
+  status: t.UnionEnum(["verified", "failed"] as const, {
+    default: undefined,
+  }),
 });
 export type VerifyTransferInput = Static<typeof VerifyTransferInputSchema>;
 
 export const SellerDecideBookingInputSchema = t.Object({
-  decision: t.UnionEnum(["approved", "rejected"] as const),
+  decision: t.UnionEnum(["approved", "rejected"] as const, {
+    default: undefined,
+  }),
   ultimatumDeadlineAt: t.Optional(t.Date()),
 });
 export type SellerDecideBookingInput = Static<
