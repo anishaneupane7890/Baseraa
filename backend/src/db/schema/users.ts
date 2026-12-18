@@ -45,7 +45,7 @@ export const users = pgTable(
     check("ck_users_email_lower", sql`${t.email} = lower(${t.email})`),
     check(
       "ck_users_account_code_role",
-      sql`(${t.role} = 'buyer' AND ${t.accountCode} ~ '^BSR-ACC-[0-9]{4,}$') OR (${t.role} = 'seller' AND ${t.accountCode} ~ '^BSR-SLR-[0-9]{4,}$') OR (${t.role} = 'admin' AND ${t.accountCode} ~ '^BSR-ADM-[0-9]{4,}$')`,
+      sql`(${t.role} = 'user' AND ${t.accountCode} ~ '^BSR-ACC-[0-9]{4,}$') OR (${t.role} = 'admin' AND ${t.accountCode} ~ '^BSR-ADM-[0-9]{4,}$')`,
     ),
     check(
       "ck_users_whatsapp_e164",

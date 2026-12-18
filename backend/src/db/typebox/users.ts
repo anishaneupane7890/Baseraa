@@ -18,7 +18,7 @@ export const UserSelectSchema = t.Object({
   accountCode: t.String({
     minLength: 1,
     maxLength: 20,
-    pattern: "^BSR-(ACC|SLR|ADM)-[0-9]{4,}$",
+    pattern: "^BSR-(ACC|ADM)-[0-9]{4,}$",
   }),
   role: UserRoleSchema,
   fullName: varcharSchema(120),

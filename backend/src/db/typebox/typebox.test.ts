@@ -30,6 +30,7 @@ import {
   blogCategoryValues,
   blogStatusValues,
   downPaymentModeValues,
+  escrowDealStatusValues,
   escrowTransferStatusValues,
   listingTypeValues,
   mediaTypeValues,
@@ -55,6 +56,7 @@ import {
   BookingReservationSelectSchema,
   BookingReservationUpdateSchema,
   DownPaymentModeSchema,
+  EscrowDealStatusSchema,
   EscrowTransferStatusSchema,
   ListingTypeSchema,
   MediaTypeSchema,
@@ -189,6 +191,11 @@ describe("db typebox enums (t.UnionEnum)", () => {
       appointmentStatusValues,
     ],
     [
+      "EscrowDealStatusSchema",
+      EscrowDealStatusSchema,
+      escrowDealStatusValues,
+    ],
+    [
       "EscrowTransferStatusSchema",
       EscrowTransferStatusSchema,
       escrowTransferStatusValues,
@@ -226,7 +233,7 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     const validRow: UserSelect = {
       id: UUID_1,
       accountCode: "BSR-ACC-1001",
-      role: "buyer",
+      role: "user",
       fullName: "Aarav Sharma",
       email: "aarav@example.com",
       passwordHash: "$argon2id$v=19$m=65536,t=3,p=4$hash",
@@ -242,8 +249,8 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     const insertCompiler = TypeCompiler.Compile(UserInsertSchema);
     expect(
       insertCompiler.Check({
-        accountCode: "BSR-SLR-0001",
-        role: "seller",
+        accountCode: "BSR-ACC-0001",
+        role: "user",
         fullName: "Sita Thapa",
         email: "sita@example.com",
         passwordHash: "hashed",
@@ -251,8 +258,17 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     ).toBe(true);
     expect(
       insertCompiler.Check({
+        accountCode: "BSR-ADM-0001",
+        role: "admin",
+        fullName: "Admin User",
+        email: "admin@example.com",
+        passwordHash: "hashed",
+      }),
+    ).toBe(true);
+    expect(
+      insertCompiler.Check({
         accountCode: "INVALID-CODE",
-        role: "seller",
+        role: "user",
         fullName: "Sita Thapa",
         email: "sita@example.com",
         passwordHash: "hashed",
@@ -260,8 +276,8 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     ).toBe(false);
     expect(
       insertCompiler.Check({
-        accountCode: "BSR-SLR-0001",
-        role: "seller",
+        accountCode: "BSR-ACC-0001",
+        role: "user",
         fullName: "Sita Thapa",
         email: "sita@example.com",
         passwordHash: "hashed",
@@ -270,8 +286,8 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     ).toBe(false);
     expect(
       insertCompiler.Check({
-        accountCode: "BSR-SLR-0001",
-        role: "seller",
+        accountCode: "BSR-ACC-0001",
+        role: "user",
         fullName: "Sita Thapa",
         email: "not-an-email",
         passwordHash: "hashed",
@@ -280,8 +296,8 @@ describe("users, sessions, passwordResetTokens schemas", () => {
     // Rejects uppercase email (ck_users_email_lower)
     expect(
       insertCompiler.Check({
-        accountCode: "BSR-SLR-0001",
-        role: "seller",
+        accountCode: "BSR-ACC-0001",
+        role: "user",
         fullName: "Sita Thapa",
         email: "Sita@Example.com",
         passwordHash: "hashed",
@@ -548,20 +564,24 @@ describe("appointments, bookingReservations, savedMortgageAnalyses, blogPosts sc
     const bookingCompiler = TypeCompiler.Compile(BookingReservationInsertSchema);
     expect(
       bookingCompiler.Check({
-        referenceCode: "BSR-BKG-2026-0001",
+        referenceCode: "BSR-TXN-2026-0001",
         propertyId: UUID_1,
         buyerId: UUID_2,
         currencyCode: "NPR",
+        totalPriceAmount: "42500000.00",
         feeAmount: "50000.00",
+        remainingAmount: "42450000.00",
       }),
     ).toBe(true);
     expect(
       bookingCompiler.Check({
-        referenceCode: "BSR-BKG-2026-0001",
+        referenceCode: "BSR-TXN-2026-0001",
         propertyId: UUID_1,
         buyerId: UUID_2,
         currencyCode: "NPR",
+        totalPriceAmount: "42500000.00",
         feeAmount: "0.00",
+        remainingAmount: "42500000.00",
       }),
     ).toBe(false);
 
@@ -667,7 +687,7 @@ describe("Elysia integration with dbTypeboxModels", () => {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({
           accountCode: "BSR-ACC-1001",
-          role: "buyer",
+          role: "user",
           fullName: "Maya Gurung",
           email: "maya@example.com",
           passwordHash: "argon2id-hash",
@@ -676,7 +696,7 @@ describe("Elysia integration with dbTypeboxModels", () => {
     );
     expect(okUser.status).toBe(200);
     expect(await okUser.json()).toEqual({
-      role: "buyer",
+      role: "user",
       email: "maya@example.com",
     });
 
@@ -754,7 +774,7 @@ describe("Elysia integration with dbTypeboxModels", () => {
         () => ({
           id: UUID_1,
           accountCode: "BSR-ACC-1001",
-          role: "buyer" as const,
+          role: "user" as const,
           fullName: "Aarav Sharma",
           email: "aarav@example.com",
           whatsappNumber: null,

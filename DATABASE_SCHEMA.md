@@ -9,7 +9,7 @@
 
 | Enum Name | Values |
 | :--- | :--- |
-| `user_role` | `'buyer'`, `'seller'`, `'admin'` |
+| `user_role` | `'user'`, `'admin'` |
 | `property_category` | `'home'`, `'land'`, `'apartment'` |
 | `listing_type` | `'sale'`, `'rent'` |
 | `rent_interval` | `'monthly'`, `'yearly'` |
@@ -20,6 +20,7 @@
 | `appointment_status` | `'pending'`, `'approved'`, `'rejected'`, `'cancelled'` |
 | `escrow_transfer_status` | `'pending'`, `'verified'`, `'failed'`, `'refunded'` |
 | `seller_decision_status` | `'pending'`, `'approved'`, `'rejected'` |
+| `escrow_deal_status` | `'active'`, `'completed'`, `'rejected'`, `'expired'`, `'cancelled'` |
 | `down_payment_mode` | `'percent'`, `'amount'` |
 | `blog_category` | `'market_trends'`, `'property_deals'`, `'buyer_guides'`, `'financing'` |
 | `blog_status` | `'draft'`, `'published'` |
@@ -33,8 +34,8 @@
 | Column | Type | Null | Default | Key / Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | `id` | `UUID` | `NO` | `uuidv7()` | `PK` |
-| `account_code` | `VARCHAR(20)` | `NO` | — | `UK` (`BSR-ACC-*`, `BSR-SLR-*`, `BSR-ADM-*`) |
-| `role` | `user_role` | `NO` | — | Workspace role |
+| `account_code` | `VARCHAR(20)` | `NO` | — | `UK` (`BSR-ACC-*`, `BSR-ADM-*`) |
+| `role` | `user_role` | `NO` | — | Unified `'user'` or `'admin'` role |
 | `full_name` | `VARCHAR(120)` | `NO` | — | Display name |
 | `email` | `VARCHAR(255)` | `NO` | — | Lowercased email |
 | `password_hash` | `TEXT` | `NO` | — | Argon2id / bcrypt hash |
@@ -48,7 +49,7 @@
 - `pk_users`: `PRIMARY KEY (id)`
 - `uq_users_account_code`: `UNIQUE (account_code)`
 - `ck_users_email_lower`: `CHECK (email = lower(email))`
-- `ck_users_account_code_role`: `CHECK ((role = 'buyer' AND account_code ~ '^BSR-ACC-[0-9]{4,}$') OR (role = 'seller' AND account_code ~ '^BSR-SLR-[0-9]{4,}$') OR (role = 'admin' AND account_code ~ '^BSR-ADM-[0-9]{4,}$'))`
+- `ck_users_account_code_role`: `CHECK ((role = 'user' AND account_code ~ '^BSR-ACC-[0-9]{4,}$') OR (role = 'admin' AND account_code ~ '^BSR-ADM-[0-9]{4,}$'))`
 - `ck_users_whatsapp_e164`: `CHECK (whatsapp_number IS NULL OR whatsapp_number ~ '^\+[1-9][0-9]{6,14}$')`
 
 **Indexes**
@@ -255,13 +256,28 @@
 | `reference_code` | `VARCHAR(24)` | `NO` | — | `UK` (e.g. `BSR-TXN-90421`) |
 | `property_id` | `UUID` | `NO` | — | `FK -> properties.id` |
 | `buyer_id` | `UUID` | `NO` | — | `FK -> users.id` |
-| `verified_by` | `UUID` | `YES` | `NULL` | `FK -> users.id` (admin verifying escrow) |
+| `verified_by` | `UUID` | `YES` | `NULL` | `FK -> users.id` (admin verifying escrow fee) |
 | `currency_code` | `CHAR(3)` | `NO` | — | Immutable snapshot currency |
+| `total_price_amount` | `NUMERIC(15,2)` | `NO` | — | Immutable snapshot total property price |
 | `fee_amount` | `NUMERIC(15,2)` | `NO` | — | Immutable escrow deposit amount |
-| `transfer_status` | `escrow_transfer_status` | `NO` | `'pending'` | Admin escrow verification state |
-| `verified_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Admin verification timestamp |
+| `remaining_amount` | `NUMERIC(15,2)` | `NO` | — | Immutable remaining balance (`total_price_amount - fee_amount`) |
+| `deal_status` | `escrow_deal_status` | `NO` | `'active'` | Overall escrow settlement lifecycle state |
+| `transfer_status` | `escrow_transfer_status` | `NO` | `'pending'` | Admin booking-fee verification state |
+| `verified_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Admin booking-fee verification timestamp |
 | `seller_status` | `seller_decision_status` | `NO` | `'pending'` | Seller reservation approval state |
 | `seller_decided_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Seller decision timestamp |
+| `ultimatum_deadline_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Seller ultimatum deadline for remaining full payment |
+| `full_payment_reference` | `VARCHAR(64)` | `YES` | `NULL` | Buyer remaining-balance transfer reference |
+| `full_payment_status` | `escrow_transfer_status` | `YES` | `NULL` | Admin full-payment verification state |
+| `full_payment_submitted_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Buyer full-payment submission timestamp |
+| `full_payment_verified_by` | `UUID` | `YES` | `NULL` | `FK -> users.id` (admin verifying full funds) |
+| `full_payment_verified_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Admin full-payment verification timestamp |
+| `seller_transfer_confirmed_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Seller property transfer confirmation timestamp |
+| `seller_transfer_note` | `TEXT` | `YES` | `NULL` | Optional seller handover/deed note |
+| `payout_reference` | `VARCHAR(64)` | `YES` | `NULL` | Admin payout reference released to seller |
+| `payout_released_by` | `UUID` | `YES` | `NULL` | `FK -> users.id` (admin releasing payout) |
+| `payout_released_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Payout release timestamp |
+| `expired_at` | `TIMESTAMPTZ` | `YES` | `NULL` | Ultimatum expiration timestamp |
 | `created_at` | `TIMESTAMPTZ` | `NO` | `now()` | — |
 | `updated_at` | `TIMESTAMPTZ` | `NO` | `now()` | — |
 
@@ -270,16 +286,25 @@
 - `fk_bookings_property`: `FOREIGN KEY (property_id) REFERENCES properties(id) ON DELETE RESTRICT`
 - `fk_bookings_buyer`: `FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE RESTRICT`
 - `fk_bookings_verifier`: `FOREIGN KEY (verified_by) REFERENCES users(id) ON DELETE SET NULL`
+- `fk_bookings_full_payment_verifier`: `FOREIGN KEY (full_payment_verified_by) REFERENCES users(id) ON DELETE SET NULL`
+- `fk_bookings_payout_releaser`: `FOREIGN KEY (payout_released_by) REFERENCES users(id) ON DELETE SET NULL`
 - `uq_bookings_reference_code`: `UNIQUE (reference_code)`
-- `ck_bookings_fee_positive`: `CHECK (fee_amount > 0 AND currency_code ~ '^[A-Z]{3}$')`
+- `ck_bookings_amounts`: `CHECK (fee_amount > 0 AND total_price_amount >= fee_amount AND remaining_amount = (total_price_amount - fee_amount) AND currency_code ~ '^[A-Z]{3}$')`
 - `ck_bookings_verified_audit`: `CHECK ((transfer_status != 'verified') OR (verified_by IS NOT NULL AND verified_at IS NOT NULL))`
+- `ck_bookings_seller_ultimatum`: `CHECK ((seller_status != 'approved') OR (seller_decided_at IS NOT NULL AND ultimatum_deadline_at IS NOT NULL AND ultimatum_deadline_at > seller_decided_at))`
+- `ck_bookings_full_payment_audit`: `CHECK ((full_payment_status IS NULL AND full_payment_submitted_at IS NULL) OR (full_payment_status IS NOT NULL AND full_payment_submitted_at IS NOT NULL AND full_payment_reference IS NOT NULL))`
+- `ck_bookings_full_payment_verified_audit`: `CHECK ((full_payment_status IS DISTINCT FROM 'verified') OR (full_payment_verified_by IS NOT NULL AND full_payment_verified_at IS NOT NULL))`
+- `ck_bookings_transfer_requires_full_payment`: `CHECK ((seller_transfer_confirmed_at IS NULL) OR (full_payment_status = 'verified'))`
+- `ck_bookings_payout_requires_transfer`: `CHECK ((payout_released_at IS NULL AND payout_released_by IS NULL) OR (payout_released_at IS NOT NULL AND payout_released_by IS NOT NULL AND payout_reference IS NOT NULL AND seller_transfer_confirmed_at IS NOT NULL AND deal_status = 'completed'))`
 
 **Indexes**
-- `uq_idx_bookings_active_property_hold`: `UNIQUE BTREE (property_id) WHERE transfer_status = 'verified' AND seller_status IN ('pending', 'approved')`
-- `uq_idx_bookings_open_buyer_property`: `UNIQUE BTREE (buyer_id, property_id) WHERE transfer_status IN ('pending', 'verified') AND seller_status != 'rejected'`
+- `uq_idx_bookings_active_property_hold`: `UNIQUE BTREE (property_id) WHERE deal_status IN ('active', 'completed') AND transfer_status = 'verified' AND seller_status IN ('pending', 'approved')`
+- `uq_idx_bookings_open_buyer_property`: `UNIQUE BTREE (buyer_id, property_id) WHERE deal_status = 'active' AND transfer_status IN ('pending', 'verified') AND seller_status != 'rejected'`
 - `idx_bookings_buyer`: `BTREE (buyer_id, created_at DESC)`
 - `idx_bookings_property_seller`: `BTREE (property_id, seller_status, created_at DESC)`
 - `idx_bookings_admin_ledger`: `BTREE (transfer_status, created_at DESC)`
+- `idx_bookings_ultimatum_expiry`: `BTREE (ultimatum_deadline_at) WHERE deal_status = 'active' AND seller_status = 'approved' AND (full_payment_status IS NULL OR full_payment_status = 'failed')`
+- `idx_bookings_deal_status`: `BTREE (deal_status, created_at DESC)`
 
 ---
 
@@ -364,6 +389,8 @@
 | `properties` | `appointments` | `1 : N` | `appointments.property_id -> properties.id` | `RESTRICT` |
 | `users` | `booking_reservations` | `1 : N` | `booking_reservations.buyer_id -> users.id` | `RESTRICT` |
 | `users` | `booking_reservations` | `1 : N` | `booking_reservations.verified_by -> users.id` | `SET NULL` |
+| `users` | `booking_reservations` | `1 : N` | `booking_reservations.full_payment_verified_by -> users.id` | `SET NULL` |
+| `users` | `booking_reservations` | `1 : N` | `booking_reservations.payout_released_by -> users.id` | `SET NULL` |
 | `properties` | `booking_reservations` | `1 : N` | `booking_reservations.property_id -> properties.id` | `RESTRICT` |
 | `users` | `saved_mortgage_analyses` | `1 : N` | `saved_mortgage_analyses.buyer_id -> users.id` | `CASCADE` |
 | `properties` | `saved_mortgage_analyses` | `1 : N` | `saved_mortgage_analyses.property_id -> properties.id` | `SET NULL` |
@@ -383,6 +410,8 @@ erDiagram
     users ||--o{ appointments : "books (buyer_id)"
     users ||--o{ booking_reservations : "submits (buyer_id)"
     users ||--o{ booking_reservations : "verifies (verified_by)"
+    users ||--o{ booking_reservations : "verifies_full (full_payment_verified_by)"
+    users ||--o{ booking_reservations : "releases_payout (payout_released_by)"
     users ||--o{ saved_mortgage_analyses : "saves (buyer_id)"
     users ||--o{ blog_posts : "authors (author_id)"
     properties ||--o{ property_media : "has"
@@ -457,8 +486,18 @@ erDiagram
         uuid property_id FK
         uuid buyer_id FK
         uuid verified_by FK
+        uuid full_payment_verified_by FK
+        uuid payout_released_by FK
+        numeric total_price_amount
+        numeric fee_amount
+        numeric remaining_amount
+        escrow_deal_status deal_status
         escrow_transfer_status transfer_status
         seller_decision_status seller_status
+        timestamptz ultimatum_deadline_at
+        escrow_transfer_status full_payment_status
+        timestamptz seller_transfer_confirmed_at
+        timestamptz payout_released_at
     }
 
     saved_mortgage_analyses {

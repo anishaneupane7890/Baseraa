@@ -6,6 +6,7 @@ import {
   blogCategoryValues,
   blogStatusValues,
   downPaymentModeValues,
+  escrowDealStatusValues,
   escrowTransferStatusValues,
   listingTypeValues,
   mediaTypeValues,
@@ -52,6 +53,9 @@ export const SellerDecisionStatusSchema = t.UnionEnum(
   sellerDecisionStatusValues,
 );
 export type SellerDecisionStatus = Static<typeof SellerDecisionStatusSchema>;
+
+export const EscrowDealStatusSchema = t.UnionEnum(escrowDealStatusValues);
+export type EscrowDealStatus = Static<typeof EscrowDealStatusSchema>;
 
 export const DownPaymentModeSchema = t.UnionEnum(downPaymentModeValues);
 export type DownPaymentMode = Static<typeof DownPaymentModeSchema>;

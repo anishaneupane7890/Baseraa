@@ -20,6 +20,7 @@ import {
 import {
   appointmentStatusEnum,
   downPaymentModeEnum,
+  escrowDealStatusEnum,
   escrowTransferStatusEnum,
   sellerDecisionStatusEnum,
 } from "./enums";
@@ -90,7 +91,18 @@ export const bookingReservations = pgTable(
     buyerId: uuid("buyer_id").notNull(),
     verifiedBy: uuid("verified_by"),
     currencyCode: char("currency_code", { length: 3 }).notNull(),
+    totalPriceAmount: numeric("total_price_amount", {
+      precision: 15,
+      scale: 2,
+    }).notNull(),
     feeAmount: numeric("fee_amount", { precision: 15, scale: 2 }).notNull(),
+    remainingAmount: numeric("remaining_amount", {
+      precision: 15,
+      scale: 2,
+    }).notNull(),
+    dealStatus: escrowDealStatusEnum("deal_status")
+      .notNull()
+      .default("active"),
     transferStatus: escrowTransferStatusEnum("transfer_status")
       .notNull()
       .default("pending"),
@@ -99,6 +111,26 @@ export const bookingReservations = pgTable(
       .notNull()
       .default("pending"),
     sellerDecidedAt: timestamp("seller_decided_at", { withTimezone: true }),
+    ultimatumDeadlineAt: timestamp("ultimatum_deadline_at", {
+      withTimezone: true,
+    }),
+    fullPaymentReference: varchar("full_payment_reference", { length: 64 }),
+    fullPaymentStatus: escrowTransferStatusEnum("full_payment_status"),
+    fullPaymentSubmittedAt: timestamp("full_payment_submitted_at", {
+      withTimezone: true,
+    }),
+    fullPaymentVerifiedBy: uuid("full_payment_verified_by"),
+    fullPaymentVerifiedAt: timestamp("full_payment_verified_at", {
+      withTimezone: true,
+    }),
+    sellerTransferConfirmedAt: timestamp("seller_transfer_confirmed_at", {
+      withTimezone: true,
+    }),
+    sellerTransferNote: text("seller_transfer_note"),
+    payoutReference: varchar("payout_reference", { length: 64 }),
+    payoutReleasedBy: uuid("payout_released_by"),
+    payoutReleasedAt: timestamp("payout_released_at", { withTimezone: true }),
+    expiredAt: timestamp("expired_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -124,24 +156,54 @@ export const bookingReservations = pgTable(
       columns: [t.verifiedBy],
       foreignColumns: [users.id],
     }).onDelete("set null"),
+    foreignKey({
+      name: "fk_bookings_full_payment_verifier",
+      columns: [t.fullPaymentVerifiedBy],
+      foreignColumns: [users.id],
+    }).onDelete("set null"),
+    foreignKey({
+      name: "fk_bookings_payout_releaser",
+      columns: [t.payoutReleasedBy],
+      foreignColumns: [users.id],
+    }).onDelete("set null"),
     unique("uq_bookings_reference_code").on(t.referenceCode),
     check(
-      "ck_bookings_fee_positive",
-      sql`${t.feeAmount} > 0 AND ${t.currencyCode} ~ '^[A-Z]{3}$'`,
+      "ck_bookings_amounts",
+      sql`${t.feeAmount} > 0 AND ${t.totalPriceAmount} >= ${t.feeAmount} AND ${t.remainingAmount} = (${t.totalPriceAmount} - ${t.feeAmount}) AND ${t.currencyCode} ~ '^[A-Z]{3}$'`,
     ),
     check(
       "ck_bookings_verified_audit",
       sql`(${t.transferStatus} != 'verified') OR (${t.verifiedBy} IS NOT NULL AND ${t.verifiedAt} IS NOT NULL)`,
     ),
+    check(
+      "ck_bookings_seller_ultimatum",
+      sql`(${t.sellerStatus} != 'approved') OR (${t.sellerDecidedAt} IS NOT NULL AND ${t.ultimatumDeadlineAt} IS NOT NULL AND ${t.ultimatumDeadlineAt} > ${t.sellerDecidedAt})`,
+    ),
+    check(
+      "ck_bookings_full_payment_audit",
+      sql`(${t.fullPaymentStatus} IS NULL AND ${t.fullPaymentSubmittedAt} IS NULL) OR (${t.fullPaymentStatus} IS NOT NULL AND ${t.fullPaymentSubmittedAt} IS NOT NULL AND ${t.fullPaymentReference} IS NOT NULL)`,
+    ),
+    check(
+      "ck_bookings_full_payment_verified_audit",
+      sql`(${t.fullPaymentStatus} IS DISTINCT FROM 'verified') OR (${t.fullPaymentVerifiedBy} IS NOT NULL AND ${t.fullPaymentVerifiedAt} IS NOT NULL)`,
+    ),
+    check(
+      "ck_bookings_transfer_requires_full_payment",
+      sql`(${t.sellerTransferConfirmedAt} IS NULL) OR (${t.fullPaymentStatus} = 'verified')`,
+    ),
+    check(
+      "ck_bookings_payout_requires_transfer",
+      sql`(${t.payoutReleasedAt} IS NULL AND ${t.payoutReleasedBy} IS NULL) OR (${t.payoutReleasedAt} IS NOT NULL AND ${t.payoutReleasedBy} IS NOT NULL AND ${t.payoutReference} IS NOT NULL AND ${t.sellerTransferConfirmedAt} IS NOT NULL AND ${t.dealStatus} = 'completed')`,
+    ),
     uniqueIndex("uq_idx_bookings_active_property_hold")
       .on(t.propertyId)
       .where(
-        sql`${t.transferStatus} = 'verified' AND ${t.sellerStatus} IN ('pending', 'approved')`,
+        sql`${t.dealStatus} IN ('active', 'completed') AND ${t.transferStatus} = 'verified' AND ${t.sellerStatus} IN ('pending', 'approved')`,
       ),
     uniqueIndex("uq_idx_bookings_open_buyer_property")
       .on(t.buyerId, t.propertyId)
       .where(
-        sql`${t.transferStatus} IN ('pending', 'verified') AND ${t.sellerStatus} != 'rejected'`,
+        sql`${t.dealStatus} = 'active' AND ${t.transferStatus} IN ('pending', 'verified') AND ${t.sellerStatus} != 'rejected'`,
       ),
     index("idx_bookings_buyer").on(t.buyerId, t.createdAt.desc()),
     index("idx_bookings_property_seller").on(
@@ -153,6 +215,12 @@ export const bookingReservations = pgTable(
       t.transferStatus,
       t.createdAt.desc(),
     ),
+    index("idx_bookings_ultimatum_expiry")
+      .on(t.ultimatumDeadlineAt)
+      .where(
+        sql`${t.dealStatus} = 'active' AND ${t.sellerStatus} = 'approved' AND (${t.fullPaymentStatus} IS NULL OR ${t.fullPaymentStatus} = 'failed')`,
+      ),
+    index("idx_bookings_deal_status").on(t.dealStatus, t.createdAt.desc()),
   ],
 );
 

@@ -1,3 +1,4 @@
+import type { PgDatabase } from "drizzle-orm/pg-core";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema";
@@ -18,6 +19,8 @@ export function createDb(connectionString?: string) {
 }
 
 export type Database = ReturnType<typeof createDb>;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type DbClient = PgDatabase<any, typeof schema>;
 
 let cachedDb: Database | undefined;
 

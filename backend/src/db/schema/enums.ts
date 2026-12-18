@@ -1,6 +1,6 @@
 import { pgEnum } from "drizzle-orm/pg-core";
 
-export const userRoleValues = ["buyer", "seller", "admin"] as const;
+export const userRoleValues = ["user", "admin"] as const;
 export const userRoleEnum = pgEnum("user_role", userRoleValues);
 
 export const propertyCategoryValues = ["home", "land", "apartment"] as const;
@@ -78,6 +78,18 @@ export const sellerDecisionStatusValues = [
 export const sellerDecisionStatusEnum = pgEnum(
   "seller_decision_status",
   sellerDecisionStatusValues,
+);
+
+export const escrowDealStatusValues = [
+  "active",
+  "completed",
+  "rejected",
+  "expired",
+  "cancelled",
+] as const;
+export const escrowDealStatusEnum = pgEnum(
+  "escrow_deal_status",
+  escrowDealStatusValues,
 );
 
 export const downPaymentModeValues = ["percent", "amount"] as const;

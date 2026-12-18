@@ -23,6 +23,12 @@ export const usersRelations = relations(users, ({ many }) => ({
   verifiedBookings: many(bookingReservations, {
     relationName: "booking_verifier",
   }),
+  verifiedFullPaymentBookings: many(bookingReservations, {
+    relationName: "booking_full_payment_verifier",
+  }),
+  releasedPayoutBookings: many(bookingReservations, {
+    relationName: "booking_payout_releaser",
+  }),
   savedMortgageAnalyses: many(savedMortgageAnalyses),
   blogPosts: many(blogPosts),
 }));
@@ -107,6 +113,16 @@ export const bookingReservationsRelations = relations(
       fields: [bookingReservations.verifiedBy],
       references: [users.id],
       relationName: "booking_verifier",
+    }),
+    fullPaymentVerifier: one(users, {
+      fields: [bookingReservations.fullPaymentVerifiedBy],
+      references: [users.id],
+      relationName: "booking_full_payment_verifier",
+    }),
+    payoutReleaser: one(users, {
+      fields: [bookingReservations.payoutReleasedBy],
+      references: [users.id],
+      relationName: "booking_payout_releaser",
     }),
   }),
 );
