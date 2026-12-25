@@ -2,7 +2,6 @@ import { pgEnum } from "@orm/core";
 import {
 	possibleAppointmentStatuses,
 	possibleAreaMeasures,
-	possibleAvailabilityStatuses,
 	possibleBlogCategories,
 	possibleBlogStatuses,
 	possibleDownPaymentModes,
@@ -12,6 +11,7 @@ import {
 	// possibleMediaTypes,
 	possibleModerationStatuses,
 	possiblePropertyCategories,
+	possiblePropertyStatuses,
 	possibleRentIntervals,
 	possibleSellerDecisionStatuses,
 } from "@schemas/enums";
@@ -26,7 +26,7 @@ export const areaMeasureEnum = pgEnum("area_measure", possibleAreaMeasures);
 
 export const moderationStatusEnum = pgEnum("moderation_status", possibleModerationStatuses);
 
-export const availabilityStatusEnum = pgEnum("availability_status", possibleAvailabilityStatuses);
+export const propertyStatusEnum = pgEnum("property_status", possiblePropertyStatuses);
 
 // export const mediaTypeEnum = pgEnum("media_type", possibleMediaTypes);
 

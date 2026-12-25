@@ -1,5 +1,4 @@
 import {
-	boolean,
 	char,
 	check,
 	foreignKey,
@@ -21,7 +20,7 @@ import { geometry, geometrySql } from "@orm/geometry-types";
 import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
-import { areaMeasureEnum, availabilityStatusEnum, propertyCategoryEnum } from "./enums";
+import { areaMeasureEnum, propertyCategoryEnum, propertyStatusEnum } from "./enums";
 
 export const properties = pgTable(
 	"properties",
@@ -75,12 +74,9 @@ export const properties = pgTable(
 		/**@deprecated title it auto verified we cant verify it */
 		// isTitleVerified: boolean("is_title_verified").notNull().default(false),
 		// moderationStatus: moderationStatusEnum("moderation_status").notNull().default("pending"),
+		// isFeatured: boolean("is_featured").notNull().default(false), // no featuring logic is implemented
 
-		isFeatured: boolean("is_featured").notNull().default(false),
-		availabilityStatus: availabilityStatusEnum("availability_status")
-			.notNull()
-			.default("available"),
-
+		status: propertyStatusEnum("property_status").notNull().default("available"),
 		photos: json("photos").$type<string[]>(), // the storage keys of the photos in cdn or s3 at least 5 neeeded validated by service layer
 		video: varchar("video", { length: 255 }), // the storage key of the video in cdn or s3
 
@@ -112,13 +108,13 @@ export const properties = pgTable(
 		check("ck_properties_location", geometrySql.validCheck("location")),
 		index("idx_properties_directory_filter")
 			.on(t.category, t.currencyCode, t.price)
-			.where(sql`${t.availabilityStatus} = 'available' AND ${t.deletedAt} IS NULL`),
+			.where(sql`${t.status} = 'available' AND ${t.deletedAt} IS NULL`),
 		index("idx_properties_newest")
 			.on(t.createdAt)
-			.where(sql`${t.availabilityStatus} = 'available' AND ${t.deletedAt} IS NULL`),
-		index("idx_properties_featured")
-			.on(t.createdAt)
-			.where(sql`${t.isFeatured} = true AND ${t.deletedAt} IS NULL`),
+			.where(sql`${t.status} = 'available' AND ${t.deletedAt} IS NULL`),
+		// index("idx_properties_featured")
+		// 	.on(t.createdAt)
+		// 	.where(sql`${t.isFeatured} = true AND ${t.deletedAt} IS NULL`),
 		index("idx_properties_seller")
 			.on(t.sellerId, t.createdAt)
 			.where(sql`${t.deletedAt} IS NULL`),

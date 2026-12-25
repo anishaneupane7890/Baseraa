@@ -2,6 +2,7 @@ import { t } from "elysia";
 
 import type { Infer } from ".";
 import { booleanIndicator } from "./boolean_model_utils";
+import { numericValue } from "./number_model_utils";
 import { uuid } from "./utility_models";
 
 export const baseInsertSchemaProperties = {
@@ -50,3 +51,16 @@ export const adminApprovalSchema = t.Object({
 });
 
 export type AdminApproval = Infer<typeof adminApprovalSchema>;
+
+export const toggleLikeResponseSchema = t.Object(
+	{
+		isLiked: booleanIndicator("whether the item is liked or not"),
+		newLikes: numericValue({ description: "Total likes count of the item" }),
+	},
+	{
+		$id: "ToggleLikeResponse",
+		description: "Result of toggling a like on an item",
+	},
+);
+
+export type ToggleLikeResponse = Infer<typeof toggleLikeResponseSchema>;

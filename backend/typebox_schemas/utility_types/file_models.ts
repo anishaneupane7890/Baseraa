@@ -69,3 +69,27 @@ export function multipleImageSelect(forItem: string) {
 		description: `Array of storageKeys (bucket keys) of the images for ${cleanFor(forItem)}, relative to cdn/public bucket`,
 	});
 }
+
+const POSSIBLE_VIDEO_MIMES = ["video/mp4", "video/webm", "video/quicktime"] as const;
+
+const MAX_VIDEO_SIZE_IN_BYTES = process.env.MAX_VIDEO_SIZE_MB
+	? parseInt(process.env.MAX_VIDEO_SIZE_MB) * 1024 * 1024
+	: 100 * 1024 * 1024; // default to 100MB if not given
+
+export function videoInsert(forItem: string) {
+	const forWhat = cleanFor(forItem);
+	return t.File({
+		description: `The video file for ${forWhat}`,
+		maxSize: MAX_VIDEO_SIZE_IN_BYTES,
+		"x-allowedTypes": POSSIBLE_VIDEO_MIMES,
+		"x-max-file-size": MAX_VIDEO_SIZE_IN_BYTES,
+	});
+}
+
+export function videoSelect(forItem: string) {
+	const forWhat = cleanFor(forItem);
+	return t.String({
+		description: `The storageKey (bucket key) of the video for ${forWhat}, relative to cdn/public bucket`,
+		examples: ["properties/videos/tour.mp4"],
+	});
+}

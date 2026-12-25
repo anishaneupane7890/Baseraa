@@ -1,6 +1,11 @@
 import Elysia, { t, type Static, type TSchema } from "elysia";
 
-import { adminApprovalSchema, deleteResponseSchema, successResponseSchema } from "./crud_types";
+import {
+	adminApprovalSchema,
+	deleteResponseSchema,
+	successResponseSchema,
+	toggleLikeResponseSchema,
+} from "./crud_types";
 import { imageSelect } from "./file_models";
 import { geometryElysiaModels } from "./geometry_model";
 import { paginationElysiaModels } from "./pagination_models";
@@ -69,6 +74,7 @@ export const elysiaUtilityModels = new Elysia({
 		DeleteResponse: deleteResponseSchema,
 		SuccessResponse: successResponseSchema,
 		AdminApproval: adminApprovalSchema,
+		ToggleLikeResponse: toggleLikeResponseSchema,
 	});
 
 export function capitalize(str: string): string {
