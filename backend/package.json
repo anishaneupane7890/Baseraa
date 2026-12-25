@@ -4,20 +4,23 @@
   "scripts": {
     "test": "bun test",
     "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun run src/db/migrate.ts",
+    "db:seed": "bun run src/db/seed.ts",
+    "db:reset": "bun run src/db/reset.ts",
     "db:push": "drizzle-kit push",
     "db:check": "drizzle-kit check",
     "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "drizzle-orm": "^0.45.4",
     "elysia": "latest",
     "postgres": "^4.3.0"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.3",
     "bun-types": "latest",
     "drizzle-kit": "^0.31.11",
     "typescript": "^7.0.2"

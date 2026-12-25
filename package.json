@@ -1,0 +1,18 @@
+{
+  "name": "baseraa",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "bun run scripts/dev.ts",
+    "dev:backend": "bun run --cwd backend dev",
+    "dev:frontend": "bun run --cwd frontend dev",
+    "build": "bun run --cwd frontend build",
+    "start": "bun run scripts/start.ts",
+    "test": "bun run --cwd backend test",
+    "typecheck": "bun run --cwd backend typecheck && bun run --cwd frontend typecheck",
+    "lint": "bun run --cwd frontend lint",
+    "db:migrate": "bun run --cwd backend db:migrate",
+    "db:seed": "bun run --cwd backend db:seed",
+    "db:reset": "bun run --cwd backend db:reset"
+  }
+}

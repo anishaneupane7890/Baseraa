@@ -31,6 +31,10 @@ yarn-error.log*
 .env.test.local
 .env.production.local
 
+# local embedded PGlite database & uploads
+/.data
+/.data/
+
 # vercel
 .vercel
 

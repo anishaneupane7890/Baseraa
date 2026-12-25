@@ -22,17 +22,21 @@ export type Database = ReturnType<typeof createDb>;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type DbClient = PgDatabase<any, typeof schema>;
 
-let cachedDb: Database | undefined;
+let cachedDb: DbClient | undefined;
 
-export function getDb(): Database {
+export function setDefaultDb(client: DbClient | undefined): void {
+  cachedDb = client;
+}
+
+export function getDb(): DbClient {
   if (!cachedDb) {
     cachedDb = createDb();
   }
   return cachedDb;
 }
 
-export const db: Database = new Proxy({} as Database, {
-  get(_target, prop, receiver) {
+export const db: DbClient = new Proxy({} as DbClient, {
+  get(_target, prop) {
     const instance = getDb();
     const value = Reflect.get(instance, prop, instance);
     return typeof value === "function" ? value.bind(instance) : value;

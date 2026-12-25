@@ -2,26 +2,48 @@
 
 HTTP API and domain service backend for **Baseraa** (buying, selling, and renting homes, land, and apartments with escrow booking reservations, ultimatum deadlines, site-visit appointments, wishlists, mortgage quotes, and market news).
 
+## Zero-Config Startup (No `.env` Required)
+
+```bash
+bun run dev    # Start Elysia API (auto-migrates PGlite at .data/pglite & seeds demo data)
+bun run start  # Start without watch mode
+```
+
+No external PostgreSQL instance or `.env` file is required for local development:
+- When `DATABASE_URL` is unset, the server uses persistent embedded **PGlite** at `backend/.data/pglite`.
+- Uploaded media persists to `backend/.data/uploads`.
+- Drizzle migrations run automatically on boot (`AUTO_MIGRATE="false"` to disable).
+- Demo accounts, 6 listings (5 approved, 1 pending), 3 blog posts, and sample buyer/seller activity are seeded automatically when the database is empty (`AUTO_SEED="false"` to disable).
+
+See [../README.md](../README.md) for demo credentials and the single-command root runner (`bun run dev`).
+
 ## Scripts
 
 ```bash
 bun run dev        # Start Elysia server with watch mode
-bun test           # Run TypeBox, service, and HTTP route integration tests (PGlite)
+bun run start      # Start Elysia server
+bun test           # Run TypeBox, service, runtime/seed, and HTTP route integration tests
 bun run typecheck  # TypeScript check (tsc --noEmit)
 bun run db:check   # Validate Drizzle migrations & schema snapshots
-bun run db:migrate # Run migrations against DATABASE_URL
+bun run db:migrate # Run migrations (embedded PGlite or external DATABASE_URL)
+bun run db:seed    # Run idempotent demo seed
+bun run db:reset   # Wipe local .data and re-create + re-seed
 ```
 
-## Environment Variables (`.env`)
+## Optional Environment Variables (`.env`)
+
+Copy `.env.example` to `.env` only when overriding defaults:
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | — | PostgreSQL connection string (`postgres://...`) |
+| `DATABASE_URL` | `""` (PGlite at `.data/pglite`) | PostgreSQL URL (`postgresql://...`) or `pglite://memory` |
+| `AUTO_MIGRATE` | `true` | Run Drizzle migrations automatically on startup |
+| `AUTO_SEED` | `true` | Seed demo data automatically when `users` is empty |
 | `PORT` | `3001` | HTTP server port (`frontend/` defaults to `3000`) |
 | `HOSTNAME` | `0.0.0.0` | Network interface bind address |
 | `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Comma-separated allowed origins (with credentials) |
 | `SESSION_COOKIE_NAME` | `baseraa_session` | `HttpOnly` cookie name for browser sessions |
-| `UPLOAD_DIR` | `""` | Local disk directory for uploads; uses in-memory storage when empty |
+| `UPLOAD_DIR` | `.data/uploads` | Local disk directory for uploads (`"memory"` for ephemeral mode) |
 | `ESCROW_SWEEP_INTERVAL_MS` | `60000` | Background interval to expire overdue seller ultimatums (`0` disables) |
 
 ## Authentication & Error Format
