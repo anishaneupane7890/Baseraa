@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { mortgageApi } from "@/lib/api/endpoints";
 import { CURRENCY_OPTIONS, DEFAULT_CURRENCY } from "@/lib/constants";
@@ -17,6 +18,7 @@ export function MortgageCalculatorWidget({
   propertyId = null,
   propertyTitle,
   compact = false,
+  showPresets = !compact,
   onSaved,
 }: {
   initialPrice?: string;
@@ -24,10 +26,19 @@ export function MortgageCalculatorWidget({
   propertyId?: string | null;
   propertyTitle?: string;
   compact?: boolean;
+  showPresets?: boolean;
   onSaved?: () => void;
 }) {
+  const router = useRouter();
+  const pathname = usePathname();
   const { user } = useAuth();
   const toast = useToast();
+
+  const currencyOptions = CURRENCY_OPTIONS.includes(
+    initialCurrency as (typeof CURRENCY_OPTIONS)[number],
+  )
+    ? CURRENCY_OPTIONS
+    : [initialCurrency, ...CURRENCY_OPTIONS];
 
   const [currencyCode, setCurrencyCode] = useState(initialCurrency);
   const [price, setPrice] = useState(String(Math.round(Number(initialPrice) || 15000000)));
@@ -42,7 +53,6 @@ export function MortgageCalculatorWidget({
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
-  const [showAllYears, setShowAllYears] = useState(false);
 
   const priceTrimmed = price.trim();
   const downTrimmed = downValue.trim();
@@ -85,7 +95,7 @@ export function MortgageCalculatorWidget({
           downPaymentValue: toNumeric2Decimal(downTrimmed),
           annualInterestRate: toNumeric2Decimal(rateTrimmed),
           loanTenureYears: tenureYears,
-          includeSchedule: !compact,
+          includeSchedule: false,
         });
         if (active) {
           setQuote(res);
@@ -114,7 +124,8 @@ export function MortgageCalculatorWidget({
 
   const handleSave = async () => {
     if (!user) {
-      toast.info("Sign in to save mortgage analyses to your dashboard.");
+      toast.info("Sign in to save your calculations.");
+      router.push(`/auth?next=${encodeURIComponent(pathname || "/properties")}`);
       return;
     }
     if (validationError || !activeQuote || !isQuoteCurrent) {
@@ -135,7 +146,7 @@ export function MortgageCalculatorWidget({
         annualInterestRate: toNumeric2Decimal(rateTrimmed),
         loanTenureYears: tenureYears,
       });
-      toast.success("Mortgage analysis saved.");
+      toast.success("Calculation saved.");
       onSaved?.();
     } catch (err) {
       toast.error(
@@ -149,12 +160,6 @@ export function MortgageCalculatorWidget({
   const principalShare = activeQuote
     ? (Number(activeQuote.loanPrincipal) / Math.max(1, Number(activeQuote.totalPayable))) * 100
     : 50;
-
-  const scheduleRows = activeQuote?.yearlySchedule
-    ? showAllYears
-      ? activeQuote.yearlySchedule
-      : activeQuote.yearlySchedule.slice(0, 6)
-    : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -172,7 +177,7 @@ export function MortgageCalculatorWidget({
                 value={currencyCode}
                 onChange={(e) => setCurrencyCode(e.target.value)}
               >
-                {CURRENCY_OPTIONS.map((c) => (
+                {currencyOptions.map((c) => (
                   <option key={c} value={c}>
                     {c}
                   </option>
@@ -192,7 +197,7 @@ export function MortgageCalculatorWidget({
             </Field>
           </div>
 
-          {!compact && (
+          {showPresets && (
             <div className="flex flex-wrap gap-2">
               {["5000000", "15000000", "25000000", "40000000"].map((preset) => (
                 <button
@@ -282,7 +287,7 @@ export function MortgageCalculatorWidget({
               id="mort-tenure"
               type="range"
               min={1}
-              max={40}
+              max={50}
               value={tenureYears}
               onChange={(e) => setTenureYears(Number(e.target.value))}
               className="baseraa-range w-full"
@@ -307,13 +312,13 @@ export function MortgageCalculatorWidget({
 
           {!compact && (
             <Field
-              label="Save Snapshot Label (optional)"
+              label="Name This Calculation (optional)"
               htmlFor="mort-label"
-              hint="Save to compare scenarios in your Buyer Workspace."
+              hint="Save this to compare later in your Buyer Dashboard."
             >
               <Input
                 id="mort-label"
-                placeholder="e.g. Lalitpur Villa — 20% down"
+                placeholder="e.g. Lalitpur Home — 20% down"
                 value={label}
                 onChange={(e) => setLabel(e.target.value)}
               />
@@ -327,7 +332,7 @@ export function MortgageCalculatorWidget({
 
           <div className="flex flex-col gap-1">
             <span className="text-[12px] font-medium text-ink-secondary">
-              Estimated Monthly EMI
+              Estimated Monthly Payment
             </span>
             <p className="font-mono-num text-[32px] font-semibold tracking-tight text-ink">
               {!validationError && (loading || !isQuoteCurrent)
@@ -337,7 +342,7 @@ export function MortgageCalculatorWidget({
                   : "—"}
             </p>
             <span className="text-[12px] text-ink-secondary">
-              Computed by Baseraa backend amortization engine
+              Based on your price, down payment, rate, and loan years
             </span>
           </div>
 
@@ -371,7 +376,7 @@ export function MortgageCalculatorWidget({
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="text-ink-secondary">Loan Principal (LTV {activeQuote.ltvPercent}%)</dt>
+                  <dt className="text-ink-secondary">Loan Amount ({activeQuote.ltvPercent}% of price)</dt>
                   <dd className="font-mono-num font-medium text-ink">
                     {formatMoney(activeQuote.loanPrincipal, activeQuote.currencyCode)}
                   </dd>
@@ -383,7 +388,7 @@ export function MortgageCalculatorWidget({
                   </dd>
                 </div>
                 <div className="flex justify-between py-2.5">
-                  <dt className="font-medium text-ink">Total Payable</dt>
+                  <dt className="font-medium text-ink">Total Amount to Pay</dt>
                   <dd className="font-mono-num font-semibold text-primary">
                     {formatMoney(activeQuote.totalPayable, activeQuote.currencyCode)}
                   </dd>
@@ -398,65 +403,10 @@ export function MortgageCalculatorWidget({
             disabled={Boolean(validationError) || !activeQuote || loading || !isQuoteCurrent}
             className="w-full"
           >
-            {user ? "Save Mortgage Analysis" : "Sign In to Save Analysis"}
+            {user ? "Save Calculation" : "Sign In to Save"}
           </Button>
         </Card>
       </div>
-
-      {/* Yearly Amortization Schedule */}
-      {!compact && activeQuote?.yearlySchedule && activeQuote.yearlySchedule.length > 0 && (
-        <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline px-6 py-4">
-            <div>
-              <h2 className="font-display text-[20px] font-semibold text-ink">
-                Amortization Schedule
-              </h2>
-              <p className="text-[13px] text-ink-secondary">
-                Yearly principal, interest paid, and ending loan balance.
-              </p>
-            </div>
-            {activeQuote.yearlySchedule.length > 6 && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setShowAllYears((prev) => !prev)}
-              >
-                {showAllYears
-                  ? "Show First 6 Years"
-                  : `Show Full ${activeQuote.yearlySchedule.length}-Year Schedule`}
-              </Button>
-            )}
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[13px]">
-              <thead className="bg-surface-secondary text-[12px] text-ink-secondary">
-                <tr>
-                  <th className="px-6 py-3 font-medium">Year</th>
-                  <th className="px-6 py-3 font-medium">Principal Paid</th>
-                  <th className="px-6 py-3 font-medium">Interest Paid</th>
-                  <th className="px-6 py-3 font-medium text-right">Ending Balance</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-outline font-mono-num">
-                {scheduleRows.map((row) => (
-                  <tr key={row.year} className="hover:bg-surface-secondary/50">
-                    <td className="px-6 py-3 text-ink">Year {row.year}</td>
-                    <td className="px-6 py-3 text-status-approved">
-                      {formatMoney(row.principalPaid, activeQuote.currencyCode)}
-                    </td>
-                    <td className="px-6 py-3 text-ink-secondary">
-                      {formatMoney(row.interestPaid, activeQuote.currencyCode)}
-                    </td>
-                    <td className="px-6 py-3 text-right text-ink">
-                      {formatMoney(row.endingBalance, activeQuote.currencyCode)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
     </div>
   );
 }

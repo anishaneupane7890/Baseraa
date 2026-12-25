@@ -191,6 +191,7 @@ export interface MediaItemInput {
 }
 
 export interface CreateListingPayload {
+  sellerId?: string;
   title: string;
   description: string;
   category: PropertyCategory;

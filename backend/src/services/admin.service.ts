@@ -1,17 +1,28 @@
 import { and, desc, eq, ilike, isNull, or, sql, type SQL } from "drizzle-orm";
 import { t, type Static } from "elysia";
-import { properties, propertyMedia, users, type Property } from "../db/schema";
+import {
+  appointments,
+  properties,
+  propertyMedia,
+  users,
+  type Property,
+} from "../db/schema";
 import {
   AvailabilityStatusSchema,
+  EmailSchema,
   ModerationStatusSchema,
   UserRoleSchema,
   UuidSchema,
+  varcharSchema,
   type UserPublic,
 } from "../db/typebox";
-import { toPublicUser } from "./auth.service";
+import { toPublicUser, WhatsappNumberSchema } from "./auth.service";
 import {
   Errors,
   buildPaginatedResult,
+  generateAccountCode,
+  getPgConstraintName,
+  isPgErrorCode,
   normalizePagination,
   resolveServiceContext,
   validateSchema,
@@ -31,12 +42,23 @@ export type ModerateListingInput = Static<typeof ModerateListingInputSchema>;
 export const AdminModerationQueueFilterSchema = t.Object({
   moderationStatus: t.Optional(ModerationStatusSchema),
   availabilityStatus: t.Optional(AvailabilityStatusSchema),
+  query: t.Optional(t.String()),
   page: t.Optional(t.Integer({ minimum: 1 })),
   pageSize: t.Optional(t.Integer({ minimum: 1, maximum: 100 })),
 });
 export type AdminModerationQueueFilter = Static<
   typeof AdminModerationQueueFilterSchema
 >;
+
+export const CreateUserByAdminInputSchema = t.Object({
+  role: UserRoleSchema,
+  fullName: varcharSchema(120),
+  email: EmailSchema,
+  password: t.String({ minLength: 8, maxLength: 128 }),
+  whatsappNumber: t.Optional(t.Nullable(WhatsappNumberSchema)),
+  isVerified: t.Optional(t.Boolean()),
+});
+export type CreateUserByAdminInput = Static<typeof CreateUserByAdminInputSchema>;
 
 export const AdminListUsersFilterSchema = t.Object({
   role: t.Optional(UserRoleSchema),
@@ -224,12 +246,25 @@ export class AdminService {
         eq(properties.availabilityStatus, parsed.availabilityStatus),
       );
     }
+    if (parsed.query && parsed.query.trim().length > 0) {
+      const pattern = `%${parsed.query.trim()}%`;
+      conditions.push(
+        or(
+          ilike(properties.title, pattern),
+          ilike(properties.listingCode, pattern),
+          ilike(properties.city, pattern),
+          ilike(properties.locality, pattern),
+          ilike(users.fullName, pattern),
+        )!,
+      );
+    }
 
     const whereClause = and(...conditions);
 
     const [countRow] = await this.ctx.db
       .select({ count: sql<number>`count(*)::int` })
       .from(properties)
+      .innerJoin(users, eq(properties.sellerId, users.id))
       .where(whereClause);
 
     const total = countRow?.count ?? 0;
@@ -305,6 +340,93 @@ export class AdminService {
       .offset(offset);
 
     return buildPaginatedResult(rows.map(toPublicUser), total, page, pageSize);
+  }
+
+  async createUserAccount(
+    adminActor: Actor,
+    input: CreateUserByAdminInput,
+  ): Promise<UserPublic> {
+    this.assertAdmin(adminActor);
+    const data = validateSchema(CreateUserByAdminInputSchema, input);
+    const email = data.email.trim().toLowerCase();
+    const fullName = data.fullName.trim();
+    if (fullName.length === 0) {
+      throw Errors.validation("Full name cannot be blank");
+    }
+
+    const existing = await this.ctx.db
+      .select({ id: users.id })
+      .from(users)
+      .where(and(eq(users.email, email), isNull(users.deletedAt)))
+      .limit(1);
+
+    if (existing.length > 0) {
+      throw Errors.conflict("An account with this email already exists");
+    }
+
+    const passwordHash = await Bun.password.hash(data.password, {
+      algorithm: "argon2id",
+    });
+
+    const isVerified = data.isVerified ?? data.role === "admin";
+    const maxAttempts = 5;
+
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const accountCode = generateAccountCode(data.role);
+      try {
+        const [created] = await this.ctx.db
+          .insert(users)
+          .values({
+            accountCode,
+            role: data.role,
+            fullName,
+            email,
+            passwordHash,
+            whatsappNumber: data.whatsappNumber ?? null,
+            isVerified,
+          })
+          .returning();
+        if (!created) {
+          throw new Error("Failed to insert user record");
+        }
+        return toPublicUser(created);
+      } catch (err) {
+        if (isPgErrorCode(err, "23505")) {
+          const constraint = getPgConstraintName(err);
+          if (constraint === "uq_idx_users_email_active") {
+            throw Errors.conflict("An account with this email already exists");
+          }
+          if (
+            constraint === "uq_users_account_code" &&
+            attempt < maxAttempts - 1
+          ) {
+            continue;
+          }
+        }
+        throw err;
+      }
+    }
+
+    throw Errors.conflict("Unable to allocate a unique account code");
+  }
+
+  async deleteAppointment(
+    adminActor: Actor,
+    appointmentId: string,
+  ): Promise<{ deleted: true }> {
+    this.assertAdmin(adminActor);
+    validateSchema(UuidSchema, appointmentId);
+
+    const deleted = await this.ctx.db
+      .delete(appointments)
+      .where(eq(appointments.id, appointmentId))
+      .returning({ id: appointments.id });
+
+    if (deleted.length === 0) {
+      throw Errors.notFound("Appointment not found");
+    }
+
+    return { deleted: true };
   }
 }
 

@@ -14,18 +14,17 @@ const FOOTER_COLUMNS = [
   {
     heading: "Tools",
     links: [
-      { label: "Mortgage Calculator", href: "/mortgage" },
       { label: "Market News & Blog", href: "/blog" },
       { label: "List a Property", href: "/dashboard/seller" },
       { label: "Buyer Wishlist", href: "/dashboard/buyer#wishlist" },
     ],
   },
   {
-    heading: "Account & Escrow",
+    heading: "Account",
     links: [
-      { label: "Unified Sign In", href: "/auth" },
-      { label: "Buyer Workspace", href: "/dashboard/buyer" },
-      { label: "Seller Workspace", href: "/dashboard/seller" },
+      { label: "Sign In", href: "/auth" },
+      { label: "Buyer Dashboard", href: "/dashboard/buyer" },
+      { label: "Seller Dashboard", href: "/dashboard/seller" },
       { label: "Admin Console", href: "/admin" },
     ],
   },
@@ -39,8 +38,8 @@ export function SiteFooter() {
           <div className="flex flex-col gap-3 md:col-span-4">
             <BaseraaLogo />
             <p className="max-w-xs text-[14px] leading-relaxed text-ink-secondary">
-              Calm, verified property discovery with booking-fee escrow, seller
-              ultimatum protection, and direct owner access after verification.
+              Finding a house, land, or apartment is now easy, search, compare
+              prices, and explore your dream home on the map.
             </p>
             <p className="font-mono-num text-[12px] text-ink-secondary">
               Homes · Land · Apartments
@@ -72,7 +71,7 @@ export function SiteFooter() {
 
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-6 text-[12px] text-ink-secondary">
           <span>© 2026 Baseraa Property Platform.</span>
-          <span>Escrow-protected booking reservations · Unified user accounts</span>
+          <span>Safe property bookings · One account to buy, rent, or sell</span>
         </div>
       </div>
     </footer>

@@ -94,6 +94,14 @@ export const usersApi = {
     api.patch<UserPublic>("/api/v1/users/me", payload),
   deleteMe: () =>
     api.del<{ deleted: true; deletedAt: string }>("/api/v1/users/me"),
+  updateById: (
+    id: string,
+    payload: { fullName?: string; whatsappNumber?: string | null },
+  ) => api.patch<UserPublic>(`/api/v1/users/${id}`, payload),
+  deleteById: (id: string) =>
+    api.del<{ deleted: true; deletedAt: string }>(`/api/v1/users/${id}`),
+  revokeAllSessionsById: (id: string) =>
+    api.post<{ revokedCount: number }>(`/api/v1/users/${id}/sessions/revoke-all`),
 };
 
 // --- Properties & Media ---
@@ -392,15 +400,38 @@ export const adminApi = {
   setUserVerified: (id: string, isVerified: boolean) =>
     api.patch<UserPublic>(`/api/v1/admin/users/${id}/verified`, { isVerified }),
 
+  createUser: (payload: {
+    role: UserRole;
+    fullName: string;
+    email: string;
+    password: string;
+    whatsappNumber?: string | null;
+    isVerified?: boolean;
+  }) => api.post<UserPublic>("/api/v1/admin/users", payload),
+
   moderationQueue: (params: {
     moderationStatus?: ModerationStatus;
     availabilityStatus?: AvailabilityStatus;
+    query?: string;
     page?: number;
     pageSize?: number;
   } = {}) =>
     api.get<PaginatedResult<ModerationQueueItem>>(
       `/api/v1/admin/properties/moderation-queue${buildQueryString(params)}`,
     ),
+
+  listAppointments: (params: {
+    propertyId?: string;
+    status?: AppointmentStatus;
+    page?: number;
+    pageSize?: number;
+  } = {}) =>
+    api.get<PaginatedResult<AppointmentWithProperty>>(
+      `/api/v1/admin/appointments${buildQueryString(params)}`,
+    ),
+
+  deleteAppointment: (id: string) =>
+    api.del<{ deleted: true }>(`/api/v1/admin/appointments/${id}`),
 
   moderateListing: (id: string, status: "approved" | "rejected") =>
     api.patch<Property>(`/api/v1/admin/properties/${id}/moderation`, {

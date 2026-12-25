@@ -415,10 +415,10 @@ function BuyerWorkspaceContent() {
             Saved Mortgage Analyses ({mortgages.total})
           </h2>
           <Link
-            href="/mortgage"
+            href="/properties"
             className="text-[13px] font-medium text-primary hover:underline"
           >
-            Open calculator →
+            Browse properties →
           </Link>
         </div>
         {mortgages.items.length > 0 ? (
@@ -451,6 +451,14 @@ function BuyerWorkspaceContent() {
                     {analysis.annualInterestRate}% · {analysis.loanTenureYears} yrs ·{" "}
                     {formatDate(analysis.createdAt)}
                   </p>
+                  {analysis.propertyId && (
+                    <Link
+                      href={`/properties/${analysis.propertyId}#mortgage-calculator`}
+                      className="text-[12px] font-medium text-primary hover:underline"
+                    >
+                      View property →
+                    </Link>
+                  )}
                 </Card>
               ))}
             </div>
@@ -463,7 +471,7 @@ function BuyerWorkspaceContent() {
         ) : (
           <EmptyState
             title="No saved mortgage calculations"
-            description="Compare rates on the Mortgage Analyzer and save your preferred scenarios."
+            description="Open any property details page to calculate monthly EMI and save your preferred scenarios."
           />
         )}
       </section>

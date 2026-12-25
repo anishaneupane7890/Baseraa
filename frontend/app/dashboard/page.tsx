@@ -126,7 +126,7 @@ function DashboardOverviewContent() {
       {data.buyer.impendingUltimatums.length > 0 && (
         <section className="flex flex-col gap-3">
           <h2 className="font-display text-[18px] font-semibold text-status-pending">
-            Action Required: Upcoming Payment Ultimatums
+            Action Needed: Upcoming Payment Deadlines
           </h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {data.buyer.impendingUltimatums.map((u) => {
@@ -186,7 +186,7 @@ function DashboardOverviewContent() {
           />
           <StatCard label="Wishlist Saved" value={data.buyer.wishlistCount} />
           <StatCard
-            label="Mortgage Snapshots"
+            label="Saved Calculations"
             value={data.buyer.savedMortgageAnalysesCount}
           />
         </div>
@@ -216,7 +216,7 @@ function DashboardOverviewContent() {
             tone="approved"
           />
           <StatCard
-            label="Pending Moderation"
+            label="Waiting for Approval"
             value={data.seller.listingsCounts.pendingModeration}
             tone="pending"
           />
@@ -229,7 +229,7 @@ function DashboardOverviewContent() {
         {data.seller.actionRequiredBookings.length > 0 && (
           <Card className="p-5">
             <h3 className="mb-3 font-display text-[16px] font-semibold text-ink">
-              Seller Escrow Actions Pending ({data.seller.actionRequiredBookings.length})
+              Bookings Waiting for Your Action ({data.seller.actionRequiredBookings.length})
             </h3>
             <ul className="divide-y divide-outline">
               {data.seller.actionRequiredBookings.map((item) => (
@@ -246,8 +246,8 @@ function DashboardOverviewContent() {
                   <div className="flex items-center gap-3">
                     <Badge tone="pending">
                       {item.action === "seller_decision"
-                        ? "Approve & set ultimatum"
-                        : "Confirm property transfer"}
+                        ? "Approve & set deadline"
+                        : "Confirm handover"}
                     </Badge>
                     <Link
                       href="/dashboard/seller#requests"
@@ -282,7 +282,7 @@ function DashboardOverviewContent() {
           <Field
             label="WhatsApp Number"
             htmlFor="prof-wa"
-            hint="E.164 format, e.g. +9779800000000"
+            hint="Include country code, e.g. +9779800000000"
           >
             <Input
               id="prof-wa"
@@ -346,8 +346,8 @@ function DashboardOverviewContent() {
 export default function DashboardPage() {
   return (
     <DashboardShell
-      title="Workspace Overview"
-      subtitle="Manage buying reservations, site visits, and your own property listings from one account."
+      title="My Dashboard"
+      subtitle="Manage your bookings, visits, and property listings in one place."
     >
       <AuthGuard>
         <DashboardOverviewContent />

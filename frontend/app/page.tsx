@@ -85,12 +85,11 @@ export default function HomePage() {
           <div className="flex flex-col gap-6 lg:col-span-7">
             <div className="flex flex-col gap-4">
               <h1 className="font-display text-[34px] font-bold leading-[1.12] tracking-tight text-ink sm:text-[44px] lg:text-[48px] text-balance">
-                Find Land, Homes, and Apartments Built Around Your Next Chapter
+                Find Land, Homes, and Apartments Made Easy
               </h1>
               <p className="max-w-prose text-[16px] leading-relaxed text-ink-secondary">
-                Discover verified residential plots, courtyard homes, and quiet
-                apartments to buy, rent, or list directly with transparent
-                escrow booking fees and calm scheduling.
+                Search verified homes, land, and apartments to buy, rent, or
+                sell — with safe booking fees and easy visit scheduling.
               </p>
             </div>
             <HomeSearchBar />
@@ -116,11 +115,11 @@ export default function HomePage() {
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1.5">
             <h2 className="font-display text-[28px] font-semibold tracking-tight text-ink md:text-[36px]">
-              Curated Listings
+              Featured Properties
             </h2>
             <p className="text-[14px] text-ink-secondary">
-              Selected homes, land parcels, and apartments reviewed for title
-              clarity and accurate pricing.
+              Handpicked homes, land, and apartments with checked details and
+              clear prices.
             </p>
           </div>
           <Link
@@ -179,8 +178,8 @@ export default function HomePage() {
           </div>
         ) : (
           <EmptyState
-            title="No published listings yet"
-            description="Once sellers submit properties and an admin approves them, featured listings will appear here automatically."
+            title="No properties listed yet"
+            description="Approved properties from sellers will show up here automatically."
             action={
               <Link
                 href="/dashboard/seller"
@@ -203,23 +202,22 @@ export default function HomePage() {
                 <IconCalculator className="h-5 w-5" />
               </span>
               <h2 className="font-display text-[26px] font-semibold text-ink">
-                Before-You-Buy Mortgage Calculator
+                Mortgage Calculator
               </h2>
               <p className="text-[14px] leading-relaxed text-ink-secondary">
-                Evaluate monthly EMI, loan-to-value ratio, and full amortization
-                schedules computed directly by Baseraa&apos;s exact minor-unit
-                finance engine before you commit a booking fee.
+                Check your estimated monthly payment, down payment, and total
+                interest right inside every property page before you book.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-5">
               <span className="font-mono-num text-[13px] text-ink-secondary">
-                NPR · USD · INR · Up to 50-year schedule
+                NPR · USD · INR · Up to 50 years
               </span>
               <Link
-                href="/mortgage"
+                href="/properties"
                 className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-primary px-5 text-[14px] font-medium text-on-primary hover:bg-primary-hover"
               >
-                Analyze Rates
+                Explore Properties
                 <IconArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -232,45 +230,44 @@ export default function HomePage() {
                 <IconShield className="h-5 w-5" />
               </span>
               <h2 className="font-display text-[26px] font-semibold text-ink">
-                Verified Owner Contact &amp; Escrow Protection
+                Verified Owners &amp; Safe Bookings
               </h2>
               <ul className="flex flex-col gap-3 text-[14px] text-ink-secondary">
                 <li className="flex items-start gap-3">
                   <IconCalendar className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span>
                     <strong className="font-medium text-ink">
-                      Appointment Scheduling:
+                      Book a Visit:
                     </strong>{" "}
-                    Request site visits directly with sellers before paying any
-                    fee.
+                    Schedule a property visit with the owner before paying
+                    anything.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <IconShield className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span>
                     <strong className="font-medium text-ink">
-                      Baseraa Escrow Flow:
+                      Safe Payment Holding:
                     </strong>{" "}
-                    Booking fees and full settlement are held by Baseraa until
-                    the seller confirms property transfer within the ultimatum
-                    window.
+                    Baseraa holds your booking fee and final payment safely
+                    until the owner hands over the property.
                   </span>
                 </li>
                 <li className="flex items-start gap-3">
                   <IconMessage className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <span>
                     <strong className="font-medium text-ink">
-                      Direct WhatsApp Unlock:
+                      Direct WhatsApp Contact:
                     </strong>{" "}
-                    Once your booking fee is verified by an admin, owner email
-                    and direct WhatsApp details unlock automatically.
+                    Once your booking fee is confirmed, you get the owner&apos;s
+                    email and WhatsApp number right away.
                   </span>
                 </li>
               </ul>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-5">
               <span className="font-mono-num text-[13px] text-ink-secondary">
-                Unified Buyer &amp; Seller account
+                One account to buy, rent, or sell
               </span>
               <Link
                 href="/auth"
@@ -291,8 +288,7 @@ export default function HomePage() {
               Market News &amp; Property Deals
             </h2>
             <p className="mt-1 text-[14px] text-ink-secondary">
-              Recent market shifts, verified closings, and buyer guides from the
-              Baseraa desk.
+              Latest property news, good deals, and simple guides for buyers.
             </p>
           </div>
           <Link
@@ -318,7 +314,7 @@ export default function HomePage() {
         ) : (
           <EmptyState
             title="No market articles published yet"
-            description="Admins can publish market trends, buyer guides, and notable deals straight from the Admin Console."
+            description="New market updates, buyer guides, and property deals will appear here once published."
           />
         )}
       </section>

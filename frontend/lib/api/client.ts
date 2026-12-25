@@ -1,7 +1,7 @@
 import type { ApiErrorCode, ApiErrorEnvelope } from "../types";
 
 const SESSION_TOKEN_KEY = "baseraa_session_token";
-~!
+
 export class ApiError extends Error {
   readonly status: number;
   readonly code: ApiErrorCode | "NETWORK_ERROR";

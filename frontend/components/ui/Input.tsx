@@ -1,5 +1,5 @@
 import type {
-  InputHTMLAttributes,
+  ComponentProps,
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
@@ -51,7 +51,7 @@ export function Field({
 export function Input({
   className = "",
   ...rest
-}: InputHTMLAttributes<HTMLInputElement>) {
+}: ComponentProps<"input">) {
   return <input className={`${baseInput} h-11 px-3 ${className}`} {...rest} />;
 }
 

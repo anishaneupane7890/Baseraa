@@ -200,4 +200,197 @@ describe("HTTP Blog, Admin & Dashboards routes", () => {
     expect(sweep.status).toBe(200);
     expect(sweep.body.expiredCount).toBe(0);
   });
+
+  it("supports admin user creation, moderation queue search, and platform-wide appointment listing & deletion", async () => {
+    await ctx.request("POST", "/api/v1/auth/admin/bootstrap", {
+      body: {
+        fullName: "Super Admin",
+        email: "super@baseraa.test",
+        password: "AdminPassword123!",
+      },
+    });
+    const adminToken = (
+      await ctx.request<{ sessionToken: string }>("POST", "/api/v1/auth/login", {
+        body: { email: "super@baseraa.test", password: "AdminPassword123!" },
+      })
+    ).body.sessionToken;
+
+    // Admin creates a standard user and another admin
+    const createdUser = await ctx.request<{
+      id: string;
+      role: string;
+      accountCode: string;
+      isVerified: boolean;
+    }>("POST", "/api/v1/admin/users", {
+      token: adminToken,
+      body: {
+        role: "user",
+        fullName: "Aarav Buyer",
+        email: "aarav@baseraa.test",
+        password: "Password123!",
+        whatsappNumber: "+9779800001111",
+        isVerified: true,
+      },
+    });
+    expect(createdUser.status).toBe(201);
+    expect(createdUser.body.role).toBe("user");
+    expect(createdUser.body.accountCode).toMatch(/^BSR-ACC-/);
+    expect(createdUser.body.isVerified).toBe(true);
+
+    const createdAdmin = await ctx.request<{
+      role: string;
+      accountCode: string;
+    }>("POST", "/api/v1/admin/users", {
+      token: adminToken,
+      body: {
+        role: "admin",
+        fullName: "Second Admin",
+        email: "admin2@baseraa.test",
+        password: "AdminPassword123!",
+      },
+    });
+    expect(createdAdmin.status).toBe(201);
+    expect(createdAdmin.body.role).toBe("admin");
+    expect(createdAdmin.body.accountCode).toMatch(/^BSR-ADM-/);
+
+    // Duplicate email rejected with 409
+    const dupUser = await ctx.request("POST", "/api/v1/admin/users", {
+      token: adminToken,
+      body: {
+        role: "user",
+        fullName: "Dup",
+        email: "aarav@baseraa.test",
+        password: "Password123!",
+      },
+    });
+    expect(dupUser.status).toBe(409);
+
+    // Regular user blocked from admin user creation & appointment endpoints
+    const buyerToken = (
+      await ctx.request<{ sessionToken: string }>("POST", "/api/v1/auth/login", {
+        body: { email: "aarav@baseraa.test", password: "Password123!" },
+      })
+    ).body.sessionToken;
+    expect(
+      (
+        await ctx.request("POST", "/api/v1/admin/users", {
+          token: buyerToken,
+          body: {
+            role: "user",
+            fullName: "Blocked",
+            email: "blocked@baseraa.test",
+            password: "Password123!",
+          },
+        })
+      ).status,
+    ).toBe(403);
+    expect(
+      (
+        await ctx.request("GET", "/api/v1/admin/appointments", {
+          token: buyerToken,
+        })
+      ).status,
+    ).toBe(403);
+
+    // Admin creates a listing (auto-approved) and searches moderation queue via query
+    const listing = await ctx.request<{ property: { id: string } }>(
+      "POST",
+      "/api/v1/properties",
+      {
+        token: adminToken,
+        body: {
+          title: "Bhaktapur Heritage Villa",
+          description: "Spacious courtyard home",
+          category: "home",
+          listingType: "sale",
+          price: "25000000.00",
+          bookingFeeAmount: "100000.00",
+          bedrooms: 4,
+          bathrooms: 3,
+          builtAreaSqft: "2400.00",
+          addressLine: "Durbar Marg 12",
+          locality: "Suryabinayak",
+          city: "Bhaktapur",
+          latitude: "27.671000",
+          longitude: "85.429800",
+          media: [
+            {
+              mediaType: "photo",
+              url: "https://cdn.baseraa.test/bhaktapur.jpg",
+              fileSizeBytes: 85000,
+            },
+          ],
+        },
+      },
+    );
+    expect(listing.status).toBe(201);
+    const propId = listing.body.property.id;
+
+    const searchHit = await ctx.request<{ total: number }>(
+      "GET",
+      "/api/v1/admin/properties/moderation-queue?query=Bhaktapur",
+      { token: adminToken },
+    );
+    expect(searchHit.status).toBe(200);
+    expect(searchHit.body.total).toBe(1);
+
+    const searchMiss = await ctx.request<{ total: number }>(
+      "GET",
+      "/api/v1/admin/properties/moderation-queue?query=Pokhara",
+      { token: adminToken },
+    );
+    expect(searchMiss.status).toBe(200);
+    expect(searchMiss.body.total).toBe(0);
+
+    // Buyer schedules an appointment; admin lists and deletes it
+    const appt = await ctx.request<{ id: string }>(
+      "POST",
+      "/api/v1/appointments",
+      {
+        token: buyerToken,
+        body: {
+          propertyId: propId,
+          requesterName: "Aarav Buyer",
+          requesterContact: "+9779800001111",
+          preferredDate: "2027-01-15",
+          slotStart: "10:00:00",
+          slotEnd: "11:00:00",
+        },
+      },
+    );
+    expect(appt.status).toBe(201);
+
+    const adminAppts = await ctx.request<{ total: number }>(
+      "GET",
+      "/api/v1/admin/appointments",
+      { token: adminToken },
+    );
+    expect(adminAppts.status).toBe(200);
+    expect(adminAppts.body.total).toBe(1);
+
+    expect(
+      (
+        await ctx.request("DELETE", `/api/v1/admin/appointments/${appt.body.id}`, {
+          token: buyerToken,
+        })
+      ).status,
+    ).toBe(403);
+
+    const delAppt = await ctx.request<{ deleted: boolean }>(
+      "DELETE",
+      `/api/v1/admin/appointments/${appt.body.id}`,
+      { token: adminToken },
+    );
+    expect(delAppt.status).toBe(200);
+    expect(delAppt.body.deleted).toBe(true);
+
+    // Deleting again returns 404
+    expect(
+      (
+        await ctx.request("DELETE", `/api/v1/admin/appointments/${appt.body.id}`, {
+          token: adminToken,
+        })
+      ).status,
+    ).toBe(404);
+  });
 });

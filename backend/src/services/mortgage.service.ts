@@ -243,14 +243,23 @@ export class MortgageService {
 
     if (data.propertyId) {
       const [prop] = await this.ctx.db
-        .select({ id: properties.id, moderationStatus: properties.moderationStatus })
+        .select({
+          id: properties.id,
+          sellerId: properties.sellerId,
+          moderationStatus: properties.moderationStatus,
+        })
         .from(properties)
         .where(
           and(eq(properties.id, data.propertyId), isNull(properties.deletedAt)),
         )
         .limit(1);
 
-      if (!prop || (prop.moderationStatus !== "approved" && actor.role !== "admin")) {
+      if (
+        !prop ||
+        (prop.moderationStatus !== "approved" &&
+          actor.role !== "admin" &&
+          prop.sellerId !== actor.id)
+      ) {
         throw Errors.notFound("Referenced property listing not found");
       }
     }

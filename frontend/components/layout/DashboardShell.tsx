@@ -11,7 +11,6 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import {
   IconBuilding,
-  IconCalculator,
   IconHome,
   IconLayoutDashboard,
   IconLogOut,
@@ -47,11 +46,6 @@ const USER_NAV: NavItem[] = [
     href: "/dashboard/seller",
     label: "Seller Workspace",
     icon: <IconBuilding className="h-4 w-4" />,
-  },
-  {
-    href: "/mortgage",
-    label: "Mortgage Analyzer",
-    icon: <IconCalculator className="h-4 w-4" />,
   },
   {
     href: "/properties",

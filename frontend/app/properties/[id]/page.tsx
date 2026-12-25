@@ -34,6 +34,7 @@ import { Alert, Card, Skeleton } from "@/components/ui/Feedback";
 import { Field, Input, Textarea } from "@/components/ui/Input";
 import {
   IconArrowLeft,
+  IconCalculator,
   IconCalendar,
   IconHeart,
   IconLock,
@@ -262,10 +263,19 @@ function PropertyDetailContent() {
             <IconArrowLeft className="h-4 w-4" />
             Back to listings
           </Link>
-          <Button variant="secondary" size="sm" onClick={handleToggleWishlist}>
-            <IconHeart className="h-4 w-4 text-primary" filled={wishlisted} />
-            {wishlisted ? "Saved in Wishlist" : "Save to Wishlist"}
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <a
+              href="#mortgage-calculator"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-[10px] border border-outline bg-surface-card px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-surface-secondary"
+            >
+              <IconCalculator className="h-4 w-4 text-primary" />
+              Mortgage Calculator
+            </a>
+            <Button variant="secondary" size="sm" onClick={handleToggleWishlist}>
+              <IconHeart className="h-4 w-4 text-primary" filled={wishlisted} />
+              {wishlisted ? "Saved in Wishlist" : "Save to Wishlist"}
+            </Button>
+          </div>
         </div>
 
         {/* Media Showcase */}
@@ -430,28 +440,6 @@ function PropertyDetailContent() {
                 heightClass="h-[380px]"
               />
             </section>
-
-            {/* Embedded Mortgage Calculator */}
-            {property.listingType === "sale" && (
-              <section className="flex flex-col gap-4 border-t border-outline pt-8">
-                <div>
-                  <h2 className="font-display text-[22px] font-semibold text-ink">
-                    Before-You-Buy Mortgage Calculator
-                  </h2>
-                  <p className="mt-1 text-[13px] text-ink-secondary">
-                    Estimate monthly EMI for this exact listing price.
-                  </p>
-                </div>
-                <MortgageCalculatorWidget
-                  key={property.id}
-                  initialPrice={property.price}
-                  initialCurrency={property.currencyCode}
-                  propertyId={property.id}
-                  propertyTitle={property.title}
-                  compact
-                />
-              </section>
-            )}
           </div>
 
           {/* Right Sticky Sidebar (4fr) */}
@@ -460,22 +448,22 @@ function PropertyDetailContent() {
             <Card className="flex flex-col gap-4 p-5">
               <div>
                 <span className="text-[12px] font-medium text-ink-secondary">
-                  Baseraa Escrow Booking Fee
+                  Booking Fee
                 </span>
                 <p className="mt-1 font-mono-num text-[24px] font-semibold text-ink">
                   {formatMoney(property.bookingFeeAmount, property.currencyCode)}
                 </p>
                 <p className="mt-1 text-[12px] text-ink-secondary">
-                  Transferred into the Baseraa escrow account. Once verified by
-                  an admin, owner contact unlocks and the seller sets a transfer
-                  ultimatum deadline.
+                  Held safely by Baseraa. Once our team confirms your payment,
+                  you&apos;ll see the owner&apos;s contact details and a
+                  deadline to complete the deal.
                 </p>
               </div>
 
               {isOwner ? (
                 <Alert
                   tone="info"
-                  message="This is your listing. Manage reservations from your Seller Workspace."
+                  message="This is your listing. Manage bookings from your Seller Dashboard."
                 />
               ) : property.availabilityStatus !== "available" ? (
                 <Alert
@@ -485,12 +473,12 @@ function PropertyDetailContent() {
               ) : Number(property.bookingFeeAmount) <= 0 ? (
                 <Alert
                   tone="warning"
-                  message="This listing does not have an escrow booking fee configured yet. You can still request a site visit below."
+                  message="This property does not have a booking fee set yet. You can still request a visit below."
                 />
               ) : (
                 <form onSubmit={handleBookProperty} className="flex flex-col gap-3">
                   <Field
-                    label="Transfer Reference Code (optional)"
+                    label="Payment Reference (optional)"
                     htmlFor="booking-ref"
                     hint="Auto-generated if left blank."
                   >
@@ -504,8 +492,8 @@ function PropertyDetailContent() {
                   </Field>
                   <Button type="submit" size="lg" loading={bookingBusy} className="w-full">
                     {user
-                      ? "Reserve with Booking Fee"
-                      : "Sign In to Reserve"}
+                      ? "Book This Property"
+                      : "Sign In to Book"}
                   </Button>
                 </form>
               )}
@@ -566,9 +554,9 @@ function PropertyDetailContent() {
                 <div className="flex items-start gap-2.5 rounded-[10px] border border-outline bg-surface-secondary p-3 text-[12px] text-ink-secondary">
                   <IconLock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                   <p>
-                    Owner email and WhatsApp link stay protected until your
-                    booking fee transfer to Baseraa is verified. You can still
-                    request a site visit below.
+                    The owner&apos;s email and WhatsApp stay hidden until your
+                    booking fee is confirmed. You can still request a visit
+                    below.
                   </p>
                 </div>
               )}
@@ -580,13 +568,13 @@ function PropertyDetailContent() {
                 <div className="flex items-center gap-2">
                   <IconCalendar className="h-4 w-4 text-primary" />
                   <h2 className="font-display text-[17px] font-semibold text-ink">
-                    Book a Site Visit
+                    Schedule a Visit
                   </h2>
                 </div>
                 {!user ? (
                   <div className="flex flex-col gap-3">
                     <p className="text-[13px] text-ink-secondary">
-                      Sign in with your Baseraa account to request a site visit directly with the owner.
+                      Sign in to request a visit directly with the property owner.
                     </p>
                     <Button
                       variant="secondary"
@@ -671,7 +659,7 @@ function PropertyDetailContent() {
                       loading={apptBusy}
                       className="w-full"
                     >
-                      Request Appointment
+                      Request Visit
                     </Button>
                   </form>
                 )}
@@ -679,6 +667,33 @@ function PropertyDetailContent() {
             )}
           </aside>
         </div>
+
+        {/* Full-Width Mortgage Calculator (Buy, Sell & Rent Listings) */}
+        <section
+          id="mortgage-calculator"
+          className="mt-10 flex flex-col gap-5 border-t border-outline pt-10 scroll-mt-24"
+        >
+          <div>
+            <h2 className="font-display text-[24px] font-semibold text-ink">
+              {property.listingType === "rent"
+                ? "Mortgage & Financing Calculator"
+                : "Mortgage Calculator"}
+            </h2>
+            <p className="mt-1 text-[14px] text-ink-secondary">
+              {property.listingType === "rent"
+                ? "Estimate monthly loan payments to compare buying vs. renting."
+                : "Check your estimated monthly payment, down payment, and total interest for this property."}
+            </p>
+          </div>
+          <MortgageCalculatorWidget
+            key={property.id}
+            initialPrice={property.price}
+            initialCurrency={property.currencyCode}
+            propertyId={property.id}
+            propertyTitle={property.title}
+            showPresets={false}
+          />
+        </section>
       </div>
   );
 }

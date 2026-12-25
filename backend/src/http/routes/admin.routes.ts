@@ -11,11 +11,14 @@ import {
   AdminModerationQueueFilterSchema,
   CreateAdminInputSchema,
   CreateBlogPostInputSchema,
+  CreateUserByAdminInputSchema,
   DeletedOnlyResponseSchema,
   IdParamSchema,
+  ListAppointmentsFilterSchema,
   ListBlogFilterSchema,
   ListEscrowFilterSchema,
   ModerateListingInputSchema,
+  PaginatedAppointmentsResponseSchema,
   PaginatedBlogPostsResponseSchema,
   PaginatedEscrowSummaryResponseSchema,
   PaginatedModerationQueueResponseSchema,
@@ -81,6 +84,29 @@ export function createAdminRoutes(deps: HttpDependencies) {
           ...StandardErrorResponses,
         },
         detail: { tags: ["Admin"], summary: "List platform users" },
+      },
+    )
+    .post(
+      "/users",
+      async ({ actor, body, set }) => {
+        const created = await deps.services.admin.createUserAccount(
+          actor,
+          body,
+        );
+        set.status = 201;
+        return created;
+      },
+      {
+        requireAdmin: true,
+        body: CreateUserByAdminInputSchema,
+        response: {
+          201: UserPublicSchema,
+          ...StandardErrorResponses,
+        },
+        detail: {
+          tags: ["Admin"],
+          summary: "Create a user or admin account directly as an admin",
+        },
       },
     )
     .patch(
@@ -209,6 +235,40 @@ export function createAdminRoutes(deps: HttpDependencies) {
           tags: ["Admin", "Escrow"],
           summary:
             "Sweep overdue escrow ultimatums and release reserved properties back to available",
+        },
+      },
+    )
+    .get(
+      "/appointments",
+      ({ actor, query }) =>
+        deps.services.appointments.listForSeller(actor, query),
+      {
+        requireAdmin: true,
+        query: ListAppointmentsFilterSchema,
+        response: {
+          200: PaginatedAppointmentsResponseSchema,
+          ...StandardErrorResponses,
+        },
+        detail: {
+          tags: ["Admin", "Appointments"],
+          summary: "List all platform appointments",
+        },
+      },
+    )
+    .delete(
+      "/appointments/:id",
+      ({ actor, params }) =>
+        deps.services.admin.deleteAppointment(actor, params.id),
+      {
+        requireAdmin: true,
+        params: IdParamSchema,
+        response: {
+          200: DeletedOnlyResponseSchema,
+          ...StandardErrorResponses,
+        },
+        detail: {
+          tags: ["Admin", "Appointments"],
+          summary: "Delete an appointment record",
         },
       },
     )

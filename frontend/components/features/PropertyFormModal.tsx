@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { propertiesApi, uploadsApi } from "@/lib/api/endpoints";
 import {
   AREA_UNITS,
@@ -39,13 +39,18 @@ export function PropertyFormModal({
   onClose,
   editing,
   onSuccess,
+  isAdmin = false,
+  owners,
 }: {
   open: boolean;
   onClose: () => void;
   editing: Property | null;
   onSuccess: () => void;
+  isAdmin?: boolean;
+  owners?: Array<{ id: string; fullName: string; accountCode: string }>;
 }) {
   const toast = useToast();
+  const [sellerId, setSellerId] = useState("");
   const [title, setTitle] = useState(editing?.title ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
   const [category, setCategory] = useState<PropertyCategory>(
@@ -102,6 +107,7 @@ export function PropertyFormModal({
   const [loadingMedia, setLoadingMedia] = useState(Boolean(editing));
   const [mediaBusyId, setMediaBusyId] = useState<string | null>(null);
   const [manualMediaUrl, setManualMediaUrl] = useState("");
+  const mediaInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -158,6 +164,7 @@ export function PropertyFormModal({
           });
         }
         setMediaItems((prev) => [...prev, ...uploaded]);
+        mediaInputRef.current?.setCustomValidity("");
         toast.success(`Uploaded ${uploaded.length} media file(s).`);
       }
     } catch (err) {
@@ -213,6 +220,7 @@ export function PropertyFormModal({
         isPrimary: !isVideo && !prev.some((m) => m.isPrimary),
       },
     ]);
+    mediaInputRef.current?.setCustomValidity("");
     setManualMediaUrl("");
   };
 
@@ -333,7 +341,15 @@ export function PropertyFormModal({
       return;
     }
     if (!editing && mediaItems.length === 0) {
-      setError("Add at least one photo or video before publishing.");
+      const msg = "Add at least one photo or video before publishing.";
+      setError(msg);
+      toast.error(msg);
+      if (mediaInputRef.current) {
+        mediaInputRef.current.setCustomValidity(
+          "Click 'Add URL' or upload a file to attach at least one photo or video.",
+        );
+        mediaInputRef.current.reportValidity();
+      }
       return;
     }
 
@@ -367,14 +383,21 @@ export function PropertyFormModal({
       if (editing) {
         await propertiesApi.update(editing.id, commonPayload);
         toast.success(
-          "Listing updated. Non-admin edits return to moderation queue for review.",
+          isAdmin
+            ? "Listing updated (moderation status preserved)."
+            : "Listing updated. Non-admin edits return to moderation queue for review.",
         );
       } else {
         await propertiesApi.create({
           ...commonPayload,
+          ...(isAdmin && sellerId ? { sellerId } : {}),
           media: mediaItems,
         });
-        toast.success("Listing created and submitted for admin moderation.");
+        toast.success(
+          isAdmin
+            ? "Listing created and auto-approved."
+            : "Listing created and submitted for admin moderation.",
+        );
       }
       onSuccess();
       onClose();
@@ -395,14 +418,38 @@ export function PropertyFormModal({
       title={editing ? "Edit Property Listing" : "Create New Property Listing"}
       description={
         editing
-          ? "Updating an approved listing resets its moderation status to pending."
-          : "Include accurate location coordinates, booking fee, and at least one photo or video."
+          ? isAdmin
+            ? "Admin edits apply immediately and preserve the listing's moderation status."
+            : "Updating an approved listing resets its moderation status to pending."
+          : isAdmin
+            ? "Admin-created listings are auto-approved and can be assigned to any account."
+            : "Include accurate location coordinates, booking fee, and at least one photo or video."
       }
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {error && <Alert tone="error" message={error} />}
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {isAdmin && !editing && owners && owners.length > 0 && (
+            <Field
+              label="Assign Owner (optional)"
+              htmlFor="prop-seller"
+              className="sm:col-span-2"
+            >
+              <Select
+                id="prop-seller"
+                value={sellerId}
+                onChange={(e) => setSellerId(e.target.value)}
+              >
+                <option value="">Current Admin Account</option>
+                {owners.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.fullName} ({o.accountCode})
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
           <Field label="Title" htmlFor="prop-title" required className="sm:col-span-2">
             <Input
               id="prop-title"
@@ -664,7 +711,8 @@ export function PropertyFormModal({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-semibold text-ink">
-                Photos & Videos
+                Photos &amp; Videos
+                {!editing && <span className="ml-1 text-status-rejected">*</span>}
               </h3>
               <p className="text-[12px] text-ink-secondary">
                 Upload files directly to Baseraa storage or paste an HTTPS/local media URL.
@@ -686,9 +734,21 @@ export function PropertyFormModal({
 
           <div className="flex gap-2">
             <Input
+              ref={mediaInputRef}
               placeholder="https://... or /images/featured-home.jpg"
               value={manualMediaUrl}
-              onChange={(e) => setManualMediaUrl(e.target.value)}
+              required={!editing && mediaItems.length === 0}
+              onInvalid={(e) => {
+                if (!editing && mediaItems.length === 0) {
+                  e.currentTarget.setCustomValidity(
+                    "Please upload a photo or video, or enter a media URL and click Add URL.",
+                  );
+                }
+              }}
+              onChange={(e) => {
+                e.currentTarget.setCustomValidity("");
+                setManualMediaUrl(e.target.value);
+              }}
             />
             <Button
               variant="secondary"
@@ -698,6 +758,11 @@ export function PropertyFormModal({
               Add URL
             </Button>
           </div>
+          {!editing && mediaItems.length === 0 && error && (
+            <p className="text-[12px] text-status-rejected" role="alert">
+              {error}
+            </p>
+          )}
 
           {editing ? (
             loadingMedia ? (

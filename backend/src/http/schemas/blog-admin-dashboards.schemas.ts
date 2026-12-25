@@ -12,6 +12,7 @@ import {
 import {
   AdminListUsersFilterSchema,
   AdminModerationQueueFilterSchema,
+  CreateUserByAdminInputSchema,
   ModerateListingInputSchema,
 } from "../../services/admin.service";
 import {
@@ -30,6 +31,7 @@ export {
   AdminListUsersFilterSchema,
   AdminModerationQueueFilterSchema,
   CreateBlogPostInputSchema,
+  CreateUserByAdminInputSchema,
   ListBlogFilterSchema,
   ModerateListingInputSchema,
   UpdateBlogPostInputSchema,

@@ -27,13 +27,13 @@ export function getEscrowStages(b: BookingReservation): StageDef[] {
   const completed = b.dealStatus === "completed" && Boolean(b.payoutReleasedAt);
 
   const raw = [
-    { key: "fee", label: "Booking Fee Submitted", done: !feeFailed, failed: feeFailed },
-    { key: "verify-fee", label: "Fee Verified & Contact Unlocked", done: feeVerified, failed: feeFailed },
-    { key: "seller", label: "Seller Approval & Ultimatum", done: sellerApproved, failed: sellerRejected },
-    { key: "full-pay", label: "Remaining Balance Submitted", done: fullSubmitted, failed: fullFailed },
-    { key: "verify-full", label: "Full Funds Verified", done: fullVerified, failed: fullFailed },
-    { key: "transfer", label: "Seller Transfer Confirmed", done: transferConfirmed, failed: false },
-    { key: "payout", label: "Payout Released", done: completed, failed: false },
+    { key: "fee", label: "Booking Fee Paid", done: !feeFailed, failed: feeFailed },
+    { key: "verify-fee", label: "Fee Confirmed & Contact Shared", done: feeVerified, failed: feeFailed },
+    { key: "seller", label: "Seller Approved", done: sellerApproved, failed: sellerRejected },
+    { key: "full-pay", label: "Remaining Amount Paid", done: fullSubmitted, failed: fullFailed },
+    { key: "verify-full", label: "Full Payment Confirmed", done: fullVerified, failed: fullFailed },
+    { key: "transfer", label: "Handover Confirmed", done: transferConfirmed, failed: false },
+    { key: "payout", label: "Deal Completed", done: completed, failed: false },
   ];
 
   const firstPendingIdx = raw.findIndex((s) => !s.done);
@@ -93,7 +93,7 @@ export function EscrowTimeline({
           </p>
         </div>
         <div>
-          <span className="text-ink-secondary">Ultimatum Deadline</span>
+          <span className="text-ink-secondary">Payment Deadline</span>
           <p className="font-mono-num font-medium text-ink">
             {booking.ultimatumDeadlineAt
               ? formatDateTime(booking.ultimatumDeadlineAt)

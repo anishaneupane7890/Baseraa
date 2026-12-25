@@ -57,7 +57,6 @@ export const PUBLIC_NAV_LINKS = [
   { href: "/properties?listingType=sale", label: "Buy" },
   { href: "/properties?listingType=rent", label: "Rent" },
   { href: "/dashboard/seller", label: "Sell" },
-  { href: "/mortgage", label: "Mortgage Calculator" },
   { href: "/blog", label: "Market Blog" },
 ] as const;
 

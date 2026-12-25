@@ -156,19 +156,19 @@ function AuthContent() {
           </div>
           <div className="flex max-w-prose flex-col gap-2.5">
             <h1 className="font-display text-[30px] font-semibold leading-tight text-ink sm:text-[36px]">
-              Quiet, direct property transactions.
+              Simple, safe property deals.
             </h1>
             <p className="text-[15px] leading-relaxed text-ink-secondary">
-              One unified Baseraa account lets you buy, reserve with booking-fee
-              escrow, schedule site visits, analyze mortgages, and list your own
-              properties as a seller — no separate logins required.
+              One Baseraa account lets you buy, rent, book properties safely,
+              schedule visits, calculate monthly payments, and list your own
+              properties — all with one login.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-outline pt-4 text-[12px] text-ink-secondary">
           <span className="font-mono-num">Homes · Land · Apartments</span>
-          <span>Escrow-Verified Owner Access</span>
+          <span>Verified Owners · Safe Bookings</span>
         </div>
       </section>
 
@@ -231,12 +231,12 @@ function AuthContent() {
             </h2>
             <p className="text-[13px] text-ink-secondary">
               {mode === "signin"
-                ? "Sign in to access your Buyer, Seller, or Admin workspace."
+                ? "Sign in to manage your bookings, visits, and listings."
                 : mode === "register"
-                  ? "Regular accounts (`BSR-ACC-*`) work for both buying and listing properties."
+                  ? "One account works for buying, renting, and listing properties."
                   : mode === "forgot"
-                    ? "We will send a one-time reset token to your email."
-                    : "Paste your reset token and choose a new password (min 8 chars)."}
+                    ? "We'll send a reset code to your email."
+                    : "Paste your reset code and pick a new password (at least 8 characters)."}
             </p>
           </div>
 
@@ -258,7 +258,7 @@ function AuthContent() {
                 <Field
                   label="WhatsApp Number (optional)"
                   htmlFor="auth-whatsapp"
-                  hint="E.164 format, e.g. +9779800000000. Unlocked to buyers only after verified booking fee."
+                  hint="Include country code, e.g. +9779800000000. Only shared with buyers after a booking is confirmed."
                 >
                   <Input
                     id="auth-whatsapp"
@@ -386,7 +386,7 @@ function AuthContent() {
 
         <footer className="flex w-full max-w-[460px] flex-wrap items-center justify-between gap-2 text-[12px] text-ink-secondary">
           <span>© 2026 Baseraa</span>
-          <span>Secure HttpOnly session authentication</span>
+          <span>Your account and data are kept safe</span>
         </footer>
       </main>
     </div>
