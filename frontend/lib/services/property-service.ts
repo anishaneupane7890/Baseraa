@@ -6,6 +6,12 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 export const PropertiesService = {
+	/**
+	 * Searching with no query returns all result
+	 * pair it with limit and  no query you get featured items,
+	 * since isFeatured is removed for good
+	 *
+	 */
 	async search(searchFilters: PropertySearchFilter) {
 		const eden = await getEden();
 		return await eden.properties.get({

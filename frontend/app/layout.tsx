@@ -1,52 +1,53 @@
+import { getServerSession } from "@auth/server_side_service";
+import { RootProviders } from "@providers/root-provider";
 import type { Metadata } from "next";
-
-import { AppProviders } from "@/lib/providers/AppProviders";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 
 import "./globals.css";
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+	subsets: ["latin"],
+	weight: ["400", "500", "600", "700"],
+	variable: "--font-plus-jakarta-sans",
+	display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+	subsets: ["latin"],
+	weight: ["500", "600"],
+	variable: "--font-jetbrains-mono",
+	display: "swap",
+});
+
 export const metadata: Metadata = {
-	title: {
-		default: "Baseraa — Verified Property Discovery & Escrow",
-		template: "%s | Baseraa",
+	title: "Townspark — Civic Issue Reporting & Tracking",
+	description: "Civic issue reporting, and municipal progress tracking platform for Nepal.",
+	openGraph: {
+		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		description: "Report neighborhood issues, and track transparent resolution timelines.",
+		type: "website",
 	},
-	description:
-		"Discover verified homes, residential plots, and apartments to buy, rent, or list directly with transparent escrow reservations and calm scheduling.",
+	twitter: {
+		card: "summary_large_image",
+		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		description: "Report neighborhood issues, and track transparent resolution timelines.",
+	},
 };
 
-const themeInitScript = `
-(function() {
-  try {
-    var stored = localStorage.getItem('baseraa-theme');
-    var root = document.documentElement;
-    if (stored === 'light') {
-      root.classList.remove('dark');
-    } else {
-      root.classList.add('dark');
-    }
-  } catch (e) {
-    document.documentElement.classList.add('dark');
-  }
-})();
-`;
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+	const user = await getServerSession();
 
-export default function RootLayout({
-	children,
-}: Readonly<{
-	children: React.ReactNode;
-}>) {
 	return (
-		<html lang="en" className="dark h-full" suppressHydrationWarning>
-			<head>
-				<link rel="preconnect" href="https://fonts.googleapis.com" />
-				<link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-				<link
-					href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
-					rel="stylesheet"
-				/>
-				<script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-			</head>
-			<body className="min-h-full bg-surface text-ink font-body antialiased">
-				<AppProviders>{children}</AppProviders>
+		<html
+			lang="en"
+			className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+			suppressHydrationWarning>
+			<body
+				className="bg-background text-foreground font-sans antialiased transition-colors duration-150 ease-out"
+				suppressHydrationWarning>
+				<RootProviders userSession={user} themeMode="dark">
+					{children}
+				</RootProviders>
 			</body>
 		</html>
 	);
