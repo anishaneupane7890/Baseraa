@@ -4,6 +4,7 @@ import {
 	possibleAreaMeasures,
 	possibleBlogCategories,
 	possibleBlogStatuses,
+	possibleBookingStatuses,
 	possibleDownPaymentModes,
 	possibleEscrowDealStatuses,
 	possibleEscrowTransferStatuses,
@@ -31,6 +32,8 @@ export const propertyStatusEnum = pgEnum("property_status", possiblePropertyStat
 // export const mediaTypeEnum = pgEnum("media_type", possibleMediaTypes);
 
 export const appointmentStatusEnum = pgEnum("appointment_status", possibleAppointmentStatuses);
+
+export const bookingStatusEnum = pgEnum("booking_status", possibleBookingStatuses);
 
 export const escrowTransferStatusEnum = pgEnum(
 	"escrow_transfer_status",

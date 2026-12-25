@@ -56,6 +56,12 @@ export const propertyStatusSchema = t.UnionEnum(possiblePropertyStatuses, {
 // 	$id: "MediaType",
 // });
 
+export const possibleBookingStatuses = ["reserved", "booked", "cancelled"] as const;
+export type BookingStatus = (typeof possibleBookingStatuses)[number];
+export const bookingStatusSchema = t.UnionEnum(possibleBookingStatuses, {
+	$id: "BookingStatus",
+});
+
 export const possibleAppointmentStatuses = [
 	"pending",
 	"approved",
@@ -136,4 +142,6 @@ export const enumElysiaModels = new Elysia({
 	DownPaymentMode: downPaymentModeSchema,
 	BlogCategory: blogCategorySchema,
 	BlogStatus: blogStatusSchema,
+
+	BookingStatus: bookingStatusSchema,
 });

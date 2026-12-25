@@ -2,6 +2,7 @@ import { relations } from "drizzle-orm";
 
 import { account, session, user } from "./auth";
 import { blogPosts, postLikes } from "./blog";
+import { bookingReservations, ownershipTransfers, propertyBookings } from "./buyer_seller";
 import { properties, propertyCommentLikes, propertyComments, wishlists } from "./properties";
 
 export const userRelations = relations(user, ({ many }) => ({
@@ -13,6 +14,9 @@ export const userRelations = relations(user, ({ many }) => ({
 	wishlists: many(wishlists),
 	blogPosts: many(blogPosts),
 	postLikes: many(postLikes),
+	bookingReservations: many(bookingReservations),
+	propertyBookings: many(propertyBookings),
+	releasedPayouts: many(ownershipTransfers),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -36,6 +40,8 @@ export const propertiesRelations = relations(properties, ({ one, many }) => ({
 	}),
 	comments: many(propertyComments),
 	wishlists: many(wishlists),
+	bookingReservations: many(bookingReservations),
+	bookings: many(propertyBookings),
 }));
 
 export const propertyCommentsRelations = relations(propertyComments, ({ one, many }) => ({
@@ -95,6 +101,45 @@ export const postLikesRelations = relations(postLikes, ({ one }) => ({
 	}),
 	user: one(user, {
 		fields: [postLikes.userId],
+		references: [user.id],
+	}),
+}));
+
+export const bookingReservationsRelations = relations(bookingReservations, ({ one }) => ({
+	buyer: one(user, {
+		fields: [bookingReservations.buyerId],
+		references: [user.id],
+	}),
+	property: one(properties, {
+		fields: [bookingReservations.propertyId],
+		references: [properties.id],
+	}),
+	booking: one(propertyBookings),
+}));
+
+export const propertyBookingsRelations = relations(propertyBookings, ({ one }) => ({
+	buyer: one(user, {
+		fields: [propertyBookings.buyerId],
+		references: [user.id],
+	}),
+	property: one(properties, {
+		fields: [propertyBookings.propertyId],
+		references: [properties.id],
+	}),
+	reservation: one(bookingReservations, {
+		fields: [propertyBookings.reservationId],
+		references: [bookingReservations.id],
+	}),
+	ownershipTransfer: one(ownershipTransfers),
+}));
+
+export const ownershipTransfersRelations = relations(ownershipTransfers, ({ one }) => ({
+	booking: one(propertyBookings, {
+		fields: [ownershipTransfers.bookingId],
+		references: [propertyBookings.id],
+	}),
+	payoutReleaser: one(user, {
+		fields: [ownershipTransfers.payoutReleasedBy],
 		references: [user.id],
 	}),
 }));

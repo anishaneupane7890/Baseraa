@@ -1,7 +1,7 @@
 {
 	"version": "6",
 	"dialect": "sqlite",
-	"id": "6746afd7-23d7-4900-b632-2c4e4bdb05ed",
+	"id": "2c2f19cf-1ea9-4823-aeb6-47ac09260385",
 	"prevId": "00000000-0000-0000-0000-000000000000",
 	"tables": {
 		"account": {
@@ -466,6 +466,298 @@
 			"uniqueConstraints": {},
 			"checkConstraints": {}
 		},
+		"booking_reservations": {
+			"name": "booking_reservations",
+			"columns": {
+				"created_at": {
+					"name": "created_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"buyer_id": {
+					"name": "buyer_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"property_id": {
+					"name": "property_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"proposed_meeting_time": {
+					"name": "proposed_meeting_time",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"booking_price_paid": {
+					"name": "booking_price_paid",
+					"type": "numeric",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"booking_status": {
+					"name": "booking_status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "'reserved'"
+				},
+				"cancelled_at": {
+					"name": "cancelled_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"refunded_at": {
+					"name": "refunded_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				}
+			},
+			"indexes": {
+				"uq_idx_booking_reservations_active_property": {
+					"name": "uq_idx_booking_reservations_active_property",
+					"columns": ["property_id"],
+					"isUnique": true,
+					"where": "\"booking_reservations\".\"booking_status\" = 'reserved'"
+				},
+				"idx_booking_reservations_buyer": {
+					"name": "idx_booking_reservations_buyer",
+					"columns": ["buyer_id", "created_at"],
+					"isUnique": false
+				},
+				"idx_booking_reservations_property": {
+					"name": "idx_booking_reservations_property",
+					"columns": ["property_id", "booking_status"],
+					"isUnique": false
+				}
+			},
+			"foreignKeys": {
+				"booking_reservations_buyer_id_user_id_fk": {
+					"name": "booking_reservations_buyer_id_user_id_fk",
+					"tableFrom": "booking_reservations",
+					"tableTo": "user",
+					"columnsFrom": ["buyer_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"booking_reservations_property_id_properties_id_fk": {
+					"name": "booking_reservations_property_id_properties_id_fk",
+					"tableFrom": "booking_reservations",
+					"tableTo": "properties",
+					"columnsFrom": ["property_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"checkConstraints": {
+				"ck_booking_reservations_price_positive": {
+					"name": "ck_booking_reservations_price_positive",
+					"value": "\"booking_reservations\".\"booking_price_paid\" > 0"
+				},
+				"ck_booking_reservations_cancel_state": {
+					"name": "ck_booking_reservations_cancel_state",
+					"value": "(\"booking_reservations\".\"booking_status\" != 'cancelled' AND \"booking_reservations\".\"cancelled_at\" IS NULL) OR (\"booking_reservations\".\"booking_status\" = 'cancelled' AND \"booking_reservations\".\"cancelled_at\" IS NOT NULL)"
+				}
+			}
+		},
+		"ownership_transfers": {
+			"name": "ownership_transfers",
+			"columns": {
+				"created_at": {
+					"name": "created_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"booking_id": {
+					"name": "booking_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"seller_verified": {
+					"name": "seller_verified",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": false
+				},
+				"seller_verified_at": {
+					"name": "seller_verified_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"seller_proof_images": {
+					"name": "seller_proof_images",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "'[]'"
+				},
+				"seller_note": {
+					"name": "seller_note",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"buyer_verified": {
+					"name": "buyer_verified",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": false
+				},
+				"buyer_verified_at": {
+					"name": "buyer_verified_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"buyer_note": {
+					"name": "buyer_note",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"payout_released": {
+					"name": "payout_released",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": false
+				},
+				"payout_released_at": {
+					"name": "payout_released_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"payout_released_by": {
+					"name": "payout_released_by",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"payout_reference": {
+					"name": "payout_reference",
+					"type": "text(120)",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				}
+			},
+			"indexes": {
+				"ownership_transfers_booking_id_unique": {
+					"name": "ownership_transfers_booking_id_unique",
+					"columns": ["booking_id"],
+					"isUnique": true
+				},
+				"idx_ownership_transfers_payout_status": {
+					"name": "idx_ownership_transfers_payout_status",
+					"columns": ["payout_released", "created_at"],
+					"isUnique": false
+				}
+			},
+			"foreignKeys": {
+				"ownership_transfers_booking_id_property_bookings_id_fk": {
+					"name": "ownership_transfers_booking_id_property_bookings_id_fk",
+					"tableFrom": "ownership_transfers",
+					"tableTo": "property_bookings",
+					"columnsFrom": ["booking_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"ownership_transfers_payout_released_by_user_id_fk": {
+					"name": "ownership_transfers_payout_released_by_user_id_fk",
+					"tableFrom": "ownership_transfers",
+					"tableTo": "user",
+					"columnsFrom": ["payout_released_by"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"checkConstraints": {
+				"ck_ownership_transfers_seller_audit": {
+					"name": "ck_ownership_transfers_seller_audit",
+					"value": "(\"ownership_transfers\".\"seller_verified\" = false) OR (\"ownership_transfers\".\"seller_verified_at\" IS NOT NULL)"
+				},
+				"ck_ownership_transfers_buyer_audit": {
+					"name": "ck_ownership_transfers_buyer_audit",
+					"value": "(\"ownership_transfers\".\"buyer_verified\" = false) OR (\"ownership_transfers\".\"buyer_verified_at\" IS NOT NULL)"
+				},
+				"ck_ownership_transfers_payout_requires_both": {
+					"name": "ck_ownership_transfers_payout_requires_both",
+					"value": "(\"ownership_transfers\".\"payout_released\" = false) OR (\"ownership_transfers\".\"seller_verified\" = true AND \"ownership_transfers\".\"buyer_verified\" = true AND \"ownership_transfers\".\"payout_released_at\" IS NOT NULL AND \"ownership_transfers\".\"payout_released_by\" IS NOT NULL)"
+				}
+			}
+		},
 		"post_likes": {
 			"name": "post_likes",
 			"columns": {
@@ -780,6 +1072,153 @@
 				"ck_properties_location": {
 					"name": "ck_properties_location",
 					"value": "(\n      json_valid(location)\n      AND json_type(location) = 'array'\n      AND json_array_length(location) = 2\n      AND json_type(location, '$[0]') IN ('integer', 'real')\n      AND json_type(location, '$[1]') IN ('integer', 'real')\n      AND json_extract(location, '$[0]') BETWEEN -90 AND 90\n      AND json_extract(location, '$[1]') BETWEEN -180 AND 180\n    )"
+				}
+			}
+		},
+		"property_bookings": {
+			"name": "property_bookings",
+			"columns": {
+				"created_at": {
+					"name": "created_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"updated_at": {
+					"name": "updated_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+				},
+				"id": {
+					"name": "id",
+					"type": "text",
+					"primaryKey": true,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"buyer_id": {
+					"name": "buyer_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"property_id": {
+					"name": "property_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"reservation_id": {
+					"name": "reservation_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"amount_paid": {
+					"name": "amount_paid",
+					"type": "numeric",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false
+				},
+				"payment_reference": {
+					"name": "payment_reference",
+					"type": "text(120)",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"cancel_requested": {
+					"name": "cancel_requested",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"autoincrement": false,
+					"default": false
+				},
+				"cancel_requested_at": {
+					"name": "cancel_requested_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"cancel_reason": {
+					"name": "cancel_reason",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				},
+				"cancelled_at": {
+					"name": "cancelled_at",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false,
+					"autoincrement": false
+				}
+			},
+			"indexes": {
+				"uq_idx_property_bookings_property": {
+					"name": "uq_idx_property_bookings_property",
+					"columns": ["property_id"],
+					"isUnique": true,
+					"where": "\"property_bookings\".\"cancelled_at\" IS NULL"
+				},
+				"idx_property_bookings_buyer": {
+					"name": "idx_property_bookings_buyer",
+					"columns": ["buyer_id", "created_at"],
+					"isUnique": false
+				},
+				"idx_property_bookings_reservation": {
+					"name": "idx_property_bookings_reservation",
+					"columns": ["reservation_id"],
+					"isUnique": false
+				}
+			},
+			"foreignKeys": {
+				"property_bookings_buyer_id_user_id_fk": {
+					"name": "property_bookings_buyer_id_user_id_fk",
+					"tableFrom": "property_bookings",
+					"tableTo": "user",
+					"columnsFrom": ["buyer_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"property_bookings_property_id_properties_id_fk": {
+					"name": "property_bookings_property_id_properties_id_fk",
+					"tableFrom": "property_bookings",
+					"tableTo": "properties",
+					"columnsFrom": ["property_id"],
+					"columnsTo": ["id"],
+					"onDelete": "restrict",
+					"onUpdate": "no action"
+				},
+				"property_bookings_reservation_id_booking_reservations_id_fk": {
+					"name": "property_bookings_reservation_id_booking_reservations_id_fk",
+					"tableFrom": "property_bookings",
+					"tableTo": "booking_reservations",
+					"columnsFrom": ["reservation_id"],
+					"columnsTo": ["id"],
+					"onDelete": "set null",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"checkConstraints": {
+				"ck_property_bookings_amount_positive": {
+					"name": "ck_property_bookings_amount_positive",
+					"value": "\"property_bookings\".\"amount_paid\" > 0"
 				}
 			}
 		},

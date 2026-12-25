@@ -5,8 +5,13 @@ import { Elysia } from "elysia";
 import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
 import { blogPostRoutes } from "./features/blog_posts/routes";
+import { bookingReservationRoutes } from "./features/booking_reservations/routes";
+import { buyerRoutes } from "./features/buyer/routes";
+import { ownershipTransferRoutes } from "./features/ownership_transfers/routes";
 import { propertyRoutes } from "./features/properties/routes";
+import { propertyBookingRoutes } from "./features/property_bookings/routes";
 import { propertyCommentsRoutes } from "./features/property_comments/routes";
+import { sellerRoutes } from "./features/seller/routes";
 import { wishlistRoutes } from "./features/wishlists/routes";
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
@@ -47,6 +52,11 @@ export const app = new Elysia({
 	.use(propertyCommentsRoutes)
 	.use(blogPostRoutes)
 	.use(wishlistRoutes)
+	.use(bookingReservationRoutes)
+	.use(propertyBookingRoutes)
+	.use(ownershipTransferRoutes)
+	.use(buyerRoutes)
+	.use(sellerRoutes)
 	.mount(auth.handler);
 
 if (import.meta.main) {

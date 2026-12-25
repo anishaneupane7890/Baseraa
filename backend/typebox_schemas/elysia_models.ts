@@ -1,7 +1,10 @@
 import Elysia from "elysia";
 
 import { blogPostElysiaModels } from "./blog_post_models";
+import { bookingReservationElysiaModels } from "./booking_reservation_models";
 import { enumElysiaModels } from "./enums";
+import { ownershipTransferElysiaModels } from "./ownership_transfer_models";
+import { propertyBookingElysiaModels } from "./property_booking_models";
 import { propertyCommentElysiaModels } from "./property_comment_models";
 import { propertyElysiaModels } from "./property_models";
 import { elysiaUtilityModels } from "./utility_types";
@@ -13,4 +16,7 @@ export const elysiaModels = new Elysia({ name: "elysia-models" })
 	.use(propertyCommentElysiaModels)
 	.use(propertyElysiaModels)
 	.use(wishlistElysiaModels)
-	.use(blogPostElysiaModels);
+	.use(blogPostElysiaModels)
+	.use(bookingReservationElysiaModels)
+	.use(propertyBookingElysiaModels)
+	.use(ownershipTransferElysiaModels);

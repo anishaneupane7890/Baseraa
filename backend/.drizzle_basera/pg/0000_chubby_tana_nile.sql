@@ -2,6 +2,7 @@ CREATE TYPE "public"."appointment_status" AS ENUM('pending', 'approved', 'reject
 CREATE TYPE "public"."area_measure" AS ENUM('kattha', 'meter', 'acre', 'sq_ft', 'sq_m', 'ropani', 'aana', 'dhur');--> statement-breakpoint
 CREATE TYPE "public"."blog_category" AS ENUM('market_trends', 'property_deals', 'buyer_guides', 'financing');--> statement-breakpoint
 CREATE TYPE "public"."blog_status" AS ENUM('draft', 'published');--> statement-breakpoint
+CREATE TYPE "public"."booking_status" AS ENUM('reserved', 'booked', 'cancelled');--> statement-breakpoint
 CREATE TYPE "public"."down_payment_mode" AS ENUM('percent', 'amount');--> statement-breakpoint
 CREATE TYPE "public"."escrow_deal_status" AS ENUM('active', 'completed', 'rejected', 'expired', 'cancelled');--> statement-breakpoint
 CREATE TYPE "public"."escrow_transfer_status" AS ENUM('pending', 'verified', 'failed', 'refunded');--> statement-breakpoint
@@ -75,6 +76,43 @@ CREATE TABLE "blog_posts" (
 	"image_urls" jsonb DEFAULT '[]'::jsonb NOT NULL
 );
 --> statement-breakpoint
+CREATE TABLE "booking_reservations" (
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"buyer_id" uuid NOT NULL,
+	"property_id" uuid NOT NULL,
+	"proposed_meeting_time" timestamp with time zone NOT NULL,
+	"booking_price_paid" numeric(15, 2) NOT NULL,
+	"booking_status" "booking_status" DEFAULT 'reserved' NOT NULL,
+	"cancelled_at" timestamp with time zone,
+	"refunded_at" timestamp with time zone,
+	CONSTRAINT "ck_booking_reservations_price_positive" CHECK ("booking_reservations"."booking_price_paid" > 0),
+	CONSTRAINT "ck_booking_reservations_cancel_state" CHECK (("booking_reservations"."booking_status" != 'cancelled' AND "booking_reservations"."cancelled_at" IS NULL) OR ("booking_reservations"."booking_status" = 'cancelled' AND "booking_reservations"."cancelled_at" IS NOT NULL))
+);
+--> statement-breakpoint
+CREATE TABLE "ownership_transfers" (
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"booking_id" uuid NOT NULL,
+	"seller_verified" boolean DEFAULT false NOT NULL,
+	"seller_verified_at" timestamp with time zone,
+	"seller_proof_images" json DEFAULT '[]'::json NOT NULL,
+	"seller_note" text,
+	"buyer_verified" boolean DEFAULT false NOT NULL,
+	"buyer_verified_at" timestamp with time zone,
+	"buyer_note" text,
+	"payout_released" boolean DEFAULT false NOT NULL,
+	"payout_released_at" timestamp with time zone,
+	"payout_released_by" uuid,
+	"payout_reference" varchar(120),
+	CONSTRAINT "ownership_transfers_booking_id_unique" UNIQUE("booking_id"),
+	CONSTRAINT "ck_ownership_transfers_seller_audit" CHECK (("ownership_transfers"."seller_verified" = false) OR ("ownership_transfers"."seller_verified_at" IS NOT NULL)),
+	CONSTRAINT "ck_ownership_transfers_buyer_audit" CHECK (("ownership_transfers"."buyer_verified" = false) OR ("ownership_transfers"."buyer_verified_at" IS NOT NULL)),
+	CONSTRAINT "ck_ownership_transfers_payout_requires_both" CHECK (("ownership_transfers"."payout_released" = false) OR ("ownership_transfers"."seller_verified" = true AND "ownership_transfers"."buyer_verified" = true AND "ownership_transfers"."payout_released_at" IS NOT NULL AND "ownership_transfers"."payout_released_by" IS NOT NULL))
+);
+--> statement-breakpoint
 CREATE TABLE "post_likes" (
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -124,6 +162,22 @@ CREATE TABLE "properties" (
     ))
 );
 --> statement-breakpoint
+CREATE TABLE "property_bookings" (
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
+	"buyer_id" uuid NOT NULL,
+	"property_id" uuid NOT NULL,
+	"reservation_id" uuid,
+	"amount_paid" numeric(15, 2) NOT NULL,
+	"payment_reference" varchar(120),
+	"cancel_requested" boolean DEFAULT false NOT NULL,
+	"cancel_requested_at" timestamp with time zone,
+	"cancel_reason" text,
+	"cancelled_at" timestamp with time zone,
+	CONSTRAINT "ck_property_bookings_amount_positive" CHECK ("property_bookings"."amount_paid" > 0)
+);
+--> statement-breakpoint
 CREATE TABLE "property_comment_likes" (
 	"comment_id" uuid NOT NULL,
 	"user_id" uuid NOT NULL,
@@ -152,9 +206,16 @@ CREATE TABLE "wishlists" (
 ALTER TABLE "account" ADD CONSTRAINT "account_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "blog_posts" ADD CONSTRAINT "blog_posts_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "booking_reservations" ADD CONSTRAINT "booking_reservations_buyer_id_user_id_fk" FOREIGN KEY ("buyer_id") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "booking_reservations" ADD CONSTRAINT "booking_reservations_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ownership_transfers" ADD CONSTRAINT "ownership_transfers_booking_id_property_bookings_id_fk" FOREIGN KEY ("booking_id") REFERENCES "public"."property_bookings"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "ownership_transfers" ADD CONSTRAINT "ownership_transfers_payout_released_by_user_id_fk" FOREIGN KEY ("payout_released_by") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "post_likes" ADD CONSTRAINT "post_likes_post_id_blog_posts_id_fk" FOREIGN KEY ("post_id") REFERENCES "public"."blog_posts"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "post_likes" ADD CONSTRAINT "post_likes_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "properties" ADD CONSTRAINT "fk_properties_seller" FOREIGN KEY ("seller_id") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "property_bookings" ADD CONSTRAINT "property_bookings_buyer_id_user_id_fk" FOREIGN KEY ("buyer_id") REFERENCES "public"."user"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "property_bookings" ADD CONSTRAINT "property_bookings_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "property_bookings" ADD CONSTRAINT "property_bookings_reservation_id_booking_reservations_id_fk" FOREIGN KEY ("reservation_id") REFERENCES "public"."booking_reservations"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "property_comment_likes" ADD CONSTRAINT "property_comment_likes_comment_id_property_comments_id_fk" FOREIGN KEY ("comment_id") REFERENCES "public"."property_comments"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "property_comment_likes" ADD CONSTRAINT "property_comment_likes_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "property_comments" ADD CONSTRAINT "property_comments_property_id_properties_id_fk" FOREIGN KEY ("property_id") REFERENCES "public"."properties"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -168,9 +229,16 @@ CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("ident
 CREATE INDEX "posts_user_id_idx" ON "blog_posts" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "posts_fts_idx" ON "blog_posts" USING gin (to_tsvector('english', coalesce("title", '') || ' ' || coalesce("content", '')));--> statement-breakpoint
 CREATE INDEX "posts_title_idx" ON "blog_posts" USING btree ("title");--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_idx_booking_reservations_active_property" ON "booking_reservations" USING btree ("property_id") WHERE "booking_reservations"."booking_status" = 'reserved';--> statement-breakpoint
+CREATE INDEX "idx_booking_reservations_buyer" ON "booking_reservations" USING btree ("buyer_id","created_at");--> statement-breakpoint
+CREATE INDEX "idx_booking_reservations_property" ON "booking_reservations" USING btree ("property_id","booking_status");--> statement-breakpoint
+CREATE INDEX "idx_ownership_transfers_payout_status" ON "ownership_transfers" USING btree ("payout_released","created_at");--> statement-breakpoint
 CREATE INDEX "idx_properties_directory_filter" ON "properties" USING btree ("category","currency_code","price") WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX "idx_properties_newest" ON "properties" USING btree ("created_at") WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX "idx_properties_seller" ON "properties" USING btree ("seller_id","created_at") WHERE "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "uq_idx_property_bookings_property" ON "property_bookings" USING btree ("property_id") WHERE "property_bookings"."cancelled_at" IS NULL;--> statement-breakpoint
+CREATE INDEX "idx_property_bookings_buyer" ON "property_bookings" USING btree ("buyer_id","created_at");--> statement-breakpoint
+CREATE INDEX "idx_property_bookings_reservation" ON "property_bookings" USING btree ("reservation_id");--> statement-breakpoint
 CREATE INDEX "idx_property_comments_property" ON "property_comments" USING btree ("property_id","parent_id");--> statement-breakpoint
 CREATE INDEX "idx_wishlists_buyer_recent" ON "wishlists" USING btree ("buyer_id","created_at");--> statement-breakpoint
 CREATE INDEX "idx_wishlists_property" ON "wishlists" USING btree ("property_id");

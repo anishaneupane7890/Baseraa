@@ -70,6 +70,51 @@ CREATE TABLE `blog_posts` (
 --> statement-breakpoint
 CREATE INDEX `posts_user_id_idx` ON `blog_posts` (`user_id`);--> statement-breakpoint
 CREATE INDEX `posts_title_idx` ON `blog_posts` (`title`);--> statement-breakpoint
+CREATE TABLE `booking_reservations` (
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`buyer_id` text NOT NULL,
+	`property_id` text NOT NULL,
+	`proposed_meeting_time` text NOT NULL,
+	`booking_price_paid` numeric NOT NULL,
+	`booking_status` text DEFAULT 'reserved' NOT NULL,
+	`cancelled_at` text,
+	`refunded_at` text,
+	FOREIGN KEY (`buyer_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE restrict,
+	FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON UPDATE no action ON DELETE restrict,
+	CONSTRAINT "ck_booking_reservations_price_positive" CHECK("booking_reservations"."booking_price_paid" > 0),
+	CONSTRAINT "ck_booking_reservations_cancel_state" CHECK(("booking_reservations"."booking_status" != 'cancelled' AND "booking_reservations"."cancelled_at" IS NULL) OR ("booking_reservations"."booking_status" = 'cancelled' AND "booking_reservations"."cancelled_at" IS NOT NULL))
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `uq_idx_booking_reservations_active_property` ON `booking_reservations` (`property_id`) WHERE "booking_reservations"."booking_status" = 'reserved';--> statement-breakpoint
+CREATE INDEX `idx_booking_reservations_buyer` ON `booking_reservations` (`buyer_id`,`created_at`);--> statement-breakpoint
+CREATE INDEX `idx_booking_reservations_property` ON `booking_reservations` (`property_id`,`booking_status`);--> statement-breakpoint
+CREATE TABLE `ownership_transfers` (
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`booking_id` text NOT NULL,
+	`seller_verified` integer DEFAULT false NOT NULL,
+	`seller_verified_at` text,
+	`seller_proof_images` text DEFAULT '[]' NOT NULL,
+	`seller_note` text,
+	`buyer_verified` integer DEFAULT false NOT NULL,
+	`buyer_verified_at` text,
+	`buyer_note` text,
+	`payout_released` integer DEFAULT false NOT NULL,
+	`payout_released_at` text,
+	`payout_released_by` text,
+	`payout_reference` text(120),
+	FOREIGN KEY (`booking_id`) REFERENCES `property_bookings`(`id`) ON UPDATE no action ON DELETE restrict,
+	FOREIGN KEY (`payout_released_by`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE set null,
+	CONSTRAINT "ck_ownership_transfers_seller_audit" CHECK(("ownership_transfers"."seller_verified" = false) OR ("ownership_transfers"."seller_verified_at" IS NOT NULL)),
+	CONSTRAINT "ck_ownership_transfers_buyer_audit" CHECK(("ownership_transfers"."buyer_verified" = false) OR ("ownership_transfers"."buyer_verified_at" IS NOT NULL)),
+	CONSTRAINT "ck_ownership_transfers_payout_requires_both" CHECK(("ownership_transfers"."payout_released" = false) OR ("ownership_transfers"."seller_verified" = true AND "ownership_transfers"."buyer_verified" = true AND "ownership_transfers"."payout_released_at" IS NOT NULL AND "ownership_transfers"."payout_released_by" IS NOT NULL))
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `ownership_transfers_booking_id_unique` ON `ownership_transfers` (`booking_id`);--> statement-breakpoint
+CREATE INDEX `idx_ownership_transfers_payout_status` ON `ownership_transfers` (`payout_released`,`created_at`);--> statement-breakpoint
 CREATE TABLE `post_likes` (
 	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
 	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
@@ -127,6 +172,28 @@ CREATE TABLE `properties` (
 CREATE INDEX `idx_properties_directory_filter` ON `properties` (`category`,`currency_code`,`price`) WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX `idx_properties_newest` ON `properties` (`created_at`) WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX `idx_properties_seller` ON `properties` (`seller_id`,`created_at`) WHERE "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE TABLE `property_bookings` (
+	`created_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`updated_at` text DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')) NOT NULL,
+	`id` text PRIMARY KEY NOT NULL,
+	`buyer_id` text NOT NULL,
+	`property_id` text NOT NULL,
+	`reservation_id` text,
+	`amount_paid` numeric NOT NULL,
+	`payment_reference` text(120),
+	`cancel_requested` integer DEFAULT false NOT NULL,
+	`cancel_requested_at` text,
+	`cancel_reason` text,
+	`cancelled_at` text,
+	FOREIGN KEY (`buyer_id`) REFERENCES `user`(`id`) ON UPDATE no action ON DELETE restrict,
+	FOREIGN KEY (`property_id`) REFERENCES `properties`(`id`) ON UPDATE no action ON DELETE restrict,
+	FOREIGN KEY (`reservation_id`) REFERENCES `booking_reservations`(`id`) ON UPDATE no action ON DELETE set null,
+	CONSTRAINT "ck_property_bookings_amount_positive" CHECK("property_bookings"."amount_paid" > 0)
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `uq_idx_property_bookings_property` ON `property_bookings` (`property_id`) WHERE "property_bookings"."cancelled_at" IS NULL;--> statement-breakpoint
+CREATE INDEX `idx_property_bookings_buyer` ON `property_bookings` (`buyer_id`,`created_at`);--> statement-breakpoint
+CREATE INDEX `idx_property_bookings_reservation` ON `property_bookings` (`reservation_id`);--> statement-breakpoint
 CREATE TABLE `property_comment_likes` (
 	`comment_id` text NOT NULL,
 	`user_id` text NOT NULL,
