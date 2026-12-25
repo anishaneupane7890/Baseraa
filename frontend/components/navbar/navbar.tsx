@@ -10,7 +10,6 @@ import { NavbarMobile } from "./navbar-mobile";
 
 interface NavbarProps {
 	hideLinks?: boolean;
-	aa: Issue;
 }
 
 function filterMenusForAuth(menus: NavItem[], isLoggedIn: boolean): NavItem[] {
@@ -31,6 +30,8 @@ function filterMenusForAuth(menus: NavItem[], isLoggedIn: boolean): NavItem[] {
 export async function Navbar({ hideLinks = false }: NavbarProps) {
 	const user = await getServerUser();
 	const isLoggedIn = user.isLoggedIn();
+
+	hideLinks = !isLoggedIn && !hideLinks; // always hide links if not logged in no matter what props is passed
 
 	const filteredMenus = filterMenusForAuth(navMenus, isLoggedIn);
 

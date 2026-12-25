@@ -1,50 +1,222 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:where(.dark, .dark *));
+@custom-variant layout-list (&:where([data-layout-root]:has(> [data-layout-bar] input[data-layout="list"]:checked) *));
 
 /*
  * Baseraa Design System Tokens (Stitch projects/10530461840581118085)
  * Olive & Limestone architectural palette — dark-first with clean light mode parity.
  */
 :root {
-	--surface: #f7f8f5;
-	--surface-card: #ffffff;
-	--surface-secondary: #eef0eb;
-	--ink: #181a16;
-	--ink-secondary: #5e635a;
-	--outline: #e2e5dd;
-	--olive-tint: #ecf0e7;
-	--status-approved: #5c7c47;
-	--status-pending: #b5893a;
-	--status-rejected: #b45348;
-	--status-approved-bg: #ecf2e6;
-	--status-pending-bg: #f6f0e1;
+	color-scheme: light;
+
+	/* Core Surfaces & Text */
+	--background: #f7f8f5;
+	--foreground: #181a16;
+
+	--card: #ffffff;
+	--card-foreground: #181a16;
+
+	--popover: #ffffff;
+	--popover-foreground: #181a16;
+
+	/* Brand & Interactive (Baseraa Olive & Limestone) */
+	--primary: #8fa477;
+	--primary-hover: #74895d;
+	--primary-foreground: #141712;
+
+	--secondary: #ecf0e7;
+	--secondary-foreground: #5c7c47;
+
+	--muted: #eef0eb;
+	--muted-foreground: #5e635a;
+
+	--accent: #ecf0e7;
+	--accent-foreground: #181a16;
+
+	/* Destructive (harmonized terracotta) */
+	--destructive: #b45348;
+	--destructive-foreground: #ffffff;
+
+	/* Borders, Inputs & Focus */
+	--border: #e2e5dd;
+	--input: #e2e5dd;
+	--ring: #8fa477;
+
+	/* Extended Surfaces & Metadata */
+	--surface-high: #eef0eb;
+	--metadata: #6e746a;
+
+	/* Semantic Status Tokens */
+	--status-pending: #f6f0e1;
+	--status-pending-foreground: #b5893a;
+	--status-progress: #ecf0e7;
+	--status-progress-foreground: #5c7c47;
+	--status-verification: #e8f1ee;
+	--status-verification-foreground: #3f7366;
+	--status-resolved: #ecf2e6;
+	--status-resolved-foreground: #5c7c47;
+
+	/* Charts (mapped to Olive & Limestone palette) */
+	--chart-1: #8fa477;
+	--chart-2: #3f7366;
+	--chart-3: #5c7c47;
+	--chart-4: #b5893a;
+	--chart-5: #5e635a;
+
+	/* Sidebar */
+	--sidebar: #ffffff;
+	--sidebar-foreground: #181a16;
+	--sidebar-primary: #8fa477;
+	--sidebar-primary-foreground: #141712;
+	--sidebar-accent: #ecf0e7;
+	--sidebar-accent-foreground: #5c7c47;
+	--sidebar-border: #e2e5dd;
+	--sidebar-ring: #8fa477;
+
+	/* Radii & Shadows */
+	--radius: 0.75rem; /* 12px base */
+	--shadow-card-value: 0 4px 16px -2px rgba(24, 26, 22, 0.05);
+	--shadow-fab-value: 0 8px 24px -4px rgba(143, 164, 119, 0.32);
+
+	/* Legacy Baseraa Aliases */
+	--surface: var(--background);
+	--surface-card: var(--card);
+	--surface-secondary: var(--muted);
+	--ink: var(--foreground);
+	--ink-secondary: var(--muted-foreground);
+	--outline: var(--border);
+	--olive-tint: var(--secondary);
+	--status-approved: var(--status-resolved-foreground);
+	--status-rejected: var(--destructive);
+	--status-approved-bg: var(--status-resolved);
+	--status-pending-bg: var(--status-pending);
 	--status-rejected-bg: #f7e8e6;
 }
 
 .dark {
-	--surface: #121411;
-	--surface-card: #1b1e19;
-	--surface-secondary: #242821;
-	--ink: #f2f4ef;
-	--ink-secondary: #9ea498;
-	--outline: #2e332b;
-	--olive-tint: #282e23;
-	--status-approved: #8fa477;
-	--status-pending: #d1a754;
-	--status-rejected: #d07065;
-	--status-approved-bg: #242c1f;
-	--status-pending-bg: #2d2618;
+	color-scheme: dark;
+
+	/* Core Surfaces & Text */
+	--background: #121411;
+	--foreground: #f2f4ef;
+
+	--card: #1b1e19;
+	--card-foreground: #f2f4ef;
+
+	--popover: #1b1e19;
+	--popover-foreground: #f2f4ef;
+
+	/* Brand & Interactive (Baseraa Olive & Limestone) */
+	--primary: #8fa477;
+	--primary-hover: #74895d;
+	--primary-foreground: #141712;
+
+	--secondary: #282e23;
+	--secondary-foreground: #8fa477;
+
+	--muted: #242821;
+	--muted-foreground: #9ea498;
+
+	--accent: #282e23;
+	--accent-foreground: #f2f4ef;
+
+	/* Destructive */
+	--destructive: #d07065;
+	--destructive-foreground: #f2f4ef;
+
+	/* Borders, Inputs & Focus */
+	--border: #2e332b;
+	--input: #2e332b;
+	--ring: #8fa477;
+
+	/* Extended Surfaces & Metadata */
+	--surface-high: #242821;
+	--metadata: #858c7f;
+
+	/* Semantic Status Tokens */
+	--status-pending: #2d2618;
+	--status-pending-foreground: #d1a754;
+	--status-progress: #282e23;
+	--status-progress-foreground: #8fa477;
+	--status-verification: #1e2d29;
+	--status-verification-foreground: #6fa899;
+	--status-resolved: #242c1f;
+	--status-resolved-foreground: #8fa477;
+
+	/* Charts */
+	--chart-1: #8fa477;
+	--chart-2: #6fa899;
+	--chart-3: #8fa477;
+	--chart-4: #d1a754;
+	--chart-5: #9ea498;
+
+	/* Sidebar */
+	--sidebar: #1b1e19;
+	--sidebar-foreground: #f2f4ef;
+	--sidebar-primary: #8fa477;
+	--sidebar-primary-foreground: #141712;
+	--sidebar-accent: #282e23;
+	--sidebar-accent-foreground: #8fa477;
+	--sidebar-border: #2e332b;
+	--sidebar-ring: #8fa477;
+
+	/* Shadows */
+	--shadow-card-value: 0 4px 16px -2px rgba(0, 0, 0, 0.35);
+	--shadow-fab-value: 0 8px 24px -4px rgba(143, 164, 119, 0.3);
+
+	/* Legacy Baseraa Aliases */
+	--surface: var(--background);
+	--surface-card: var(--card);
+	--surface-secondary: var(--muted);
+	--ink: var(--foreground);
+	--ink-secondary: var(--muted-foreground);
+	--outline: var(--border);
+	--olive-tint: var(--secondary);
+	--status-approved: var(--status-resolved-foreground);
+	--status-rejected: var(--destructive);
+	--status-approved-bg: var(--status-resolved);
+	--status-pending-bg: var(--status-pending);
 	--status-rejected-bg: #2e1f1d;
 }
 
 @theme inline {
-	/* Brand */
-	--color-primary: #8fa477;
-	--color-primary-hover: #74895d;
-	--color-on-primary: #141712;
+	/* Shadcn + Tailwind Core Colors */
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-hover: var(--primary-hover);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-on-primary: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-destructive-foreground: var(--destructive-foreground);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
 
-	/* Semantic theme-aware tokens */
+	/* Extended & Status Colors */
+	--color-surface-high: var(--surface-high);
+	--color-metadata: var(--metadata);
+	--color-status-pending: var(--status-pending);
+	--color-status-pending-foreground: var(--status-pending-foreground);
+	--color-status-progress: var(--status-progress);
+	--color-status-progress-foreground: var(--status-progress-foreground);
+	--color-status-verification: var(--status-verification);
+	--color-status-verification-foreground: var(--status-verification-foreground);
+	--color-status-resolved: var(--status-resolved);
+	--color-status-resolved-foreground: var(--status-resolved-foreground);
+
+	/* Legacy Baseraa Color Tokens */
 	--color-surface: var(--surface);
 	--color-surface-card: var(--surface-card);
 	--color-surface-secondary: var(--surface-secondary);
@@ -52,45 +224,106 @@
 	--color-ink-secondary: var(--ink-secondary);
 	--color-outline: var(--outline);
 	--color-olive-tint: var(--olive-tint);
-
 	--color-status-approved: var(--status-approved);
-	--color-status-pending: var(--status-pending);
 	--color-status-rejected: var(--status-rejected);
 	--color-status-approved-bg: var(--status-approved-bg);
 	--color-status-pending-bg: var(--status-pending-bg);
 	--color-status-rejected-bg: var(--status-rejected-bg);
 
+	/* Charts */
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+
+	/* Sidebar */
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+
+	/* Layout & Responsive Breakpoints */
+	--breakpoint-nav: 48rem;
+	--layout-max-width: 96rem;
+
+	/* Radii */
+	--radius-sm: calc(var(--radius) - 4px); /* 8px */
+	--radius-md: calc(var(--radius) - 2px); /* 10px */
+	--radius-lg: var(--radius); /* 12px */
+	--radius-xl: calc(var(--radius) + 4px); /* 16px */
+	--radius-full: 9999px;
+
 	/* Typography */
+	--font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 	--font-display: "Outfit", system-ui, -apple-system, sans-serif;
 	--font-headline: "Outfit", system-ui, -apple-system, sans-serif;
 	--font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 	--font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
 	--font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-	/* Radii */
-	--radius-sm: 6px;
-	--radius-md: 12px;
-	--radius-lg: 14px;
-	--radius-xl: 16px;
+	/* Shadows */
+	--shadow-card: var(--shadow-card-value);
+	--shadow-fab: var(--shadow-fab-value);
 }
 
 @layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+
 	html {
-		background-color: var(--surface);
-		color: var(--ink);
 		scroll-behavior: smooth;
 	}
 
 	body {
-		background-color: var(--surface);
-		color: var(--ink);
-		font-family: var(--font-body);
+		@apply bg-background text-foreground font-sans antialiased;
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 	}
 
 	::selection {
 		background-color: rgba(143, 164, 119, 0.3);
+	}
+
+	details::details-content {
+		block-size: 0;
+		overflow: clip;
+		transition:
+			block-size 220ms ease,
+			content-visibility 220ms allow-discrete;
+	}
+
+	details[open]::details-content {
+		block-size: auto;
+	}
+}
+
+@utility no-scrollbar {
+	-ms-overflow-style: none;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+}
+
+@utility page-container {
+	margin-inline: auto;
+	width: 100%;
+	max-width: var(--layout-max-width);
+	padding-inline: 1rem;
+
+	@media (width >= 40rem) {
+		padding-inline: 1.5rem;
+	}
+
+	@media (width >= 64rem) {
+		padding-inline: 2rem;
 	}
 }
 
@@ -109,7 +342,7 @@ input[type="range"].baseraa-range {
 	appearance: none;
 	height: 6px;
 	border-radius: 9999px;
-	background: var(--outline);
+	background: var(--border);
 	outline: none;
 }
 
@@ -119,8 +352,8 @@ input[type="range"].baseraa-range::-webkit-slider-thumb {
 	width: 18px;
 	height: 18px;
 	border-radius: 9999px;
-	background: #8fa477;
-	border: 2px solid var(--surface-card);
+	background: var(--primary);
+	border: 2px solid var(--card);
 	cursor: pointer;
 	transition:
 		transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -128,7 +361,7 @@ input[type="range"].baseraa-range::-webkit-slider-thumb {
 }
 
 input[type="range"].baseraa-range::-webkit-slider-thumb:hover {
-	background: #74895d;
+	background: var(--primary-hover);
 	transform: scale(1.08);
 }
 
@@ -136,8 +369,8 @@ input[type="range"].baseraa-range::-moz-range-thumb {
 	width: 18px;
 	height: 18px;
 	border-radius: 9999px;
-	background: #8fa477;
-	border: 2px solid var(--surface-card);
+	background: var(--primary);
+	border: 2px solid var(--card);
 	cursor: pointer;
 }
 
@@ -152,10 +385,10 @@ input[type="range"].baseraa-range::-moz-range-thumb {
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--outline);
+	background: var(--border);
 	border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: var(--ink-secondary);
+	background: var(--muted-foreground);
 }
