@@ -39,17 +39,22 @@ export const moderationStatusSchema = t.UnionEnum(possibleModerationStatuses, {
 	$id: "ModerationStatus",
 });
 
-export const possibleAvailabilityStatuses = ["available", "reserved", "sold", "rented"] as const;
+export const possibleAvailabilityStatuses = [
+	"available",
+	"booked",
+	"sold",
+	//  "rented" // renting is not allowed as discussed
+] as const;
 export type AvailabilityStatus = (typeof possibleAvailabilityStatuses)[number];
 export const availabilityStatusSchema = t.UnionEnum(possibleAvailabilityStatuses, {
 	$id: "AvailabilityStatus",
 });
 
-export const possibleMediaTypes = ["photo", "video"] as const;
-export type MediaType = (typeof possibleMediaTypes)[number];
-export const mediaTypeSchema = t.UnionEnum(possibleMediaTypes, {
-	$id: "MediaType",
-});
+// export const possibleMediaTypes = ["photo", "video"] as const;
+// export type MediaType = (typeof possibleMediaTypes)[number];
+// export const mediaTypeSchema = t.UnionEnum(possibleMediaTypes, {
+// 	$id: "MediaType",
+// });
 
 export const possibleAppointmentStatuses = [
 	"pending",
@@ -123,7 +128,7 @@ export const enumElysiaModels = new Elysia({
 	RentInterval: rentIntervalSchema,
 	ModerationStatus: moderationStatusSchema,
 	AvailabilityStatus: availabilityStatusSchema,
-	MediaType: mediaTypeSchema,
+	// MediaType: mediaTypeSchema,
 	AppointmentStatus: appointmentStatusSchema,
 	EscrowTransferStatus: escrowTransferStatusSchema,
 	SellerDecisionStatus: sellerDecisionStatusSchema,

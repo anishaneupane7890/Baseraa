@@ -9,7 +9,7 @@ import {
 	possibleEscrowDealStatuses,
 	possibleEscrowTransferStatuses,
 	possibleListingTypes,
-	possibleMediaTypes,
+	// possibleMediaTypes,
 	possibleModerationStatuses,
 	possiblePropertyCategories,
 	possibleRentIntervals,
@@ -28,7 +28,7 @@ export const moderationStatusEnum = pgEnum("moderation_status", possibleModerati
 
 export const availabilityStatusEnum = pgEnum("availability_status", possibleAvailabilityStatuses);
 
-export const mediaTypeEnum = pgEnum("media_type", possibleMediaTypes);
+// export const mediaTypeEnum = pgEnum("media_type", possibleMediaTypes);
 
 export const appointmentStatusEnum = pgEnum("appointment_status", possibleAppointmentStatuses);
 
