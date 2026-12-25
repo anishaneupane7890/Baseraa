@@ -80,6 +80,10 @@ export const auth = betterAuth({
 			secure: secureCookies,
 			httpOnly: true,
 		},
+		database: {
+			generateId: () => Bun.randomUUIDv7(),
+			
+		},
 	},
 	account: {
 		accountLinking: { enabled: true, trustedProviders: ["google"] },
@@ -94,6 +98,11 @@ export const auth = betterAuth({
 				required: true,
 				defaultValue: "user",
 				input: false,
+			},
+			whatsappNumber: {
+				type: "string",
+				required: true, // must be provided,
+				input: true,
 			},
 		},
 	},

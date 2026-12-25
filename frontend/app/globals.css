@@ -7,153 +7,155 @@
  * Olive & Limestone architectural palette — dark-first with clean light mode parity.
  */
 :root {
-  --surface: #F7F8F5;
-  --surface-card: #FFFFFF;
-  --surface-secondary: #EEF0EB;
-  --ink: #181A16;
-  --ink-secondary: #5E635A;
-  --outline: #E2E5DD;
-  --olive-tint: #ECF0E7;
-  --status-approved: #5C7C47;
-  --status-pending: #B5893A;
-  --status-rejected: #B45348;
-  --status-approved-bg: #ECF2E6;
-  --status-pending-bg: #F6F0E1;
-  --status-rejected-bg: #F7E8E6;
+	--surface: #f7f8f5;
+	--surface-card: #ffffff;
+	--surface-secondary: #eef0eb;
+	--ink: #181a16;
+	--ink-secondary: #5e635a;
+	--outline: #e2e5dd;
+	--olive-tint: #ecf0e7;
+	--status-approved: #5c7c47;
+	--status-pending: #b5893a;
+	--status-rejected: #b45348;
+	--status-approved-bg: #ecf2e6;
+	--status-pending-bg: #f6f0e1;
+	--status-rejected-bg: #f7e8e6;
 }
 
 .dark {
-  --surface: #121411;
-  --surface-card: #1B1E19;
-  --surface-secondary: #242821;
-  --ink: #F2F4EF;
-  --ink-secondary: #9EA498;
-  --outline: #2E332B;
-  --olive-tint: #282E23;
-  --status-approved: #8FA477;
-  --status-pending: #D1A754;
-  --status-rejected: #D07065;
-  --status-approved-bg: #242C1F;
-  --status-pending-bg: #2D2618;
-  --status-rejected-bg: #2E1F1D;
+	--surface: #121411;
+	--surface-card: #1b1e19;
+	--surface-secondary: #242821;
+	--ink: #f2f4ef;
+	--ink-secondary: #9ea498;
+	--outline: #2e332b;
+	--olive-tint: #282e23;
+	--status-approved: #8fa477;
+	--status-pending: #d1a754;
+	--status-rejected: #d07065;
+	--status-approved-bg: #242c1f;
+	--status-pending-bg: #2d2618;
+	--status-rejected-bg: #2e1f1d;
 }
 
 @theme inline {
-  /* Brand */
-  --color-primary: #8FA477;
-  --color-primary-hover: #74895D;
-  --color-on-primary: #141712;
+	/* Brand */
+	--color-primary: #8fa477;
+	--color-primary-hover: #74895d;
+	--color-on-primary: #141712;
 
-  /* Semantic theme-aware tokens */
-  --color-surface: var(--surface);
-  --color-surface-card: var(--surface-card);
-  --color-surface-secondary: var(--surface-secondary);
-  --color-ink: var(--ink);
-  --color-ink-secondary: var(--ink-secondary);
-  --color-outline: var(--outline);
-  --color-olive-tint: var(--olive-tint);
+	/* Semantic theme-aware tokens */
+	--color-surface: var(--surface);
+	--color-surface-card: var(--surface-card);
+	--color-surface-secondary: var(--surface-secondary);
+	--color-ink: var(--ink);
+	--color-ink-secondary: var(--ink-secondary);
+	--color-outline: var(--outline);
+	--color-olive-tint: var(--olive-tint);
 
-  --color-status-approved: var(--status-approved);
-  --color-status-pending: var(--status-pending);
-  --color-status-rejected: var(--status-rejected);
-  --color-status-approved-bg: var(--status-approved-bg);
-  --color-status-pending-bg: var(--status-pending-bg);
-  --color-status-rejected-bg: var(--status-rejected-bg);
+	--color-status-approved: var(--status-approved);
+	--color-status-pending: var(--status-pending);
+	--color-status-rejected: var(--status-rejected);
+	--color-status-approved-bg: var(--status-approved-bg);
+	--color-status-pending-bg: var(--status-pending-bg);
+	--color-status-rejected-bg: var(--status-rejected-bg);
 
-  /* Typography */
-  --font-display: "Outfit", system-ui, -apple-system, sans-serif;
-  --font-headline: "Outfit", system-ui, -apple-system, sans-serif;
-  --font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+	/* Typography */
+	--font-display: "Outfit", system-ui, -apple-system, sans-serif;
+	--font-headline: "Outfit", system-ui, -apple-system, sans-serif;
+	--font-body: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	--font-label: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+	--font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Radii */
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 16px;
+	/* Radii */
+	--radius-sm: 6px;
+	--radius-md: 12px;
+	--radius-lg: 14px;
+	--radius-xl: 16px;
 }
 
 @layer base {
-  html {
-    background-color: var(--surface);
-    color: var(--ink);
-    scroll-behavior: smooth;
-  }
+	html {
+		background-color: var(--surface);
+		color: var(--ink);
+		scroll-behavior: smooth;
+	}
 
-  body {
-    background-color: var(--surface);
-    color: var(--ink);
-    font-family: var(--font-body);
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-  }
+	body {
+		background-color: var(--surface);
+		color: var(--ink);
+		font-family: var(--font-body);
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+	}
 
-  ::selection {
-    background-color: rgba(143, 164, 119, 0.3);
-  }
+	::selection {
+		background-color: rgba(143, 164, 119, 0.3);
+	}
 }
 
 .font-display {
-  font-family: var(--font-display);
+	font-family: var(--font-display);
 }
 
 .font-mono-num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
 }
 
 /* Range slider matching Stitch mortgage analyzer */
 input[type="range"].baseraa-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 9999px;
-  background: var(--outline);
-  outline: none;
+	-webkit-appearance: none;
+	appearance: none;
+	height: 6px;
+	border-radius: 9999px;
+	background: var(--outline);
+	outline: none;
 }
 
 input[type="range"].baseraa-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: #8FA477;
-  border: 2px solid var(--surface-card);
-  cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), background-color 150ms;
+	-webkit-appearance: none;
+	appearance: none;
+	width: 18px;
+	height: 18px;
+	border-radius: 9999px;
+	background: #8fa477;
+	border: 2px solid var(--surface-card);
+	cursor: pointer;
+	transition:
+		transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1),
+		background-color 150ms;
 }
 
 input[type="range"].baseraa-range::-webkit-slider-thumb:hover {
-  background: #74895D;
-  transform: scale(1.08);
+	background: #74895d;
+	transform: scale(1.08);
 }
 
 input[type="range"].baseraa-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: #8FA477;
-  border: 2px solid var(--surface-card);
-  cursor: pointer;
+	width: 18px;
+	height: 18px;
+	border-radius: 9999px;
+	background: #8fa477;
+	border: 2px solid var(--surface-card);
+	cursor: pointer;
 }
 
 /* Subtle custom scrollbars for tables & galleries */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+	width: 8px;
+	height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+	background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--outline);
-  border-radius: 9999px;
+	background: var(--outline);
+	border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-secondary);
+	background: var(--ink-secondary);
 }

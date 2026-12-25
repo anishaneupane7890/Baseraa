@@ -1,76 +1,68 @@
-# Baseraa
+# Baseraa — Property Finding Platform
 
-Property discovery, direct listing, appointment scheduling, mortgage analysis, market news, and escrow-protected booking platform built with **Next.js 16 (React 19)**, **ElysiaJS (Bun)**, **Drizzle ORM**, and **PostgreSQL** (embedded persistent **PGlite** by default — zero `.env` setup required).
+**Baseraa** is a property-finding website for **buying, selling, and renting** properties such as homes, land, and apartments.
 
-## Quick Start (Zero Config, No `.env` Required)
+---
 
-From the repository root:
+## Working
 
-```bash
-bun run dev
-```
+1. **Property Discovery**
+    - Users land on the home screen and search for properties using a search bar filtered by **location** and **price range**.
+    - Selecting a listing opens the property details view showing description, price, location (with an embedded map), photos, videos, and owner details.
 
-This single command:
-1. Starts the Elysia backend at `http://localhost:3001`.
-2. Initializes an embedded persistent PostgreSQL database at `backend/.data/pglite` (no external Postgres install required).
-3. Applies all Drizzle migrations automatically.
-4. Seeds realistic demo listings, market articles, and accounts on first boot.
-5. Persists uploaded images/videos to `backend/.data/uploads`.
-6. Waits for `/health` and starts the Next.js frontend at `http://localhost:3000` (with same-origin rewrites for `/api/v1/*`, `/uploads/*`, and `/health`).
+2. **User Roles & Workflows**
+    - **Admin:** Oversees the entire platform with full control to add, edit, update, delete, approve, and reject listings and platform items.
+    - **Seller:** Lists and manages their own properties (add, edit, update, delete, approve/reject requests related to their listings).
+    - **Buyer:** Browses properties to buy or rent (and participate in listings), evaluates affordability using the mortgage calculator, saves favorites to a wishlist, books appointments, contacts owners, and pays a booking fee to reserve/save a property.
 
-### Production Mode
+    There is no difference in seller and buyer though, because they have role of just user and if they listed for sale then they are seller, no seperate logins for them at all,
 
-```bash
-bun run start
-```
+3. **Inquiry & Booking Flow**
+    - Buyers can reach property owners directly via a **WhatsApp direct link** or schedule a visit by submitting an **appointment booking form**.
+    - To reserve/save a property through booking, a specified **booking fee** is transferred to the Baseraa account. then only the contact info is given.
 
-Builds the frontend automatically if `.next/BUILD_ID` does not exist yet, then starts both servers cleanly.
+4. **the confirmation flow**, the seller must confirm that they have transferred the property to buyer then only the seller gets, full amount, the buyer gives money to us not directly to the seller. After the buyer gives the full amount to the baseraa account, then only the seller gets the full amount.
 
-### Two-Terminal Alternative
+- the seller gives us a ultimatem of time to transfer,
+- buyer should pay within that ultimatm,
 
-```bash
-# Terminal 1
-bun run dev:backend
+---
 
-# Terminal 2
-bun run dev:frontend
-```
+## Features
 
-## Demo Accounts
+- **Home Search Bar:** Filter properties by **location** and **price range**.
+- **Property Categories:** Support for homes, land, apartments, and other property types for **buy**, **sell**, and **rent**.
+- **Detailed Property Listings:**
+    - Property overview & pricing
+    - Photos and videos gallery
+    - Owner contact details
+    - Embedded **location map** on every property details page
+- **Role-Based Dashboards:** Dedicated access and capabilities for **Admin**, **Seller**, and **Buyer** accounts.
+- **Mortgage Calculator:** Helps buyers analyze property rates and payment estimates before purchasing.
+- **Wishlist / Favorites:** Allows buyers to save favorite properties for later review.
+- **Booking Fee Payment:** Mechanism to transfer a booking fee into the Baseraa account when securing/saving a property.
+- **Owner Communication & Scheduling:**
+    - Direct **WhatsApp** link to message property owners
+    - **Appointment booking form** to schedule property visits
+- **Blog & Market News:** Dedicated blog page covering recent property market trends and news about property deals.
 
-All seeded accounts share the password **`Password123!`**:
+---
 
-| Role | Email | Notes |
-| :--- | :--- | :--- |
-| Admin | `admin@baseraa.com` | Full Admin Console (`/admin`): moderation queue (1 pending listing), escrow ledger, user verification, Blog CMS |
-| Seller / User | `seller@baseraa.com` | Owns the 6 seeded listings (5 approved, 1 pending review) |
-| Buyer / User | `buyer@baseraa.com` | Has 1 saved wishlist property, 1 site-visit appointment, 1 saved mortgage analysis, and 1 active escrow reservation |
+## Rules
 
-*(Unified user model: any `user` account can both buy/book and list properties as a seller without separate logins.)*
+1. **Role-Based Access Control**
+    - **Admin** has unrestricted system-wide permissions (add, edit, delete, update, approve, reject, etc.).
+    - **Seller** permissions (add, edit, delete, update, approve, reject, etc.) are strictly scoped to seller-owned resources and actions.
+    - **Buyer** permissions (buy, sell, rent, wishlist, mortgage analysis, booking, etc.) are strictly scoped to buyer-related features and actions.
 
-## Database Management
+2. **Listing Requirements**
+    - Every property listing must include core details: property type, price, location (with a map), media (photos/videos), and owner details.
 
-```bash
-bun run db:migrate   # Apply Drizzle migrations (PGlite or external DATABASE_URL)
-bun run db:seed      # Run idempotent demo seed manually
-bun run db:reset     # Wipe local backend/.data and re-create + re-seed from scratch
-```
+3. **Booking & Financial Rules**
+    - Securing/saving a property through the booking flow requires transferring the designated **booking fee** to the **Baseraa account**.
 
-### Using External PostgreSQL (Optional)
+4. **Communication & Appointments**
+    - Owner contact is handled through the provided **WhatsApp direct link** or by submitting the **appointment booking form**.
 
-Copy `backend/.env.example` to `backend/.env` and set `DATABASE_URL`:
-
-```env
-DATABASE_URL="postgresql://postgres:postgres@localhost:5432/baseraa"
-```
-
-When `DATABASE_URL` is set to a `postgres://` or `postgresql://` URL, Baseraa automatically switches from embedded PGlite to `postgres-js` while keeping auto-migration (`AUTO_MIGRATE="true"`) and optional seeding (`AUTO_SEED="true"`).
-
-## Verification Commands
-
-```bash
-bun run test         # Backend unit + service + HTTP integration tests
-bun run typecheck    # TypeScript checks for backend and frontend
-bun run lint         # ESLint check for frontend
-bun run build        # Production Next.js build
-```
+5. **Admin Dashboard**
+    - the admin should get its own dashboard

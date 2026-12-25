@@ -23,10 +23,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 Copy `.env.example` to `.env.local` only when overriding defaults:
 
-| Variable | Default | Description |
-| :--- | :--- | :--- |
+| Variable               | Default                 | Description                                                                 |
+| :--------------------- | :---------------------- | :-------------------------------------------------------------------------- |
 | `BACKEND_INTERNAL_URL` | `http://localhost:3001` | Target origin for Next.js `/api/v1/*`, `/uploads/*`, and `/health` rewrites |
-| `NEXT_PUBLIC_API_URL` | `""` (same-origin) | Override only if calling the API directly across origins |
+| `NEXT_PUBLIC_API_URL`  | `""` (same-origin)      | Override only if calling the API directly across origins                    |
 
 ## Scripts
 

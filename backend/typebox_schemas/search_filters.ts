@@ -182,8 +182,8 @@ export type InferOrderByMap<T extends _BaseSearchFilterTSchema<EnumProps, EnumPr
  */
 export type InferFilterFieldMap<T extends _BaseSearchFilterTSchema<EnumProps, EnumProps>> =
 	T extends _BaseSearchFilterTSchema<infer _TSort, infer TFilter>
-	? FilterFieldMap<TFilter>
-	: never;
+		? FilterFieldMap<TFilter>
+		: never;
 
 /**
  * Convenience bundle — infers both maps from a single schema type.
@@ -214,5 +214,5 @@ export type EnumToSearchQueryMap<T extends EnumProps> = {
 
 export type InferSearchFieldMap<T extends _BaseSearchFilterTSchema<EnumProps, EnumProps>> =
 	T extends _BaseSearchFilterTSchema<infer _TSort, infer TFilter>
-	? EnumToSearchQueryMap<TFilter>
-	: never;
+		? EnumToSearchQueryMap<TFilter>
+		: never;

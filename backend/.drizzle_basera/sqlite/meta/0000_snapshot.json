@@ -1,0 +1,1875 @@
+{
+  "version": "6",
+  "dialect": "sqlite",
+  "id": "fe76a4fd-64de-4259-9410-6f027ca3fb79",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "tables": {
+    "account": {
+      "name": "account",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider_id": {
+          "name": "provider_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "access_token": {
+          "name": "access_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "refresh_token": {
+          "name": "refresh_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "access_token_expires_at": {
+          "name": "access_token_expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "refresh_token_expires_at": {
+          "name": "refresh_token_expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "scope": {
+          "name": "scope",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_token": {
+          "name": "id_token",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "password": {
+          "name": "password",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "account_userId_idx": {
+          "name": "account_userId_idx",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "account_user_id_user_id_fk": {
+          "name": "account_user_id_user_id_fk",
+          "tableFrom": "account",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "session": {
+      "name": "session",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "ip_address": {
+          "name": "ip_address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "user_agent": {
+          "name": "user_agent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "impersonated_by": {
+          "name": "impersonated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "session_token_unique": {
+          "name": "session_token_unique",
+          "columns": [
+            "token"
+          ],
+          "isUnique": true
+        },
+        "session_userId_idx": {
+          "name": "session_userId_idx",
+          "columns": [
+            "user_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "session_user_id_user_id_fk": {
+          "name": "session_user_id_user_id_fk",
+          "tableFrom": "session",
+          "tableTo": "user",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "user": {
+      "name": "user",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email_verified": {
+          "name": "email_verified",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "whatsapp_number": {
+          "name": "whatsapp_number",
+          "type": "text(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'user'"
+        },
+        "banned": {
+          "name": "banned",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ban_reason": {
+          "name": "ban_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ban_expires": {
+          "name": "ban_expires",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "user_email_unique": {
+          "name": "user_email_unique",
+          "columns": [
+            "email"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "verification": {
+      "name": "verification",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "value": {
+          "name": "value",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "verification_identifier_idx": {
+          "name": "verification_identifier_idx",
+          "columns": [
+            "identifier"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
+    "appointments": {
+      "name": "appointments",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "buyer_id": {
+          "name": "buyer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requester_name": {
+          "name": "requester_name",
+          "type": "text(120)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "requester_contact": {
+          "name": "requester_contact",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slot": {
+          "name": "slot",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "note": {
+          "name": "note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_idx_appointments_active_slot": {
+          "name": "uq_idx_appointments_active_slot",
+          "columns": [
+            "property_id",
+            "buyer_id",
+            "slot"
+          ],
+          "isUnique": true,
+          "where": "\"appointments\".\"status\" IN ('pending', 'approved')"
+        },
+        "idx_appointments_buyer": {
+          "name": "idx_appointments_buyer",
+          "columns": [
+            "buyer_id",
+            "slot"
+          ],
+          "isUnique": false
+        },
+        "idx_appointments_property_status": {
+          "name": "idx_appointments_property_status",
+          "columns": [
+            "property_id",
+            "status",
+            "slot"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "fk_appointments_property": {
+          "name": "fk_appointments_property",
+          "tableFrom": "appointments",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "fk_appointments_buyer": {
+          "name": "fk_appointments_buyer",
+          "tableFrom": "appointments",
+          "tableTo": "user",
+          "columnsFrom": [
+            "buyer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_appointments_slot": {
+          "name": "ck_appointments_slot",
+          "value": "(\n      json_valid(slot)\n      AND json_type(slot) = 'array'\n      AND json_array_length(slot) = 2\n      AND json_type(slot, '$[0]') = 'text'\n      AND json_type(slot, '$[1]') = 'text'\n      AND json_extract(slot, '$[0]') GLOB ?\n      AND json_extract(slot, '$[1]') GLOB ?\n      AND json_extract(slot, '$[0]') < json_extract(slot, '$[1]')\n    )"
+        }
+      }
+    },
+    "blog_posts": {
+      "name": "blog_posts",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "author_id": {
+          "name": "author_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "excerpt": {
+          "name": "excerpt",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cover_image_url": {
+          "name": "cover_image_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cover_image_alt": {
+          "name": "cover_image_alt",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "read_time_minutes": {
+          "name": "read_time_minutes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_featured": {
+          "name": "is_featured",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'draft'"
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_idx_blog_posts_featured": {
+          "name": "uq_idx_blog_posts_featured",
+          "columns": [
+            "is_featured"
+          ],
+          "isUnique": true,
+          "where": "\"blog_posts\".\"is_featured\" = true AND \"blog_posts\".\"status\" = 'published'"
+        },
+        "idx_blog_posts_feed": {
+          "name": "idx_blog_posts_feed",
+          "columns": [
+            "category",
+            "published_at"
+          ],
+          "isUnique": false,
+          "where": "\"blog_posts\".\"status\" = 'published'"
+        },
+        "idx_blog_posts_recent_published": {
+          "name": "idx_blog_posts_recent_published",
+          "columns": [
+            "published_at"
+          ],
+          "isUnique": false,
+          "where": "\"blog_posts\".\"status\" = 'published'"
+        },
+        "idx_blog_posts_author": {
+          "name": "idx_blog_posts_author",
+          "columns": [
+            "author_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "uq_blog_posts_slug": {
+          "name": "uq_blog_posts_slug",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "fk_blog_posts_author": {
+          "name": "fk_blog_posts_author",
+          "tableFrom": "blog_posts",
+          "tableTo": "user",
+          "columnsFrom": [
+            "author_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_blog_posts_read_time": {
+          "name": "ck_blog_posts_read_time",
+          "value": "\"blog_posts\".\"read_time_minutes\" > 0"
+        },
+        "ck_blog_posts_publish_state": {
+          "name": "ck_blog_posts_publish_state",
+          "value": "(\"blog_posts\".\"status\" = 'draft' AND \"blog_posts\".\"published_at\" IS NULL) OR (\"blog_posts\".\"status\" = 'published' AND \"blog_posts\".\"published_at\" IS NOT NULL)"
+        }
+      }
+    },
+    "booking_reservations": {
+      "name": "booking_reservations",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reference_code": {
+          "name": "reference_code",
+          "type": "text(24)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "buyer_id": {
+          "name": "buyer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "verified_by": {
+          "name": "verified_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency_code": {
+          "name": "currency_code",
+          "type": "text(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "total_price_amount": {
+          "name": "total_price_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fee_amount": {
+          "name": "fee_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "remaining_amount": {
+          "name": "remaining_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "deal_status": {
+          "name": "deal_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "transfer_status": {
+          "name": "transfer_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "seller_status": {
+          "name": "seller_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "seller_decided_at": {
+          "name": "seller_decided_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "ultimatum_deadline_at": {
+          "name": "ultimatum_deadline_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "full_payment_reference": {
+          "name": "full_payment_reference",
+          "type": "text(64)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "full_payment_status": {
+          "name": "full_payment_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "full_payment_submitted_at": {
+          "name": "full_payment_submitted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "full_payment_verified_by": {
+          "name": "full_payment_verified_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "full_payment_verified_at": {
+          "name": "full_payment_verified_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "seller_transfer_confirmed_at": {
+          "name": "seller_transfer_confirmed_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "seller_transfer_note": {
+          "name": "seller_transfer_note",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "payout_reference": {
+          "name": "payout_reference",
+          "type": "text(64)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "payout_released_by": {
+          "name": "payout_released_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "payout_released_at": {
+          "name": "payout_released_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "expired_at": {
+          "name": "expired_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "uq_idx_bookings_active_property_hold": {
+          "name": "uq_idx_bookings_active_property_hold",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": true,
+          "where": "\"booking_reservations\".\"deal_status\" IN ('active', 'completed') AND \"booking_reservations\".\"transfer_status\" = 'verified' AND \"booking_reservations\".\"seller_status\" IN ('pending', 'approved')"
+        },
+        "uq_idx_bookings_open_buyer_property": {
+          "name": "uq_idx_bookings_open_buyer_property",
+          "columns": [
+            "buyer_id",
+            "property_id"
+          ],
+          "isUnique": true,
+          "where": "\"booking_reservations\".\"deal_status\" = 'active' AND \"booking_reservations\".\"transfer_status\" IN ('pending', 'verified') AND \"booking_reservations\".\"seller_status\" != 'rejected'"
+        },
+        "idx_bookings_buyer": {
+          "name": "idx_bookings_buyer",
+          "columns": [
+            "buyer_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_bookings_property_seller": {
+          "name": "idx_bookings_property_seller",
+          "columns": [
+            "property_id",
+            "seller_status",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_bookings_admin_ledger": {
+          "name": "idx_bookings_admin_ledger",
+          "columns": [
+            "transfer_status",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_bookings_ultimatum_expiry": {
+          "name": "idx_bookings_ultimatum_expiry",
+          "columns": [
+            "ultimatum_deadline_at"
+          ],
+          "isUnique": false,
+          "where": "\"booking_reservations\".\"deal_status\" = 'active' AND \"booking_reservations\".\"seller_status\" = 'approved' AND (\"booking_reservations\".\"full_payment_status\" IS NULL OR \"booking_reservations\".\"full_payment_status\" = 'failed')"
+        },
+        "idx_bookings_deal_status": {
+          "name": "idx_bookings_deal_status",
+          "columns": [
+            "deal_status",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "uq_bookings_reference_code": {
+          "name": "uq_bookings_reference_code",
+          "columns": [
+            "reference_code"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "fk_bookings_property": {
+          "name": "fk_bookings_property",
+          "tableFrom": "booking_reservations",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "fk_bookings_buyer": {
+          "name": "fk_bookings_buyer",
+          "tableFrom": "booking_reservations",
+          "tableTo": "user",
+          "columnsFrom": [
+            "buyer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "fk_bookings_verifier": {
+          "name": "fk_bookings_verifier",
+          "tableFrom": "booking_reservations",
+          "tableTo": "user",
+          "columnsFrom": [
+            "verified_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "fk_bookings_full_payment_verifier": {
+          "name": "fk_bookings_full_payment_verifier",
+          "tableFrom": "booking_reservations",
+          "tableTo": "user",
+          "columnsFrom": [
+            "full_payment_verified_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "fk_bookings_payout_releaser": {
+          "name": "fk_bookings_payout_releaser",
+          "tableFrom": "booking_reservations",
+          "tableTo": "user",
+          "columnsFrom": [
+            "payout_released_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_bookings_amounts": {
+          "name": "ck_bookings_amounts",
+          "value": "\"booking_reservations\".\"fee_amount\" > 0 AND \"booking_reservations\".\"total_price_amount\" >= \"booking_reservations\".\"fee_amount\" AND \"booking_reservations\".\"remaining_amount\" = (\"booking_reservations\".\"total_price_amount\" - \"booking_reservations\".\"fee_amount\")"
+        },
+        "ck_bookings_verified_audit": {
+          "name": "ck_bookings_verified_audit",
+          "value": "(\"booking_reservations\".\"transfer_status\" != 'verified') OR (\"booking_reservations\".\"verified_by\" IS NOT NULL AND \"booking_reservations\".\"verified_at\" IS NOT NULL)"
+        },
+        "ck_bookings_seller_ultimatum": {
+          "name": "ck_bookings_seller_ultimatum",
+          "value": "(\"booking_reservations\".\"seller_status\" != 'approved') OR (\"booking_reservations\".\"seller_decided_at\" IS NOT NULL AND \"booking_reservations\".\"ultimatum_deadline_at\" IS NOT NULL AND \"booking_reservations\".\"ultimatum_deadline_at\" > \"booking_reservations\".\"seller_decided_at\")"
+        },
+        "ck_bookings_full_payment_audit": {
+          "name": "ck_bookings_full_payment_audit",
+          "value": "(\"booking_reservations\".\"full_payment_status\" IS NULL AND \"booking_reservations\".\"full_payment_submitted_at\" IS NULL) OR (\"booking_reservations\".\"full_payment_status\" IS NOT NULL AND \"booking_reservations\".\"full_payment_submitted_at\" IS NOT NULL AND \"booking_reservations\".\"full_payment_reference\" IS NOT NULL)"
+        },
+        "ck_bookings_full_payment_verified_audit": {
+          "name": "ck_bookings_full_payment_verified_audit",
+          "value": "(\"booking_reservations\".\"full_payment_status\" IS NULL OR \"booking_reservations\".\"full_payment_status\" != 'verified') OR (\"booking_reservations\".\"full_payment_verified_by\" IS NOT NULL AND \"booking_reservations\".\"full_payment_verified_at\" IS NOT NULL)"
+        },
+        "ck_bookings_transfer_requires_full_payment": {
+          "name": "ck_bookings_transfer_requires_full_payment",
+          "value": "(\"booking_reservations\".\"seller_transfer_confirmed_at\" IS NULL) OR (\"booking_reservations\".\"full_payment_status\" = 'verified')"
+        },
+        "ck_bookings_payout_requires_transfer": {
+          "name": "ck_bookings_payout_requires_transfer",
+          "value": "(\"booking_reservations\".\"payout_released_at\" IS NULL AND \"booking_reservations\".\"payout_released_by\" IS NULL) OR (\"booking_reservations\".\"payout_released_at\" IS NOT NULL AND \"booking_reservations\".\"payout_released_by\" IS NOT NULL AND \"booking_reservations\".\"payout_reference\" IS NOT NULL AND \"booking_reservations\".\"seller_transfer_confirmed_at\" IS NOT NULL AND \"booking_reservations\".\"deal_status\" = 'completed')"
+        }
+      }
+    },
+    "properties": {
+      "name": "properties",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "listing_code": {
+          "name": "listing_code",
+          "type": "text(24)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "seller_id": {
+          "name": "seller_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "moderated_by": {
+          "name": "moderated_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "text(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subtype_label": {
+          "name": "subtype_label",
+          "type": "text(80)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "listing_type": {
+          "name": "listing_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rent_interval": {
+          "name": "rent_interval",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency_code": {
+          "name": "currency_code",
+          "type": "text(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'NPR'"
+        },
+        "price": {
+          "name": "price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "booking_fee_amount": {
+          "name": "booking_fee_amount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bedrooms": {
+          "name": "bedrooms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "bathrooms": {
+          "name": "bathrooms",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "parking_spaces": {
+          "name": "parking_spaces",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "built_area_sqft": {
+          "name": "built_area_sqft",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "plot_area_value": {
+          "name": "plot_area_value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "plot_area_unit": {
+          "name": "plot_area_unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "plot_area_sqft": {
+          "name": "plot_area_sqft",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "address_line": {
+          "name": "address_line",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "locality": {
+          "name": "locality",
+          "type": "text(120)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "city": {
+          "name": "city",
+          "type": "text(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "region": {
+          "name": "region",
+          "type": "text(100)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "postal_code": {
+          "name": "postal_code",
+          "type": "text(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "is_title_verified": {
+          "name": "is_title_verified",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "is_featured": {
+          "name": "is_featured",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "moderation_status": {
+          "name": "moderation_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'pending'"
+        },
+        "availability_status": {
+          "name": "availability_status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'available'"
+        },
+        "moderated_at": {
+          "name": "moderated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "deleted_at": {
+          "name": "deleted_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_properties_directory_filter": {
+          "name": "idx_properties_directory_filter",
+          "columns": [
+            "listing_type",
+            "category",
+            "currency_code",
+            "price"
+          ],
+          "isUnique": false,
+          "where": "\"properties\".\"moderation_status\" = 'approved' AND \"properties\".\"availability_status\" = 'available' AND \"properties\".\"deleted_at\" IS NULL"
+        },
+        "idx_properties_newest": {
+          "name": "idx_properties_newest",
+          "columns": [
+            "created_at"
+          ],
+          "isUnique": false,
+          "where": "\"properties\".\"moderation_status\" = 'approved' AND \"properties\".\"availability_status\" = 'available' AND \"properties\".\"deleted_at\" IS NULL"
+        },
+        "idx_properties_featured": {
+          "name": "idx_properties_featured",
+          "columns": [
+            "created_at"
+          ],
+          "isUnique": false,
+          "where": "\"properties\".\"is_featured\" = true AND \"properties\".\"moderation_status\" = 'approved' AND \"properties\".\"deleted_at\" IS NULL"
+        },
+        "idx_properties_seller": {
+          "name": "idx_properties_seller",
+          "columns": [
+            "seller_id",
+            "created_at"
+          ],
+          "isUnique": false,
+          "where": "\"properties\".\"deleted_at\" IS NULL"
+        },
+        "idx_properties_moderation": {
+          "name": "idx_properties_moderation",
+          "columns": [
+            "moderation_status",
+            "created_at"
+          ],
+          "isUnique": false,
+          "where": "\"properties\".\"deleted_at\" IS NULL"
+        },
+        "uq_properties_listing_code": {
+          "name": "uq_properties_listing_code",
+          "columns": [
+            "listing_code"
+          ],
+          "isUnique": true
+        },
+        "uq_properties_slug": {
+          "name": "uq_properties_slug",
+          "columns": [
+            "slug"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "fk_properties_seller": {
+          "name": "fk_properties_seller",
+          "tableFrom": "properties",
+          "tableTo": "user",
+          "columnsFrom": [
+            "seller_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        },
+        "fk_properties_moderator": {
+          "name": "fk_properties_moderator",
+          "tableFrom": "properties",
+          "tableTo": "user",
+          "columnsFrom": [
+            "moderated_by"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_properties_prices": {
+          "name": "ck_properties_prices",
+          "value": "\"properties\".\"price\" > 0 AND \"properties\".\"booking_fee_amount\" >= 0 AND \"properties\".\"booking_fee_amount\" <= \"properties\".\"price\""
+        },
+        "ck_properties_rent_interval": {
+          "name": "ck_properties_rent_interval",
+          "value": "(\"properties\".\"listing_type\" = 'sale' AND \"properties\".\"rent_interval\" IS NULL) OR (\"properties\".\"listing_type\" = 'rent' AND \"properties\".\"rent_interval\" IS NOT NULL)"
+        },
+        "ck_properties_category_specs": {
+          "name": "ck_properties_category_specs",
+          "value": "(\"properties\".\"category\" = 'land' AND \"properties\".\"built_area_sqft\" IS NULL AND \"properties\".\"plot_area_sqft\" IS NOT NULL AND \"properties\".\"bedrooms\" IS NULL AND \"properties\".\"bathrooms\" IS NULL) OR (\"properties\".\"category\" IN ('home', 'apartment') AND \"properties\".\"built_area_sqft\" > 0)"
+        },
+        "ck_properties_plot_area_consistency": {
+          "name": "ck_properties_plot_area_consistency",
+          "value": "(\"properties\".\"plot_area_value\" IS NULL AND \"properties\".\"plot_area_unit\" IS NULL AND \"properties\".\"plot_area_sqft\" IS NULL) OR (\"properties\".\"plot_area_value\" > 0 AND \"properties\".\"plot_area_unit\" IS NOT NULL AND \"properties\".\"plot_area_sqft\" > 0)"
+        },
+        "ck_properties_room_counts": {
+          "name": "ck_properties_room_counts",
+          "value": "(\"properties\".\"bedrooms\" IS NULL OR \"properties\".\"bedrooms\" >= 0) AND (\"properties\".\"bathrooms\" IS NULL OR \"properties\".\"bathrooms\" >= 0) AND (\"properties\".\"parking_spaces\" IS NULL OR \"properties\".\"parking_spaces\" >= 0)"
+        },
+        "ck_properties_location": {
+          "name": "ck_properties_location",
+          "value": "(\n      json_valid(location)\n      AND json_type(location) = 'array'\n      AND json_array_length(location) = 2\n      AND json_type(location, '$[0]') IN ('integer', 'real')\n      AND json_type(location, '$[1]') IN ('integer', 'real')\n      AND json_extract(location, '$[0]') BETWEEN -90 AND 90\n      AND json_extract(location, '$[1]') BETWEEN -180 AND 180\n    )"
+        }
+      }
+    },
+    "property_media": {
+      "name": "property_media",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "media_type": {
+          "name": "media_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url": {
+          "name": "url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "thumbnail_url": {
+          "name": "thumbnail_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "text(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "file_size_bytes": {
+          "name": "file_size_bytes",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sort_order": {
+          "name": "sort_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "is_primary": {
+          "name": "is_primary",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "idx_property_media_gallery": {
+          "name": "idx_property_media_gallery",
+          "columns": [
+            "property_id",
+            "media_type",
+            "sort_order"
+          ],
+          "isUnique": false
+        },
+        "uq_idx_property_media_primary": {
+          "name": "uq_idx_property_media_primary",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": true,
+          "where": "\"property_media\".\"is_primary\" = true"
+        }
+      },
+      "foreignKeys": {
+        "fk_property_media_property": {
+          "name": "fk_property_media_property",
+          "tableFrom": "property_media",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_property_media_size": {
+          "name": "ck_property_media_size",
+          "value": "\"property_media\".\"file_size_bytes\" > 0 AND (\"property_media\".\"media_type\" = 'video' OR \"property_media\".\"file_size_bytes\" <= 10485760)"
+        },
+        "ck_property_media_primary_photo": {
+          "name": "ck_property_media_primary_photo",
+          "value": "NOT \"property_media\".\"is_primary\" OR \"property_media\".\"media_type\" = 'photo'"
+        },
+        "ck_property_media_sort": {
+          "name": "ck_property_media_sort",
+          "value": "\"property_media\".\"sort_order\" >= 0"
+        }
+      }
+    },
+    "saved_mortgage_analyses": {
+      "name": "saved_mortgage_analyses",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "buyer_id": {
+          "name": "buyer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "text(120)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "currency_code": {
+          "name": "currency_code",
+          "type": "text(3)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'NPR'"
+        },
+        "property_price": {
+          "name": "property_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "down_payment_mode": {
+          "name": "down_payment_mode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'percent'"
+        },
+        "down_payment_value": {
+          "name": "down_payment_value",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "annual_interest_rate": {
+          "name": "annual_interest_rate",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "loan_tenure_years": {
+          "name": "loan_tenure_years",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "idx_mortgage_buyer_recent": {
+          "name": "idx_mortgage_buyer_recent",
+          "columns": [
+            "buyer_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_mortgage_property": {
+          "name": "idx_mortgage_property",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": false,
+          "where": "\"saved_mortgage_analyses\".\"property_id\" IS NOT NULL"
+        }
+      },
+      "foreignKeys": {
+        "fk_mortgage_buyer": {
+          "name": "fk_mortgage_buyer",
+          "tableFrom": "saved_mortgage_analyses",
+          "tableTo": "user",
+          "columnsFrom": [
+            "buyer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "fk_mortgage_property": {
+          "name": "fk_mortgage_property",
+          "tableFrom": "saved_mortgage_analyses",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {
+        "ck_mortgage_price": {
+          "name": "ck_mortgage_price",
+          "value": "\"saved_mortgage_analyses\".\"property_price\" > 0"
+        },
+        "ck_mortgage_down_payment": {
+          "name": "ck_mortgage_down_payment",
+          "value": "(\"saved_mortgage_analyses\".\"down_payment_mode\" = 'percent' AND \"saved_mortgage_analyses\".\"down_payment_value\" > 0 AND \"saved_mortgage_analyses\".\"down_payment_value\" < 100) OR (\"saved_mortgage_analyses\".\"down_payment_mode\" = 'amount' AND \"saved_mortgage_analyses\".\"down_payment_value\" >= 0 AND \"saved_mortgage_analyses\".\"down_payment_value\" < \"saved_mortgage_analyses\".\"property_price\")"
+        },
+        "ck_mortgage_rate_tenure": {
+          "name": "ck_mortgage_rate_tenure",
+          "value": "\"saved_mortgage_analyses\".\"annual_interest_rate\" >= 0 AND \"saved_mortgage_analyses\".\"annual_interest_rate\" <= 100 AND \"saved_mortgage_analyses\".\"loan_tenure_years\" BETWEEN 1 AND 50"
+        }
+      }
+    },
+    "wishlists": {
+      "name": "wishlists",
+      "columns": {
+        "buyer_id": {
+          "name": "buyer_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "property_id": {
+          "name": "property_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))"
+        }
+      },
+      "indexes": {
+        "idx_wishlists_buyer_recent": {
+          "name": "idx_wishlists_buyer_recent",
+          "columns": [
+            "buyer_id",
+            "created_at"
+          ],
+          "isUnique": false
+        },
+        "idx_wishlists_property": {
+          "name": "idx_wishlists_property",
+          "columns": [
+            "property_id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "fk_wishlists_buyer": {
+          "name": "fk_wishlists_buyer",
+          "tableFrom": "wishlists",
+          "tableTo": "user",
+          "columnsFrom": [
+            "buyer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "fk_wishlists_property": {
+          "name": "fk_wishlists_property",
+          "tableFrom": "wishlists",
+          "tableTo": "properties",
+          "columnsFrom": [
+            "property_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "pk_wishlists": {
+          "columns": [
+            "buyer_id",
+            "property_id"
+          ],
+          "name": "pk_wishlists"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    }
+  },
+  "views": {},
+  "enums": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "indexes": {}
+  }
+}

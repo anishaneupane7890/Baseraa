@@ -1,20 +1,20 @@
 {
-	"name": "townspark",
+	"name": "basera",
 	"private": true,
 	"workspaces": [
 		"backend",
 		"frontend"
 	],
 	"scripts": {
-		"frontend": "bun run --filter @townspark/frontend dev",
-		"build:frontend": "bun run --filter @townspark/frontend build",
-		"backend": "bun run --filter @townspark/backend dev",
-		"test": "bun run --filter @townspark/backend test",
+		"frontend": "bun run --filter @basera/frontend dev",
+		"build:frontend": "bun run --filter @basera/frontend build",
+		"backend": "bun run --filter @basera/backend dev",
+		"test": "bun run --filter @basera/backend test",
 		"typecheck": "bun run --workspaces typecheck",
 		"lint": "bun run --workspaces lint",
 		"lint:fix": "bun run --workspaces lint:fix",
-		"use:pg": "bun run --filter @townspark/backend use:pg",
-		"use:sqlite": "bun run --filter @townspark/backend use:sqlite",
+		"use:pg": "bun run --filter @basera/backend use:pg",
+		"use:sqlite": "bun run --filter @basera/backend use:sqlite",
 		"fmt": "oxfmt .",
 		"generate": "bun run --workspaces generate"
 	},

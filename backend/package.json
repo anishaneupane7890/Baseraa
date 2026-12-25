@@ -1,5 +1,5 @@
 {
-	"name": "@townspark/backend",
+	"name": "@basera/backend",
 	"version": "1.0.50",
 	"private": true,
 	"exports": {

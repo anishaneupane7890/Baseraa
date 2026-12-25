@@ -25,19 +25,19 @@ import { createUsersService } from "./users.service";
 import { createWishlistsService } from "./wishlists.service";
 
 export function createServices(ctx?: ServiceContext) {
-  return {
-    auth: createAuthService(ctx),
-    users: createUsersService(ctx),
-    properties: createPropertiesService(ctx),
-    media: createPropertyMediaService(ctx),
-    wishlists: createWishlistsService(ctx),
-    appointments: createAppointmentsService(ctx),
-    escrow: createEscrowService(ctx),
-    mortgage: createMortgageService(ctx),
-    blog: createBlogService(ctx),
-    admin: createAdminService(ctx),
-    dashboards: createDashboardsService(ctx),
-  };
+	return {
+		auth: createAuthService(ctx),
+		users: createUsersService(ctx),
+		properties: createPropertiesService(ctx),
+		media: createPropertyMediaService(ctx),
+		wishlists: createWishlistsService(ctx),
+		appointments: createAppointmentsService(ctx),
+		escrow: createEscrowService(ctx),
+		mortgage: createMortgageService(ctx),
+		blog: createBlogService(ctx),
+		admin: createAdminService(ctx),
+		dashboards: createDashboardsService(ctx),
+	};
 }
 
 export type BaseraaServices = ReturnType<typeof createServices>;

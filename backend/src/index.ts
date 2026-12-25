@@ -4,7 +4,6 @@ import { Elysia } from "elysia";
 
 import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
-
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
 
@@ -30,8 +29,8 @@ export const app = new Elysia({
 			openapiVersion: "3.0.3",
 			documentation: {
 				info: {
-					title: "Townspark API",
-					description: "Api spec for Townspark backend",
+					title: "basera API",
+					description: "Api spec for basera backend",
 					version: "1.0.0",
 				},
 			},
@@ -41,7 +40,6 @@ export const app = new Elysia({
 	.use(mediaRoutes)
 	.use(authModule)
 	.mount(auth.handler);
-
 
 if (import.meta.main) {
 	const port = process.env.PORT ?? 6969;
