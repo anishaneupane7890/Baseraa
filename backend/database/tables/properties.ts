@@ -23,7 +23,7 @@ import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
 import {
-	areaUnitEnum,
+	areaMeasureEnum,
 	availabilityStatusEnum,
 	listingTypeEnum,
 	mediaTypeEnum,
@@ -57,7 +57,7 @@ export const properties = pgTable(
 		parkingSpaces: smallint("parking_spaces"),
 		builtAreaSqft: numeric("built_area_sqft", { precision: 12, scale: 2 }),
 		plotAreaValue: numeric("plot_area_value", { precision: 12, scale: 4 }),
-		plotAreaUnit: areaUnitEnum("plot_area_unit"),
+		plotAreaUnit: areaMeasureEnum("plot_area_unit"),
 		plotAreaSqft: numeric("plot_area_sqft", { precision: 14, scale: 2 }),
 		addressLine: varchar("address_line", { length: 255 }).notNull(),
 		locality: varchar("locality", { length: 120 }).notNull(),

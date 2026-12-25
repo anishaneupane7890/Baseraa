@@ -1,13 +1,13 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1798198594723,
-      "tag": "0000_dizzy_the_initiative",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "postgresql",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "7",
+			"when": 1798199612101,
+			"tag": "0000_tough_ricochet",
+			"breakpoints": true
+		}
+	]
 }

@@ -1,5 +1,5 @@
 CREATE TYPE "public"."appointment_status" AS ENUM('pending', 'approved', 'rejected', 'cancelled');--> statement-breakpoint
-CREATE TYPE "public"."area_unit" AS ENUM('sqft', 'acres', 'ropani', 'aana', 'dhur');--> statement-breakpoint
+CREATE TYPE "public"."area_measure" AS ENUM('kattha', 'meter', 'acre', 'sq_ft', 'sq_m', 'ropani', 'aana', 'dhur');--> statement-breakpoint
 CREATE TYPE "public"."availability_status" AS ENUM('available', 'reserved', 'sold', 'rented');--> statement-breakpoint
 CREATE TYPE "public"."blog_category" AS ENUM('market_trends', 'property_deals', 'buyer_guides', 'financing');--> statement-breakpoint
 CREATE TYPE "public"."blog_status" AS ENUM('draft', 'published');--> statement-breakpoint
@@ -169,7 +169,7 @@ CREATE TABLE "properties" (
 	"parking_spaces" smallint,
 	"built_area_sqft" numeric(12, 2),
 	"plot_area_value" numeric(12, 4),
-	"plot_area_unit" "area_unit",
+	"plot_area_unit" "area_measure",
 	"plot_area_sqft" numeric(14, 2),
 	"address_line" varchar(255) NOT NULL,
 	"locality" varchar(120) NOT NULL,

@@ -82,7 +82,6 @@ export const auth = betterAuth({
 		},
 		database: {
 			generateId: () => Bun.randomUUIDv7(),
-			
 		},
 	},
 	account: {

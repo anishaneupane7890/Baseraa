@@ -18,6 +18,8 @@ Create or edit `backend/database/tables/<domain>.ts`:
 - Import table/column/index helpers from `@orm/core` and `geometry` from `@orm/geometry-types` — **never** from `drizzle-orm/pg-core` or `drizzle-orm/sqlite-core`.
 - Spread `...getBaseColumns()` as a fresh function call per table.
 - Export `*DbInsert`, `*DbSelect`, and `*DbUpdate`.
+- For enums, define the possible values array, PascalCase type, TypeBox schema (`$id`), and Elysia model registration in `backend/typebox_schemas/enums.ts` first, then import `possible<PluralName>` from `@schemas/enums` into `backend/database/tables/enums.ts` for `pgEnum(...)`.
+- Use `tstzrange` + `tstzRangeSql.validBoundsCheck("<col>")` from `@orm/custom-types` for any time range in a single table, and `timestamp` for all date/datetime columns (never PG-only `date()`, regex `~`, or `IS DISTINCT FROM`).
 
 ```ts
 import { getBaseColumns, index, pgTable, text, uuid, varchar } from "@orm/core";
@@ -114,6 +116,8 @@ bun run generate
 ```
 
 This updates `backend/dist-types/`, `frontend/backend.global.d.mts`, Drizzle migrations, `swagger_clean.json`, and `frontend/lib/api/generated/zod.gen.ts`. See `basera-codegen-sync` if any warning or error occurs.
+
+- To generate cross-dialect migrations standalone, always run `cd backend && bun x drizzle-bridge generate` (never `drizzle-kit generate` directly).
 
 ## 6. Write or Update Integration Tests
 

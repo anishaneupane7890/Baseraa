@@ -1,60 +1,51 @@
 import { pgEnum } from "@orm/core";
+import {
+	possibleAppointmentStatuses,
+	possibleAreaMeasures,
+	possibleAvailabilityStatuses,
+	possibleBlogCategories,
+	possibleBlogStatuses,
+	possibleDownPaymentModes,
+	possibleEscrowDealStatuses,
+	possibleEscrowTransferStatuses,
+	possibleListingTypes,
+	possibleMediaTypes,
+	possibleModerationStatuses,
+	possiblePropertyCategories,
+	possibleRentIntervals,
+	possibleSellerDecisionStatuses,
+} from "@schemas/enums";
 
-export const propertyCategoryValues = ["home", "land", "apartment"] as const;
-export const propertyCategoryEnum = pgEnum("property_category", propertyCategoryValues);
+export const propertyCategoryEnum = pgEnum("property_category", possiblePropertyCategories);
 
-export const listingTypeValues = ["sale", "rent"] as const;
-export const listingTypeEnum = pgEnum("listing_type", listingTypeValues);
+export const listingTypeEnum = pgEnum("listing_type", possibleListingTypes);
 
-export const rentIntervalValues = ["monthly", "yearly"] as const;
-export const rentIntervalEnum = pgEnum("rent_interval", rentIntervalValues);
+export const rentIntervalEnum = pgEnum("rent_interval", possibleRentIntervals);
 
-export const areaUnitValues = ["sqft", "acres", "ropani", "aana", "dhur"] as const;
-export const areaUnitEnum = pgEnum("area_unit", areaUnitValues);
+export const areaMeasureEnum = pgEnum("area_measure", possibleAreaMeasures);
 
-export const moderationStatusValues = ["pending", "approved", "rejected"] as const;
-export const moderationStatusEnum = pgEnum("moderation_status", moderationStatusValues);
+export const moderationStatusEnum = pgEnum("moderation_status", possibleModerationStatuses);
 
-export const availabilityStatusValues = ["available", "reserved", "sold", "rented"] as const;
-export const availabilityStatusEnum = pgEnum("availability_status", availabilityStatusValues);
+export const availabilityStatusEnum = pgEnum("availability_status", possibleAvailabilityStatuses);
 
-export const mediaTypeValues = ["photo", "video"] as const;
-export const mediaTypeEnum = pgEnum("media_type", mediaTypeValues);
+export const mediaTypeEnum = pgEnum("media_type", possibleMediaTypes);
 
-export const appointmentStatusValues = ["pending", "approved", "rejected", "cancelled"] as const;
-export const appointmentStatusEnum = pgEnum("appointment_status", appointmentStatusValues);
+export const appointmentStatusEnum = pgEnum("appointment_status", possibleAppointmentStatuses);
 
-export const escrowTransferStatusValues = ["pending", "verified", "failed", "refunded"] as const;
 export const escrowTransferStatusEnum = pgEnum(
 	"escrow_transfer_status",
-	escrowTransferStatusValues,
+	possibleEscrowTransferStatuses,
 );
 
-export const sellerDecisionStatusValues = ["pending", "approved", "rejected"] as const;
 export const sellerDecisionStatusEnum = pgEnum(
 	"seller_decision_status",
-	sellerDecisionStatusValues,
+	possibleSellerDecisionStatuses,
 );
 
-export const escrowDealStatusValues = [
-	"active",
-	"completed",
-	"rejected",
-	"expired",
-	"cancelled",
-] as const;
-export const escrowDealStatusEnum = pgEnum("escrow_deal_status", escrowDealStatusValues);
+export const escrowDealStatusEnum = pgEnum("escrow_deal_status", possibleEscrowDealStatuses);
 
-export const downPaymentModeValues = ["percent", "amount"] as const;
-export const downPaymentModeEnum = pgEnum("down_payment_mode", downPaymentModeValues);
+export const downPaymentModeEnum = pgEnum("down_payment_mode", possibleDownPaymentModes);
 
-export const blogCategoryValues = [
-	"market_trends",
-	"property_deals",
-	"buyer_guides",
-	"financing",
-] as const;
-export const blogCategoryEnum = pgEnum("blog_category", blogCategoryValues);
+export const blogCategoryEnum = pgEnum("blog_category", possibleBlogCategories);
 
-export const blogStatusValues = ["draft", "published"] as const;
-export const blogStatusEnum = pgEnum("blog_status", blogStatusValues);
+export const blogStatusEnum = pgEnum("blog_status", possibleBlogStatuses);

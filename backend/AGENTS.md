@@ -24,6 +24,11 @@ Follow the root [AGENTS.md](../AGENTS.md) plus these backend-specific rules.
 - Export `XDbInsert = typeof table.$inferInsert`, `XDbSelect = typeof table.$inferSelect`, and `XDbUpdate = Partial<XDbInsert>` in each table file.
 - Register relations in `database/tables/relations.ts` and re-export new table files in `database/tables/index.ts`.
 - Coordinates in `geometry("location")` use `[latitude, longitude]` (`LatLng`).
+- **Always** import `tstzrange` and `tstzRangeSql` from `@orm/custom-types` for any time range stored in a single table (e.g., appointment slots), with `check(..., tstzRangeSql.validBoundsCheck("<col>"))`.
+- **Always** use `timestamp` for all date/datetime columns — never PG-only `date()`.
+- **Avoid** PG-only SQL in `check()` constraints (no regex `~` operator, no `IS DISTINCT FROM`) — use dialect-safe core types and SQL so SQLite and PostgreSQL behave identically.
+- **Better Auth tables** (`database/tables/auth.ts`) use `...getBaseColumns()` (`uuid` PKs + timestamps) and `uuid` foreign keys.
+- **Always** generate migrations via `bun x drizzle-bridge generate` (never `drizzle-kit generate` directly, which breaks cross-dialect migrations).
 
 ---
 
@@ -44,6 +49,14 @@ Reference: `typebox_schemas/issue_models.ts`.
     - `<domain>SearchFields` / `<domain>OrderByFields` (`as const`), `<domain>SearchFieldSchema`, `<domain>OrderByFieldSchema`, and `<domain>SearchFilterSchema` + `type <Domain>SearchFilter` + `type <Domain>SearchFilterTSchema` (when adding domain-specific filters, build `_<domain>SearchFilterSchema = buildSearchFilterSchema(...)` and spread `..._<domain>SearchFilterSchema.properties` into a new `t.Object` with `$id: "<Domain>SearchFilter"`).
 - Bundle each domain's models in `new Elysia({ name: "<domain>-models" }).model({ ... })` — registering all of the above (`InsertBody`, `UpdateBody`, `<Domain>`, `<Domain>List` if defined, `<Domain>Details`, `<Domain>SearchResult`, `<Domain>SearchFilter`, `<Domain>SearchField`, `<Domain>SortField`) — and register it in `typebox_schemas/elysia_models.ts`.
 - **Avoid circular schema imports (`import/no-cycle`)**: Never reference a parent model schema from a child model file that the parent already imports (e.g., `issue_models.ts` imports `issueProgressListSchema`, so `issue_progress_models.ts` must not import `issueSchema`).
+- **Enum Single Source of Truth (`typebox_schemas/enums.ts`)**:
+    - **Never** import `@orm/*`, `@database/*`, `@tables/*`, or `drizzle-orm` anywhere inside `typebox_schemas/`.
+    - Define every enum once in `typebox_schemas/enums.ts` using this exact convention:
+        - `export const possible<PluralItemName> = [...] as const;`
+        - `export type <ItemName> = (typeof possible<PluralItemName>)[number];` (PascalCase)
+        - `export const <camelCaseItemName>Schema = t.UnionEnum(possible<PluralItemName>, { $id: "<ItemName>" });`
+        - Register in `enumElysiaModels` (`new Elysia({ name: "enum-models" }).model({ <ItemName>: <camelCaseItemName>Schema })`) — the registered model name, TypeScript type name, and `$id` must all be identical PascalCase.
+    - Import `possible<PluralItemName>` from `@schemas/enums` into `database/tables/enums.ts` to construct `pgEnum(...)`. Never duplicate value arrays in `database/tables/`.
 
 ---
 
