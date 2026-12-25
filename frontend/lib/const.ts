@@ -1,6 +1,3 @@
-import { zSortDirection } from "@models";
-import type zod from "zod";
-
 export const CDN_URL = process.env.NEXT_PUBLIC_CDN_URL!;
 
 export const DEFAULT_CURRENCY_SYMBOL = "Npr";
@@ -13,8 +10,8 @@ export const API_URL = (
 
 export const BACKEND_URL = API_URL;
 
-export const sortDirectionOptions = zSortDirection.unwrap().options;
-export type SortDirection = zod.infer<typeof zSortDirection>;
+export const sortDirectionOptions = ["ascending", "descending"] as const;
+export type SortDirection = (typeof sortDirectionOptions)[number];
 
 export const emptySearchData = {
 	meta: {

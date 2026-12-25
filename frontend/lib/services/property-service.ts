@@ -1,0 +1,118 @@
+import { getEden } from "@api/client";
+import { emptySearchData } from "@consts";
+import { zPropertySearchField, zPropertySearchFilter, zPropertySortField } from "@models";
+import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
+import { notFound } from "next/navigation";
+import { cache } from "react";
+
+export const PropertiesService = {
+	async search(searchFilters: PropertySearchFilter) {
+		const eden = await getEden();
+		return await eden.properties.get({
+			query: searchFilters,
+		});
+	},
+
+	async getById(id: string) {
+		const eden = await getEden();
+		return await eden
+			.properties({
+				id,
+			})
+			.get();
+	},
+
+	async create(data: PropertyInsertBody) {
+		const eden = await getEden();
+		return await eden.properties.post(data);
+	},
+
+	async update(id: string, data: PropertyUpdateBody) {
+		const eden = await getEden();
+		return await eden
+			.properties({
+				id,
+			})
+			.patch(data);
+	},
+
+	async delete(id: string) {
+		const eden = await getEden();
+		return await eden
+			.properties({
+				id,
+			})
+			.delete();
+	},
+};
+
+export const propertySearchFieldOptions = zPropertySearchField.unwrap().options;
+export const propertyOrderByOptions = zPropertySortField.unwrap().options;
+
+export { sortDirectionOptions } from "@consts";
+
+export async function normalizePropertySearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<PropertySearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zPropertySearchFilter);
+
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		searchField: parsed.searchField ?? undefined,
+		SortField: parsed.SortField ?? undefined,
+		orderByDirection: parsed.orderByDirection ?? undefined,
+		category: parsed.category ?? undefined,
+		status: parsed.status ?? undefined,
+		minPrice: parsed.minPrice ?? undefined,
+		maxPrice: parsed.maxPrice ?? undefined,
+		city: parsed.city ?? undefined,
+		location: parsed.location ?? undefined,
+		bedrooms: parsed.bedrooms ?? undefined,
+		bathrooms: parsed.bathrooms ?? undefined,
+		timeRange: parsed.timeRange
+			? {
+					start: new Date(parsed.timeRange.start),
+					end: new Date(parsed.timeRange.end),
+				}
+			: undefined,
+	};
+}
+
+export const fetchPropertyById = cache(async (id: string) => {
+	const { data, error } = await PropertiesService.getById(id);
+	if (error) {
+		console.error("Error when fetching property by id: " + id, error);
+		notFound();
+	}
+
+	if (!data) {
+		console.error("No data found for property with id: " + id);
+		notFound();
+	}
+
+	return data;
+});
+
+export const searchProperties = cache(async (searchFilters: PropertySearchFilter) => {
+	const { data, error } = await PropertiesService.search(searchFilters);
+	if (error) {
+		console.error(
+			"Error when searching properties with filters: " + JSON.stringify(searchFilters) + ": ",
+			error,
+		);
+		return emptySearchData;
+	}
+
+	if (!data) {
+		console.error(
+			"No data found for searched properties with filters: " +
+				JSON.stringify(searchFilters) +
+				": ",
+		);
+		return emptySearchData;
+	}
+
+	return data;
+});
