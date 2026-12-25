@@ -34,6 +34,10 @@ const avatarFileField = t.File({
 	description: "Profile avatar image (max 10MB)",
 });
 
+const whatsappNumberField = t.String({
+	description: "whatsapp contact number of the user",
+});
+
 export const authUserSchema = t.Object(
 	{
 		id: t.String(),
@@ -44,6 +48,7 @@ export const authUserSchema = t.Object(
 		role: t.String(),
 		createdAt: t.Date(),
 		updatedAt: t.Date(),
+		whatsappNumber: whatsappNumberField,
 	},
 	{
 		description: "Authenticated user profile",
@@ -160,6 +165,7 @@ export const signupBodySchema = t.Object(
 		email: emailField,
 		password: passwordField,
 		image: t.Optional(avatarFileField),
+		whatsappNumber: whatsappNumberField,
 	},
 	{ $id: "SignupBody", title: "SignupBody" },
 );

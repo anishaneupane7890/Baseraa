@@ -60,6 +60,34 @@ export abstract class ImageStorageService<TSaveActor> {
 	}
 
 	/**
+	 * Validates and uploads a single raw video file to S3 without image optimization.
+	 */
+	async saveVideoFile(file: File, actor: TSaveActor, dir?: string): Promise<string> {
+		const maxVideoSizeMb = Number(process.env.MAX_VIDEO_SIZE_MB) || 100;
+		const maxVideoBytes = maxVideoSizeMb * 1024 * 1024;
+		if (!file || file.size === 0) {
+			throw BadRequestError("Video file is empty or missing.");
+		}
+		if (file.size > maxVideoBytes) {
+			throw BadRequestError(`Video file exceeds maximum size limit of ${maxVideoSizeMb}MB.`);
+		}
+
+		const ownerTag = this.resolveSaveOwnerTag(actor);
+		const ext =
+			file.type === "video/webm"
+				? ".webm"
+				: file.type === "video/quicktime"
+					? ".mov"
+					: ".mp4";
+		const storageKey = path.posix.join(this.dir, dir ?? "", `${encryptText(ownerTag)}${ext}`);
+
+		await this.s3.write(storageKey, await file.bytes(), {
+			type: file.type || "video/mp4",
+		});
+		return storageKey;
+	}
+
+	/**
 	 * Validates and uploads multiple images concurrently.
 	 */
 	async saveAllFiles(files: File[], actor: TSaveActor, dir?: string): Promise<string[]> {

@@ -43,7 +43,7 @@ export const propertyCommentsRelations = relations(propertyComments, ({ one, man
 		fields: [propertyComments.propertyId],
 		references: [properties.id],
 	}),
-	user: one(user, {
+	author: one(user, {
 		fields: [propertyComments.userId],
 		references: [user.id],
 	}),

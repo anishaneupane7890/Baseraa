@@ -4,6 +4,10 @@ import { Elysia } from "elysia";
 
 import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
+import { blogPostRoutes } from "./features/blog_posts/routes";
+import { propertyRoutes } from "./features/properties/routes";
+import { propertyCommentsRoutes } from "./features/property_comments/routes";
+import { wishlistRoutes } from "./features/wishlists/routes";
 import { validateS3Connection } from "./storage";
 import { mediaRoutes } from "./storage/routes";
 
@@ -39,6 +43,10 @@ export const app = new Elysia({
 	)
 	.use(mediaRoutes)
 	.use(authModule)
+	.use(propertyRoutes)
+	.use(propertyCommentsRoutes)
+	.use(blogPostRoutes)
+	.use(wishlistRoutes)
 	.mount(auth.handler);
 
 if (import.meta.main) {

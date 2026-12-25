@@ -8,6 +8,7 @@ import {
 } from "./search_filters";
 import {
 	baseInsertSchemaProperties,
+	booleanIndicator,
 	buildUpdateSchema,
 	dateTime,
 	listOfObject,
@@ -91,6 +92,18 @@ export const wishlistSearchFilterSchema = buildSearchFilterSchema({
 export type WishlistSearchFilter = Infer<typeof wishlistSearchFilterSchema>;
 export type WishlistSearchFilterTSchema = typeof wishlistSearchFilterSchema;
 
+export const wishlistToggleResponseSchema = t.Object(
+	{
+		isWishlisted: booleanIndicator("whether the property is currently in the user's wishlist"),
+	},
+	{
+		$id: "WishlistToggleResponse",
+		description: "Result of toggling a property in the user's wishlist",
+	},
+);
+
+export type WishlistToggleResponse = Infer<typeof wishlistToggleResponseSchema>;
+
 export const wishlistElysiaModels = new Elysia({
 	name: "wishlist-models",
 }).model({
@@ -103,4 +116,5 @@ export const wishlistElysiaModels = new Elysia({
 	WishlistSearchFilter: wishlistSearchFilterSchema,
 	WishlistSearchField: wishlistSearchFieldSchema,
 	WishlistSortField: wishlistOrderByFieldSchema,
+	WishlistToggleResponse: wishlistToggleResponseSchema,
 });

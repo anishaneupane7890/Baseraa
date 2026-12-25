@@ -154,8 +154,7 @@ export const propertySchema = t.Object(
 			description: "ISO 4217 3-letter currency code",
 		}),
 		sellerId: uuid("seller"),
-		isFeatured: booleanIndicator("whether this property is featured"),
-		availabilityStatus: Ref(propertyStatusSchema),
+		status: Ref(propertyStatusSchema),
 		photos: optional(multipleImageSelect("property")),
 		video: optional(videoSelect("property")),
 		deletedAt: optional(dateTime("soft deletion")),
@@ -222,7 +221,7 @@ export const propertySearchFilterSchema = t.Object(
 	{
 		..._propertySearchFilterSchema.properties,
 		category: optional(Ref(propertyCategorySchema)),
-		availabilityStatus: optional(Ref(propertyStatusSchema)),
+		status: optional(Ref(propertyStatusSchema)),
 		minPrice: optional(
 			positiveNumericValue({
 				description: "Minimum property price filter",
@@ -238,7 +237,6 @@ export const propertySearchFilterSchema = t.Object(
 				description: "Filter properties by city",
 			}),
 		),
-		isFeatured: optional(booleanIndicator("filter featured properties only")),
 		location: optional(
 			Ref(multiPointGisSchema, {
 				description:
