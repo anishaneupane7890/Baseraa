@@ -1,18 +1,39 @@
 {
-  "name": "baseraa",
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "bun run scripts/dev.ts",
-    "dev:backend": "bun run --cwd backend dev",
-    "dev:frontend": "bun run --cwd frontend dev",
-    "build": "bun run --cwd frontend build",
-    "start": "bun run scripts/start.ts",
-    "test": "bun run --cwd backend test",
-    "typecheck": "bun run --cwd backend typecheck && bun run --cwd frontend typecheck",
-    "lint": "bun run --cwd frontend lint",
-    "db:migrate": "bun run --cwd backend db:migrate",
-    "db:seed": "bun run --cwd backend db:seed",
-    "db:reset": "bun run --cwd backend db:reset"
-  }
+	"name": "townspark",
+	"private": true,
+	"workspaces": [
+		"backend",
+		"frontend"
+	],
+	"scripts": {
+		"frontend": "bun run --filter @townspark/frontend dev",
+		"build:frontend": "bun run --filter @townspark/frontend build",
+		"backend": "bun run --filter @townspark/backend dev",
+		"test": "bun run --filter @townspark/backend test",
+		"typecheck": "bun run --workspaces typecheck",
+		"lint": "bun run --workspaces lint",
+		"lint:fix": "bun run --workspaces lint:fix",
+		"use:pg": "bun run --filter @townspark/backend use:pg",
+		"use:sqlite": "bun run --filter @townspark/backend use:sqlite",
+		"fmt": "oxfmt .",
+		"generate": "bun run --workspaces generate"
+	},
+	"dependencies": {
+		"@elysia/eden": "^1.4.10",
+		"dotenv": "^17.4.2",
+		"zod": "^4.4.3"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.4.0",
+		"bun-types": "latest",
+		"drizzle-bridge": "github:Utsav-56/drizzle-bridge",
+		"elysia": "1.4.32",
+		"oxfmt": "^0.63.0",
+		"oxlint": "^1.78.0",
+		"oxlint-tsgolint": "^7.0.2001",
+		"typescript": "7.1.0-beta"
+	},
+	"overrides": {
+		"@sinclair/typebox": ">= 0.34.0 < 1"
+	}
 }

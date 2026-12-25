@@ -1,29 +1,54 @@
 {
-  "name": "backend",
-  "version": "1.0.50",
-  "scripts": {
-    "test": "bun test",
-    "dev": "bun run --watch src/index.ts",
-    "start": "bun run src/index.ts",
-    "typecheck": "tsc --noEmit",
-    "db:generate": "drizzle-kit generate",
-    "db:migrate": "bun run src/db/migrate.ts",
-    "db:seed": "bun run src/db/seed.ts",
-    "db:reset": "bun run src/db/reset.ts",
-    "db:push": "drizzle-kit push",
-    "db:check": "drizzle-kit check",
-    "db:studio": "drizzle-kit studio"
-  },
-  "dependencies": {
-    "@electric-sql/pglite": "^0.6.3",
-    "drizzle-orm": "^0.45.4",
-    "elysia": "latest",
-    "postgres": "^4.3.0"
-  },
-  "devDependencies": {
-    "bun-types": "latest",
-    "drizzle-kit": "^0.31.11",
-    "typescript": "^7.0.2"
-  },
-  "module": "src/index.js"
+	"name": "@townspark/backend",
+	"version": "1.0.50",
+	"private": true,
+	"exports": {
+		"./types": {
+			"types": "./dist-types/index.d.mts",
+			"default": "./dist-types/index.d.mts"
+		},
+		"./app": {
+			"types": "./dist/src/index.d.ts",
+			"default": "./dist/src/index.d.ts"
+		}
+	},
+	"scripts": {
+		"build": "tsc --build tsconfig.json",
+		"build:types": "bun run src/build-types.ts && tsc --build tsconfig.json",
+		"dev": "bun run --watch --hot ./src/index.ts",
+		"clean": "tsc --build --clean",
+		"typecheck": "oxlint",
+		"fmt": "oxfmt .",
+		"generate": "bun run build:types && bun run drizzle:generate &&  bun run src/open_api_normalizer.ts",
+		"use:pg": "bun x drizzle-bridge pg",
+		"use:sqlite": "bun x drizzle-bridge sqlite",
+		"drizzle:generate": "bun x drizzle-bridge generate",
+		"seed": "bun run database/seed.ts"
+	},
+	"dependencies": {
+		"@elysia/cors": "^1.4.3",
+		"@elysia/openapi": "^1.4.17",
+		"better-auth": "^1.7.10",
+		"drizzle-orm": "^0.45.4",
+		"elysia": "1.4.32",
+		"elysia-rate-limit": "^5.1.1"
+	},
+	"devDependencies": {
+		"@sinclair/typebox": ">= 0.34.0 < 1",
+		"@types/bun": "^1.4.4",
+		"bun-types": "latest",
+		"drizzle-bridge": "github:Utsav-56/drizzle-bridge",
+		"drizzle-kit": "^0.31.11",
+		"lefthook": "^2.2.2",
+		"oxfmt": "^0.73.0",
+		"oxlint": "^1.88.0",
+		"oxlint-tsgolint": "^7.0.2004",
+		"tsdown": "^0.23.7",
+		"typescript": "7.1.0-beta",
+		"zod": "^4.6.7"
+	},
+	"overrides": {
+		"@sinclair/typebox": "0.34.52"
+	},
+	"packageManager": "bun@1.4.0"
 }

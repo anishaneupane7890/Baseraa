@@ -1,14 +1,8 @@
 import { defineConfig } from "drizzle-kit";
+import path from "node:path";
 
 export default defineConfig({
-  dialect: "postgresql",
-  schema: "./src/db/schema/index.ts",
-  out: "./drizzle",
-  dbCredentials: {
-    url:
-      process.env.DATABASE_URL ??
-      "postgresql://postgres:postgres@localhost:5432/baseraa",
-  },
-  strict: true,
-  verbose: true,
+  dialect: "sqlite",
+  out: "././.drizzle_basera//sqlite",
+  schema: path.resolve(import.meta.dir, "./database/tables"),
 });
