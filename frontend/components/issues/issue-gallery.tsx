@@ -1,0 +1,31 @@
+import { AppImage } from "../image/app-image";
+import { InlineGallery } from "../image/inline-image-gallery";
+interface IssueGalleryProps {
+	images: string[]; // the storage keys of images since they will definately come from backend
+	className?: string;
+	priority?: boolean;
+}
+
+export function IssueGallery({ images, priority = false, className = "" }: IssueGalleryProps) {
+	if (!images || images.length === 0) return null;
+
+	// Single image: 100% Server Component, 0 KB client JS
+	if (images.length === 1) {
+		const first = images[0]!;
+		return (
+			<figure
+				className={`relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-border bg-card ${className}`}>
+				<AppImage
+					src={first}
+					alt={first}
+
+					sizePreset="content"
+					priority={priority}
+					className="object-cover"
+				/>
+			</figure>
+		);
+	}
+
+	return <InlineGallery images={images} className={className} />;
+}
