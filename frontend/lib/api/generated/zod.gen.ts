@@ -343,6 +343,8 @@ export const zBlogCategory = z
 
 export const zBlogStatus = z.enum(["draft", "published"]).default("draft");
 
+export const zBookingStatus = z.enum(["reserved", "booked", "cancelled"]).default("reserved");
+
 /**
  * The payload to give when commenting on a property, give parentId for replies
  */
@@ -901,6 +903,393 @@ export const zBlogPostLikeResponse = z.object({
 	newLikes: z.coerce.number<number>(),
 });
 
+/**
+ * Payload to reserve a property by paying the reservation fee
+ */
+export const zBookingReservationInsertBody = z.object({
+	propertyId: z.uuid(),
+	proposedMeetingTime: z.iso.datetime(),
+	bookingPricePaid: z.coerce.number<number>().gte(0),
+});
+
+/**
+ * BookingReservationUpdateBody
+ *
+ * Model for updating a BookingReservationEditable entity, all fields are optional
+ */
+export const zBookingReservationUpdateBody = z.object({
+	proposedMeetingTime: z.iso.datetime().optional(),
+	bookingStatus: zBookingStatus.optional(),
+});
+
+/**
+ * A property reservation created after paying the reservation fee
+ */
+export const zBookingReservation = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	buyerId: z.uuid(),
+	propertyId: z.uuid(),
+	proposedMeetingTime: z.iso.datetime(),
+	bookingPricePaid: z.coerce.number<number>().gte(0),
+	bookingStatus: zBookingStatus,
+	cancelledAt: z.iso.datetime().nullish().default(null),
+	refundedAt: z.iso.datetime().nullish().default(null),
+	property: zProperty,
+	buyer: zUserProfile,
+});
+
+/**
+ * BookingReservationList
+ *
+ * The list of BookingReservation, with individual items of BookingReservation
+ */
+export const zBookingReservationList = z.array(zBookingReservation);
+
+/**
+ * Full details of a property booking reservation
+ */
+export const zBookingReservationDetails = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	buyerId: z.uuid(),
+	propertyId: z.uuid(),
+	proposedMeetingTime: z.iso.datetime(),
+	bookingPricePaid: z.coerce.number<number>().gte(0),
+	bookingStatus: zBookingStatus,
+	cancelledAt: z.iso.datetime().nullish().default(null),
+	refundedAt: z.iso.datetime().nullish().default(null),
+	property: zProperty,
+	buyer: zUserProfile,
+});
+
+/**
+ * BookingReservationSearchResult
+ *
+ * The search result of BookingReservation with pagination meta attached, its data field is the list of BookingReservation
+ */
+export const zBookingReservationSearchResult = z.object({
+	meta: zPaginationMeta,
+	data: z.array(zBookingReservation),
+});
+
+/**
+ * The field to search the BookingReservation by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zBookingReservationSearchField = z.enum(["propertyId"]).default("propertyId");
+
+/**
+ * The field to sort the BookingReservation by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zBookingReservationSortField = z
+	.enum(["created_at", "proposed_meeting_time"])
+	.default("created_at");
+
+/**
+ * BookingReservationSearchFilter
+ *
+ * Search filter for BookingReservation
+ */
+export const zBookingReservationSearchFilter = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zBookingReservationSearchField.nullish(),
+	SortField: zBookingReservationSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	bookingStatus: zBookingStatus.nullish(),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * Payload to record a full property booking payment into escrow
+ */
+export const zPropertyBookingInsertBody = z.object({
+	propertyId: z.uuid(),
+	reservationId: z.uuid().nullish().default(null),
+	amountPaid: z.coerce.number<number>().gte(0),
+	paymentReference: z.string().max(120).nullish().default(null),
+});
+
+/**
+ * PropertyBookingUpdateBody
+ *
+ * Model for updating a PropertyBooking entity, all fields are optional
+ */
+export const zPropertyBookingUpdateBody = z.object({
+	propertyId: z.uuid().optional(),
+	reservationId: z.uuid().nullish().default(null),
+	amountPaid: z.coerce.number<number>().gte(0).optional(),
+	paymentReference: z.string().max(120).nullish().default(null),
+});
+
+/**
+ * A completed full-payment property booking held in Baseraa escrow
+ */
+export const zPropertyBooking = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	buyerId: z.uuid(),
+	propertyId: z.uuid(),
+	reservationId: z.uuid().nullish().default(null),
+	amountPaid: z.coerce.number<number>().gte(0),
+	paymentReference: z.string().max(120).nullish().default(null),
+	cancelRequested: z.boolean(),
+	cancelRequestedAt: z.iso.datetime().nullish().default(null),
+	cancelReason: z.string().nullish().default(null),
+	cancelledAt: z.iso.datetime().nullish().default(null),
+	property: zProperty,
+	buyer: zUserProfile,
+});
+
+/**
+ * PropertyBookingList
+ *
+ * The list of PropertyBooking, with individual items of PropertyBooking
+ */
+export const zPropertyBookingList = z.array(zPropertyBooking);
+
+/**
+ * Full details of a property booking including optional originating reservation
+ */
+export const zPropertyBookingDetails = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	buyerId: z.uuid(),
+	propertyId: z.uuid(),
+	reservationId: z.uuid().nullish().default(null),
+	amountPaid: z.coerce.number<number>().gte(0),
+	paymentReference: z.string().max(120).nullish().default(null),
+	cancelRequested: z.boolean(),
+	cancelRequestedAt: z.iso.datetime().nullish().default(null),
+	cancelReason: z.string().nullish().default(null),
+	cancelledAt: z.iso.datetime().nullish().default(null),
+	property: zProperty,
+	buyer: zUserProfile,
+	reservation: zBookingReservation.nullish(),
+});
+
+/**
+ * PropertyBookingSearchResult
+ *
+ * The search result of PropertyBooking with pagination meta attached, its data field is the list of PropertyBooking
+ */
+export const zPropertyBookingSearchResult = z.object({
+	meta: zPaginationMeta,
+	data: z.array(zPropertyBooking),
+});
+
+/**
+ * The field to search the PropertyBooking by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zPropertyBookingSearchField = z.enum(["paymentReference"]).default("paymentReference");
+
+/**
+ * The field to sort the PropertyBooking by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zPropertyBookingSortField = z
+	.enum(["created_at", "amount_paid"])
+	.default("created_at");
+
+/**
+ * PropertyBookingSearchFilter
+ *
+ * Search filter for PropertyBooking
+ */
+export const zPropertyBookingSearchFilter = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zPropertyBookingSearchField.nullish(),
+	SortField: zPropertyBookingSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * Payload for a buyer to request cancellation of a full property booking
+ */
+export const zBookingCancelRequestBody = z.object({
+	reason: z.string().min(5).max(1000),
+});
+
+/**
+ * Payload for the seller to submit ownership transfer verification
+ */
+export const zOwnershipTransferInsertBody = z.object({
+	bookingId: z.uuid(),
+	sellerProofImages: z
+		.array(
+			z
+				.file()
+				.max(10485760, "File must be smaller than 10 Mb")
+				.mime([
+					"image/jpeg",
+					"image/jpg",
+					"image/pjpeg",
+					"image/png",
+					"image/webp",
+					"image/avif",
+					"image/heic",
+					"image/heif",
+					"image/heic-sequence",
+					"image/heif-sequence",
+				]),
+		)
+		.max(10, "Maximum 10 sellerProofImages allowed")
+		.min(0, "At least 0 sellerProofImages are required")
+		.nullish(),
+	sellerNote: z.string().max(2000).nullish().default(null),
+});
+
+/**
+ * OwnershipTransferUpdateBody
+ *
+ * Payload to update seller verification, buyer verification, or payout release
+ */
+export const zOwnershipTransferUpdateBody = z.object({
+	sellerVerified: z.boolean().nullish(),
+	sellerProofImages: z
+		.array(
+			z
+				.file()
+				.max(10485760, "File must be smaller than 10 Mb")
+				.mime([
+					"image/jpeg",
+					"image/jpg",
+					"image/pjpeg",
+					"image/png",
+					"image/webp",
+					"image/avif",
+					"image/heic",
+					"image/heif",
+					"image/heic-sequence",
+					"image/heif-sequence",
+				]),
+		)
+		.max(10, "Maximum 10 sellerProofImages allowed")
+		.min(0, "At least 0 sellerProofImages are required")
+		.nullish(),
+	sellerNote: z.string().max(2000).nullish().default(null),
+	buyerVerified: z.boolean().nullish(),
+	buyerNote: z.string().max(2000).nullish().default(null),
+	payoutReleased: z.boolean().nullish(),
+	payoutReference: z.string().max(120).nullish().default(null),
+});
+
+/**
+ * Dual-party ownership transfer verification and escrow payout record
+ */
+export const zOwnershipTransfer = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	bookingId: z.uuid(),
+	sellerVerified: z.boolean(),
+	sellerVerifiedAt: z.iso.datetime().nullish().default(null),
+	sellerProofImages: z.array(z.string()),
+	sellerNote: z.string().nullish().default(null),
+	buyerVerified: z.boolean(),
+	buyerVerifiedAt: z.iso.datetime().nullish().default(null),
+	buyerNote: z.string().nullish().default(null),
+	payoutReleased: z.boolean(),
+	payoutReleasedAt: z.iso.datetime().nullish().default(null),
+	payoutReleasedBy: z.uuid().nullish().default(null),
+	payoutReference: z.string().nullish().default(null),
+	booking: zPropertyBooking,
+	payoutReleaser: zUserProfile.nullish(),
+});
+
+/**
+ * OwnershipTransferList
+ *
+ * The list of OwnershipTransfer, with individual items of OwnershipTransfer
+ */
+export const zOwnershipTransferList = z.array(zOwnershipTransfer);
+
+/**
+ * Full details of an ownership transfer and escrow payout record
+ */
+export const zOwnershipTransferDetails = z.object({
+	id: z.uuid(),
+	createdAt: z.iso.datetime(),
+	updatedAt: z.iso.datetime(),
+	bookingId: z.uuid(),
+	sellerVerified: z.boolean(),
+	sellerVerifiedAt: z.iso.datetime().nullish().default(null),
+	sellerProofImages: z.array(z.string()),
+	sellerNote: z.string().nullish().default(null),
+	buyerVerified: z.boolean(),
+	buyerVerifiedAt: z.iso.datetime().nullish().default(null),
+	buyerNote: z.string().nullish().default(null),
+	payoutReleased: z.boolean(),
+	payoutReleasedAt: z.iso.datetime().nullish().default(null),
+	payoutReleasedBy: z.uuid().nullish().default(null),
+	payoutReference: z.string().nullish().default(null),
+	booking: zPropertyBooking,
+	payoutReleaser: zUserProfile.nullish(),
+});
+
+/**
+ * OwnershipTransferSearchResult
+ *
+ * The search result of OwnershipTransfer with pagination meta attached, its data field is the list of OwnershipTransfer
+ */
+export const zOwnershipTransferSearchResult = z.object({
+	meta: zPaginationMeta,
+	data: z.array(zOwnershipTransfer),
+});
+
+/**
+ * The field to search the OwnershipTransfer by, if given the result will be filtered according to this field, if not given all possible fields will be searched
+ */
+export const zOwnershipTransferSearchField = z.enum(["payoutReference"]).default("payoutReference");
+
+/**
+ * The field to sort the OwnershipTransfer by, if given the result will be ordered according to this field, either ascending or descending
+ */
+export const zOwnershipTransferSortField = z
+	.enum(["created_at", "payout_released_at"])
+	.default("created_at");
+
+/**
+ * OwnershipTransferSearchFilter
+ *
+ * Search filter for OwnershipTransfer
+ */
+export const zOwnershipTransferSearchFilter = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zOwnershipTransferSearchField.nullish(),
+	SortField: zOwnershipTransferSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	sellerVerified: z.boolean().nullish(),
+	buyerVerified: z.boolean().nullish(),
+	payoutReleased: z.boolean().nullish(),
+});
+
+/**
+ * Payload for the buyer to approve property ownership transfer
+ */
+export const zBuyerTransferApprovalBody = z.object({
+	note: z.string().max(2000).nullish().default(null),
+});
+
+/**
+ * Payload for admin to release escrowed funds to the seller
+ */
+export const zAdminPayoutReleaseBody = z.object({
+	payoutReference: z.string().min(3).max(120),
+});
+
 export const zGetPublicMediaPath = z.object({
 	"*": z.string().min(1),
 });
@@ -1223,3 +1612,413 @@ export const zToggleWishlistsLikePath = z.object({
  * Result of toggling a property in the user's wishlist
  */
 export const zToggleWishlistsLikeResponse = zWishlistToggleResponse;
+
+export const zSearchBookingReservationsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zBookingReservationSearchField.nullish(),
+	SortField: zBookingReservationSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	bookingStatus: zBookingStatus.nullish(),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of BookingReservation with pagination meta attached, its data field is the list of BookingReservation
+ */
+export const zSearchBookingReservationsResponse = zBookingReservationSearchResult;
+
+/**
+ * Payload to reserve a property by paying the reservation fee
+ */
+export const zInsertBookingReservationsBody = zBookingReservationInsertBody;
+
+/**
+ * A property reservation created after paying the reservation fee
+ */
+export const zInsertBookingReservationsResponse = zBookingReservation;
+
+export const zDeleteBookingReservationsPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Response for status 200
+ */
+export const zDeleteBookingReservationsResponse = zDeleteResponse;
+
+export const zGetBookingReservationsByIdPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking reservation
+ */
+export const zGetBookingReservationsByIdResponse = zBookingReservationDetails;
+
+/**
+ * Model for updating a BookingReservationEditable entity, all fields are optional
+ */
+export const zUpdateBookingReservationsBody = zBookingReservationUpdateBody;
+
+export const zUpdateBookingReservationsPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * A property reservation created after paying the reservation fee
+ */
+export const zUpdateBookingReservationsResponse = zBookingReservation;
+
+export const zCancelBookingReservationPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking reservation
+ */
+export const zCancelBookingReservationResponse = zBookingReservationDetails;
+
+export const zSearchPropertyBookingsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zPropertyBookingSearchField.nullish(),
+	SortField: zPropertyBookingSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of PropertyBooking with pagination meta attached, its data field is the list of PropertyBooking
+ */
+export const zSearchPropertyBookingsResponse = zPropertyBookingSearchResult;
+
+/**
+ * Payload to record a full property booking payment into escrow
+ */
+export const zInsertPropertyBookingsBody = zPropertyBookingInsertBody;
+
+/**
+ * A completed full-payment property booking held in Baseraa escrow
+ */
+export const zInsertPropertyBookingsResponse = zPropertyBooking;
+
+export const zDeletePropertyBookingsPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Response for status 200
+ */
+export const zDeletePropertyBookingsResponse = zDeleteResponse;
+
+export const zGetPropertyBookingsByIdPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking including optional originating reservation
+ */
+export const zGetPropertyBookingsByIdResponse = zPropertyBookingDetails;
+
+/**
+ * Payload for a buyer to request cancellation of a full property booking
+ */
+export const zRequestPropertyBookingCancelBody = zBookingCancelRequestBody;
+
+export const zRequestPropertyBookingCancelPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking including optional originating reservation
+ */
+export const zRequestPropertyBookingCancelResponse = zPropertyBookingDetails;
+
+export const zApprovePropertyBookingCancelPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking including optional originating reservation
+ */
+export const zApprovePropertyBookingCancelResponse = zPropertyBookingDetails;
+
+export const zSearchOwnershipTransfersQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zOwnershipTransferSearchField.nullish(),
+	SortField: zOwnershipTransferSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	sellerVerified: z.boolean().nullish(),
+	buyerVerified: z.boolean().nullish(),
+	payoutReleased: z.boolean().nullish(),
+});
+
+/**
+ * The search result of OwnershipTransfer with pagination meta attached, its data field is the list of OwnershipTransfer
+ */
+export const zSearchOwnershipTransfersResponse = zOwnershipTransferSearchResult;
+
+/**
+ * Payload for the seller to submit ownership transfer verification
+ */
+export const zInsertOwnershipTransfersBody = zOwnershipTransferInsertBody;
+
+/**
+ * Dual-party ownership transfer verification and escrow payout record
+ */
+export const zInsertOwnershipTransfersResponse = zOwnershipTransfer;
+
+export const zDeleteOwnershipTransfersPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Response for status 200
+ */
+export const zDeleteOwnershipTransfersResponse = zDeleteResponse;
+
+export const zGetOwnershipTransfersByIdPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of an ownership transfer and escrow payout record
+ */
+export const zGetOwnershipTransfersByIdResponse = zOwnershipTransferDetails;
+
+/**
+ * Payload for the buyer to approve property ownership transfer
+ */
+export const zBuyerApproveOwnershipTransferBody = zBuyerTransferApprovalBody;
+
+export const zBuyerApproveOwnershipTransferPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of an ownership transfer and escrow payout record
+ */
+export const zBuyerApproveOwnershipTransferResponse = zOwnershipTransferDetails;
+
+/**
+ * Payload for admin to release escrowed funds to the seller
+ */
+export const zReleaseOwnershipTransferPayoutBody = zAdminPayoutReleaseBody;
+
+export const zReleaseOwnershipTransferPayoutPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of an ownership transfer and escrow payout record
+ */
+export const zReleaseOwnershipTransferPayoutResponse = zOwnershipTransferDetails;
+
+export const zBuyerListWishlistsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zWishlistSearchField.nullish(),
+	SortField: zWishlistSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+});
+
+/**
+ * The search result of Wishlist with pagination meta attached, its data field is the list of Wishlist
+ */
+export const zBuyerListWishlistsResponse = zWishlistSearchResult;
+
+export const zBuyerListReservationsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zBookingReservationSearchField.nullish(),
+	SortField: zBookingReservationSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	bookingStatus: zBookingStatus.nullish(),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of BookingReservation with pagination meta attached, its data field is the list of BookingReservation
+ */
+export const zBuyerListReservationsResponse = zBookingReservationSearchResult;
+
+export const zBuyerListBookingsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zPropertyBookingSearchField.nullish(),
+	SortField: zPropertyBookingSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of PropertyBooking with pagination meta attached, its data field is the list of PropertyBooking
+ */
+export const zBuyerListBookingsResponse = zPropertyBookingSearchResult;
+
+export const zBuyerListTransfersQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zOwnershipTransferSearchField.nullish(),
+	SortField: zOwnershipTransferSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	sellerVerified: z.boolean().nullish(),
+	buyerVerified: z.boolean().nullish(),
+	payoutReleased: z.boolean().nullish(),
+});
+
+/**
+ * The search result of OwnershipTransfer with pagination meta attached, its data field is the list of OwnershipTransfer
+ */
+export const zBuyerListTransfersResponse = zOwnershipTransferSearchResult;
+
+export const zBuyerCancelReservationPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking reservation
+ */
+export const zBuyerCancelReservationResponse = zBookingReservationDetails;
+
+/**
+ * Payload for a buyer to request cancellation of a full property booking
+ */
+export const zBuyerRequestCancelBookingBody = zBookingCancelRequestBody;
+
+export const zBuyerRequestCancelBookingPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of a property booking including optional originating reservation
+ */
+export const zBuyerRequestCancelBookingResponse = zPropertyBookingDetails;
+
+/**
+ * Payload for the buyer to approve property ownership transfer
+ */
+export const zBuyerApproveTransferBody = zBuyerTransferApprovalBody;
+
+export const zBuyerApproveTransferPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * Full details of an ownership transfer and escrow payout record
+ */
+export const zBuyerApproveTransferResponse = zOwnershipTransferDetails;
+
+export const zSellerListPropertiesQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zPropertySearchField.nullish(),
+	SortField: zPropertySortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	category: zPropertyCategory.nullish(),
+	status: zPropertyStatus.nullish(),
+	minPrice: z.coerce.number<number>().gte(0).nullish().default(null),
+	maxPrice: z.coerce.number<number>().gte(0).nullish().default(null),
+	city: z.string().nullish().default(null),
+	location: zMultiPointGis.nullish(),
+	bedrooms: z.coerce.number<number>().gte(0).nullish().default(null),
+	bathrooms: z.coerce.number<number>().gte(0).nullish().default(null),
+});
+
+/**
+ * The search result of Property with pagination meta attached, its data field is the list of Property
+ */
+export const zSellerListPropertiesResponse = zPropertySearchResult;
+
+/**
+ * Model for updating a Property entity, all fields are optional
+ */
+export const zSellerUpdatePropertyBody = zPropertyUpdateBody;
+
+export const zSellerUpdatePropertyPath = z.object({
+	id: z.string(),
+});
+
+/**
+ * A property listing available on Baseraa
+ */
+export const zSellerUpdatePropertyResponse = zProperty;
+
+export const zSellerListReservationsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zBookingReservationSearchField.nullish(),
+	SortField: zBookingReservationSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	bookingStatus: zBookingStatus.nullish(),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of BookingReservation with pagination meta attached, its data field is the list of BookingReservation
+ */
+export const zSellerListReservationsResponse = zBookingReservationSearchResult;
+
+export const zSellerListBookingsQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zPropertyBookingSearchField.nullish(),
+	SortField: zPropertyBookingSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	propertyId: z.uuid().nullish().default(null),
+});
+
+/**
+ * The search result of PropertyBooking with pagination meta attached, its data field is the list of PropertyBooking
+ */
+export const zSellerListBookingsResponse = zPropertyBookingSearchResult;
+
+export const zSellerListTransfersQuery = z.object({
+	searchQuery: z.string().nullish().default(null),
+	searchField: zOwnershipTransferSearchField.nullish(),
+	SortField: zOwnershipTransferSortField.nullish(),
+	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	timeRange: zTstzRange.nullish(),
+	page: z.coerce.number<number>().gte(0).default(1),
+	limit: z.coerce.number<number>().gte(0).default(20),
+	sellerVerified: z.boolean().nullish(),
+	buyerVerified: z.boolean().nullish(),
+	payoutReleased: z.boolean().nullish(),
+});
+
+/**
+ * The search result of OwnershipTransfer with pagination meta attached, its data field is the list of OwnershipTransfer
+ */
+export const zSellerListTransfersResponse = zOwnershipTransferSearchResult;
+
+/**
+ * Payload for the seller to submit ownership transfer verification
+ */
+export const zSellerSubmitTransferBody = zOwnershipTransferInsertBody;
+
+/**
+ * Dual-party ownership transfer verification and escrow payout record
+ */
+export const zSellerSubmitTransferResponse = zOwnershipTransfer;
