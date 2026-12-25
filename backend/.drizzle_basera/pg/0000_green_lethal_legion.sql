@@ -1,6 +1,5 @@
 CREATE TYPE "public"."appointment_status" AS ENUM('pending', 'approved', 'rejected', 'cancelled');--> statement-breakpoint
 CREATE TYPE "public"."area_measure" AS ENUM('kattha', 'meter', 'acre', 'sq_ft', 'sq_m', 'ropani', 'aana', 'dhur');--> statement-breakpoint
-CREATE TYPE "public"."availability_status" AS ENUM('available', 'booked', 'sold');--> statement-breakpoint
 CREATE TYPE "public"."blog_category" AS ENUM('market_trends', 'property_deals', 'buyer_guides', 'financing');--> statement-breakpoint
 CREATE TYPE "public"."blog_status" AS ENUM('draft', 'published');--> statement-breakpoint
 CREATE TYPE "public"."down_payment_mode" AS ENUM('percent', 'amount');--> statement-breakpoint
@@ -9,6 +8,7 @@ CREATE TYPE "public"."escrow_transfer_status" AS ENUM('pending', 'verified', 'fa
 CREATE TYPE "public"."listing_type" AS ENUM('sale', 'rent');--> statement-breakpoint
 CREATE TYPE "public"."moderation_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
 CREATE TYPE "public"."property_category" AS ENUM('home', 'land', 'apartment');--> statement-breakpoint
+CREATE TYPE "public"."property_status" AS ENUM('available', 'booked', 'sold');--> statement-breakpoint
 CREATE TYPE "public"."rent_interval" AS ENUM('monthly', 'yearly');--> statement-breakpoint
 CREATE TYPE "public"."seller_decision_status" AS ENUM('pending', 'approved', 'rejected');--> statement-breakpoint
 CREATE TABLE "account" (
@@ -107,8 +107,7 @@ CREATE TABLE "properties" (
 	"region" varchar(100),
 	"postal_code" varchar(20),
 	"location" geometry(Point, 4326) NOT NULL,
-	"is_featured" boolean DEFAULT false NOT NULL,
-	"availability_status" "availability_status" DEFAULT 'available' NOT NULL,
+	"property_status" "property_status" DEFAULT 'available' NOT NULL,
 	"photos" json,
 	"video" varchar(255),
 	"deleted_at" timestamp with time zone,
@@ -169,9 +168,8 @@ CREATE INDEX "verification_identifier_idx" ON "verification" USING btree ("ident
 CREATE INDEX "posts_user_id_idx" ON "blog_posts" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "posts_fts_idx" ON "blog_posts" USING gin (to_tsvector('english', coalesce("title", '') || ' ' || coalesce("content", '')));--> statement-breakpoint
 CREATE INDEX "posts_title_idx" ON "blog_posts" USING btree ("title");--> statement-breakpoint
-CREATE INDEX "idx_properties_directory_filter" ON "properties" USING btree ("category","currency_code","price") WHERE "properties"."availability_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
-CREATE INDEX "idx_properties_newest" ON "properties" USING btree ("created_at") WHERE "properties"."availability_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
-CREATE INDEX "idx_properties_featured" ON "properties" USING btree ("created_at") WHERE "properties"."is_featured" = true AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE INDEX "idx_properties_directory_filter" ON "properties" USING btree ("category","currency_code","price") WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE INDEX "idx_properties_newest" ON "properties" USING btree ("created_at") WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX "idx_properties_seller" ON "properties" USING btree ("seller_id","created_at") WHERE "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX "idx_property_comments_property" ON "property_comments" USING btree ("property_id","parent_id");--> statement-breakpoint
 CREATE INDEX "idx_wishlists_buyer_recent" ON "wishlists" USING btree ("buyer_id","created_at");--> statement-breakpoint

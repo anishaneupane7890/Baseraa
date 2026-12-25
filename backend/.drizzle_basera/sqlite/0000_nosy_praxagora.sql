@@ -104,8 +104,7 @@ CREATE TABLE `properties` (
 	`region` text(100),
 	`postal_code` text(20),
 	`location` text NOT NULL,
-	`is_featured` integer DEFAULT false NOT NULL,
-	`availability_status` text DEFAULT 'available' NOT NULL,
+	`property_status` text DEFAULT 'available' NOT NULL,
 	`photos` text,
 	`video` text(255),
 	`deleted_at` text,
@@ -125,9 +124,8 @@ CREATE TABLE `properties` (
     ))
 );
 --> statement-breakpoint
-CREATE INDEX `idx_properties_directory_filter` ON `properties` (`category`,`currency_code`,`price`) WHERE "properties"."availability_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
-CREATE INDEX `idx_properties_newest` ON `properties` (`created_at`) WHERE "properties"."availability_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
-CREATE INDEX `idx_properties_featured` ON `properties` (`created_at`) WHERE "properties"."is_featured" = true AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE INDEX `idx_properties_directory_filter` ON `properties` (`category`,`currency_code`,`price`) WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
+CREATE INDEX `idx_properties_newest` ON `properties` (`created_at`) WHERE "properties"."property_status" = 'available' AND "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE INDEX `idx_properties_seller` ON `properties` (`seller_id`,`created_at`) WHERE "properties"."deleted_at" IS NULL;--> statement-breakpoint
 CREATE TABLE `property_comment_likes` (
 	`comment_id` text NOT NULL,
