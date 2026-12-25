@@ -1,92 +1,52 @@
-import { createApp } from "./app";
-import { DEFAULT_UPLOAD_DIR, initRuntimeDb } from "./db/runtime";
-import { DEMO_ACCOUNTS, seedIfEmpty } from "./db/seed";
-import { createServices } from "./services";
-import {
-  InMemoryStorageAdapter,
-  LocalDiskStorageAdapter,
-  type StorageAdapter,
-} from "./services/shared";
+import cors from "@elysia/cors";
+import openapi from "@elysia/openapi";
+import { Elysia } from "elysia";
 
-export * from "./app";
-export * from "./http/schemas";
-export * from "./services";
-export * from "./db";
-export * from "./db/runtime";
-export * from "./db/seed";
+import { auth, trustedOrigins } from "./auth/better-auth-config";
+import { authModule } from "./auth/routes";
 
-function resolveServerStorageAdapter(): {
-  storage: StorageAdapter;
-  location: string;
-} {
-  const configured = process.env.UPLOAD_DIR?.trim();
-  if (configured === "memory") {
-    return { storage: new InMemoryStorageAdapter(), location: "memory" };
-  }
-  const uploadDir = configured || DEFAULT_UPLOAD_DIR;
-  return {
-    storage: new LocalDiskStorageAdapter(uploadDir),
-    location: uploadDir,
-  };
+import { validateS3Connection } from "./storage";
+import { mediaRoutes } from "./storage/routes";
+
+if (process.env.SKIP_S3_CHECK !== "true") {
+	await validateS3Connection();
 }
+
+// Use TypeBox's Value.Clean instead of exact-mirror (exact-mirror@0.2.9 miscompiles
+// Array(Ref(...)) nested optional cleanup into invalid property access on the array).
+export const app = new Elysia({
+	normalize: "typebox",
+})
+	.use(
+		cors({
+			origin: trustedOrigins,
+			credentials: true,
+			allowedHeaders: ["Content-Type", "Authorization", "Cookie"],
+			methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+		}),
+	)
+	.use(
+		openapi({
+			openapiVersion: "3.0.3",
+			documentation: {
+				info: {
+					title: "Townspark API",
+					description: "Api spec for Townspark backend",
+					version: "1.0.0",
+				},
+			},
+			path: "/openapi",
+		}),
+	)
+	.use(mediaRoutes)
+	.use(authModule)
+	.mount(auth.handler);
+
 
 if (import.meta.main) {
-  const port = Number(process.env.PORT ?? 3001);
-  const hostname = process.env.HOSTNAME ?? "0.0.0.0";
-  const sweepIntervalMs = Number(
-    process.env.ESCROW_SWEEP_INTERVAL_MS ?? 60_000,
-  );
-
-  const runtimeDb = await initRuntimeDb();
-  const { storage, location: uploadLocation } = resolveServerStorageAdapter();
-  const services = createServices({ db: runtimeDb.db, storage });
-
-  let seeded = false;
-  if (process.env.AUTO_SEED !== "false") {
-    seeded = await seedIfEmpty(services, runtimeDb.db);
-  }
-
-  const app = createApp({ services, storage });
-  app.listen({ port, hostname });
-
-  console.log(
-    `Baseraa API listening at http://${app.server?.hostname ?? hostname}:${app.server?.port ?? port}`,
-  );
-  console.log(`Database: ${runtimeDb.mode} (${runtimeDb.location})`);
-  console.log(`Uploads:  ${uploadLocation}`);
-  if (seeded) {
-    console.log("Seeded demo accounts (password: Password123!):");
-    console.log(`  Admin:  ${DEMO_ACCOUNTS.admin.email}`);
-    console.log(`  Seller: ${DEMO_ACCOUNTS.seller.email}`);
-    console.log(`  Buyer:  ${DEMO_ACCOUNTS.buyer.email}`);
-  }
-
-  let sweepTimer: ReturnType<typeof setInterval> | undefined;
-  if (Number.isFinite(sweepIntervalMs) && sweepIntervalMs > 0) {
-    sweepTimer = setInterval(() => {
-      services.escrow.sweepExpiredUltimatums().catch((err) => {
-        console.error("[escrow-sweep] failed:", err);
-      });
-    }, sweepIntervalMs);
-    sweepTimer.unref?.();
-  }
-
-  let isShuttingDown = false;
-  const shutdown = async () => {
-    if (isShuttingDown) return;
-    isShuttingDown = true;
-    if (sweepTimer) {
-      clearInterval(sweepTimer);
-    }
-    await app.stop(true).catch(() => {});
-    await runtimeDb.close().catch(() => {});
-    process.exit(0);
-  };
-
-  process.on("SIGINT", () => {
-    void shutdown();
-  });
-  process.on("SIGTERM", () => {
-    void shutdown();
-  });
+	const port = process.env.PORT ?? 6969;
+	app.listen(port);
+	console.log(`Server running on http://localhost:${port}`);
 }
+
+export type App = typeof app;
