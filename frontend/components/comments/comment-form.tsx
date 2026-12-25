@@ -2,7 +2,7 @@
 
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { zIssueCommentInsertBody } from "@models";
+import { zPropertyCommentInsertBody } from "@models";
 import { AlertCircle, Loader2, Send } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
@@ -11,24 +11,24 @@ import type * as z from "zod";
 
 import { TextAreaInput } from "@/components/inputs/text-area-input";
 import { Button } from "@/components/ui/button";
-import { CommentsService } from "@/lib/services/comments-service";
+import { PropertyCommentsService } from "@/lib/services/property-comment-service";
 import { cn } from "@/lib/utils";
 
-type CommentFormInput = z.input<typeof zIssueCommentInsertBody>;
-type CommentFormOutput = z.output<typeof zIssueCommentInsertBody>;
+type CommentFormInput = z.input<typeof zPropertyCommentInsertBody>;
+type CommentFormOutput = z.output<typeof zPropertyCommentInsertBody>;
 
 export interface CommentFormProps {
-	issueId: string;
+	propertyId: string;
 	className?: string;
 }
 
-export function CommentForm({ issueId, className }: CommentFormProps) {
+export function CommentForm({ propertyId, className }: CommentFormProps) {
 	const router = useRouter();
 
 	const form = useForm<CommentFormInput, unknown, CommentFormOutput>({
-		resolver: zodResolver(zIssueCommentInsertBody),
+		resolver: zodResolver(zPropertyCommentInsertBody),
 		defaultValues: {
-			issueId,
+			propertyId,
 			parentId: null,
 			body: "",
 		},
@@ -37,15 +37,15 @@ export function CommentForm({ issueId, className }: CommentFormProps) {
 	const { execute, isPending, serverError } = useEdenForm({
 		form,
 		onSubmit: async (data) => {
-			return await CommentsService.create({
-				issueId,
+			return await PropertyCommentsService.create({
+				propertyId,
 				parentId: null,
 				body: data.body.trim(),
 			});
 		},
 		onSuccess: () => {
 			toast.success("Comment posted");
-			form.reset({ issueId, parentId: null, body: "" });
+			form.reset({ propertyId, parentId: null, body: "" });
 			router.refresh();
 		},
 	});
@@ -69,7 +69,7 @@ export function CommentForm({ issueId, className }: CommentFormProps) {
 					control={form.control}
 					label="Add a comment"
 					rows={3}
-					placeholder="Share an update, observation, or question about this issue..."
+					placeholder="Ask a question or share your thoughts about this property..."
 					disabled={isPending}
 				/>
 

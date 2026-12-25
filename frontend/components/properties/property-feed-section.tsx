@@ -1,33 +1,38 @@
 import { useId } from "react";
 
-import { IssueCard } from "@/components/issues/issue-card";
+import { PropertyCard } from "@/components/properties/property-card";
 import ResponsiveGrid from "@/components/responsive-grid";
 
+const CATEGORY_LABELS: Record<PropertyCategory, string> = {
+	home: "Home",
+	land: "Land",
+	apartment: "Apartment",
+};
+
 interface CategoryEntry {
-	id: string;
+	id: PropertyCategory;
 	name: string;
 	token: string;
 	count: number;
 }
 
-interface IssueCategoryTabsProps {
-	issues: readonly Issue[];
+interface PropertyCategoryTabsProps {
+	properties: readonly Property[];
 }
 
-export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
+export function PropertyResultTab({ properties }: PropertyCategoryTabsProps) {
 	const rawId = useId();
-	const scopeId = `cat-tabs-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+	const scopeId = `prop-tabs-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
-	// Extract unique categories in order of appearance with item counts
-	const categoryMap = new Map<string, CategoryEntry>();
-	for (const issue of issues) {
-		const existing = categoryMap.get(issue.category.id);
+	const categoryMap = new Map<PropertyCategory, CategoryEntry>();
+	for (const property of properties) {
+		const existing = categoryMap.get(property.category);
 		if (existing) {
 			existing.count += 1;
 		} else {
-			categoryMap.set(issue.category.id, {
-				id: issue.category.id,
-				name: issue.category.name,
+			categoryMap.set(property.category, {
+				id: property.category,
+				name: CATEGORY_LABELS[property.category],
 				token: `c${categoryMap.size}`,
 				count: 1,
 			});
@@ -36,18 +41,16 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 
 	const categories = Array.from(categoryMap.values());
 
-	// Skip the tab bar if there's only 0 or 1 category in the current result set
 	if (categories.length <= 1) {
 		return (
 			<ResponsiveGrid minItemWidth="24rem">
-				{issues.map((issue) => (
-					<IssueCard key={issue.id} issue={issue} />
+				{properties.map((property) => (
+					<PropertyCard key={property.id} property={property} />
 				))}
 			</ResponsiveGrid>
 		);
 	}
 
-	// Build minimal, injection-proof CSS rules using only generated tokens (c0, c1, ...)
 	const filterRules = categories
 		.map(
 			({ token }) =>
@@ -57,10 +60,9 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 
 	const categoryTabs = (
 		<fieldset className="min-w-0 border-0 p-0">
-			<legend className="sr-only">Filter issues by category</legend>
+			<legend className="sr-only">Filter properties by category</legend>
 
 			<div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
-				{/* "All" Tab */}
 				<label
 					htmlFor={`${scopeId}-all`}
 					className="group inline-flex shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:border-primary/40 hover:bg-secondary/60 hover:text-foreground has-checked:border-primary has-checked:bg-primary has-checked:text-primary-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-2 has-focus-visible:ring-offset-background">
@@ -74,11 +76,10 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 					/>
 					<span>All</span>
 					<span className="rounded-full bg-secondary px-1.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-secondary-foreground group-has-checked:bg-primary-foreground/20 group-has-checked:text-primary-foreground">
-						{issues.length}
+						{properties.length}
 					</span>
 				</label>
 
-				{/* Dynamic Category Tabs */}
 				{categories.map((cat) => (
 					<label
 						key={cat.id}
@@ -106,15 +107,15 @@ export function IssueResultTab({ issues }: IssueCategoryTabsProps) {
 			<style>{filterRules}</style>
 
 			<ResponsiveGrid minItemWidth="24rem" toolbar={categoryTabs}>
-				{issues.map((issue) => {
-					const token = categoryMap.get(issue.category.id)?.token;
+				{properties.map((property) => {
+					const token = categoryMap.get(property.category)?.token;
 					return (
 						<div
-							key={issue.id}
+							key={property.id}
 							data-cat-item=""
 							data-cat={token}
 							className="h-full min-w-0">
-							<IssueCard issue={issue} />
+							<PropertyCard property={property} />
 						</div>
 					);
 				})}

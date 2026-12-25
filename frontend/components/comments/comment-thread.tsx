@@ -1,11 +1,13 @@
 import { ChevronDown } from "lucide-react";
 
+import CommentLikeButton from "@/components/action-buttons/comment-like-button";
+
 import UserAvatar from "../image/avatar";
 import { CommentDeleteButton, CommentReplyBar } from "./comment-actions";
 import { formatRelativeTime } from "./comment-types";
 
 interface CommentThreadProps {
-	comments: IssueCommentDetails[];
+	comments: PropertyCommentDetails[];
 	currentUserId?: string | null;
 }
 
@@ -24,7 +26,6 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 					<li key={comment.id} className="flex flex-col">
 						{/* Top-Level Comment Node */}
 						<article className="relative flex gap-3">
-							{/* Vertical trunk running from below parent avatar down into replies */}
 							{hasReplies && (
 								<span
 									aria-hidden="true"
@@ -56,13 +57,20 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 									{comment.body}
 								</p>
 
-								{/* Action Bar: Reply (rendered only for authenticated users) */}
-								{currentUserId && (
-									<CommentReplyBar
-										parentId={comment.id}
-										issueId={comment.issueId}
+								<div className="mt-1.5 flex items-center gap-3">
+									<CommentLikeButton
+										id={comment.id}
+										initialLikes={comment.totalLikes}
+										isLiked={comment.isLiked}
 									/>
-								)}
+
+									{currentUserId && (
+										<CommentReplyBar
+											parentId={comment.id}
+											propertyId={comment.propertyId}
+										/>
+									)}
+								</div>
 							</div>
 						</article>
 
@@ -70,12 +78,10 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 						{hasReplies && (
 							<details open className="group">
 								<summary className="relative flex cursor-pointer list-none items-center gap-1.5 py-1.5 pl-11 text-xs font-medium text-primary select-none [&::-webkit-details-marker]:hidden">
-									{/* Continues spine straight down when expanded */}
 									<span
 										aria-hidden="true"
 										className="pointer-events-none absolute left-[18px] top-0 bottom-0 hidden border-l border-border group-open:block"
 									/>
-									{/* Curved branch into the toggle label */}
 									<span
 										aria-hidden="true"
 										className="pointer-events-none absolute left-[18px] top-0 h-[16px] w-[22px] rounded-bl-[12px] border-b border-l border-border"
@@ -99,7 +105,6 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 											<li
 												key={reply.id}
 												className="relative flex gap-2.5 pl-11 pt-3">
-												{/* Straight trunk for all replies except the last */}
 												{!isLast && (
 													<span
 														aria-hidden="true"
@@ -107,7 +112,6 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 													/>
 												)}
 
-												{/* Curved branch pointing into this reply's avatar center */}
 												<span
 													aria-hidden="true"
 													className="pointer-events-none absolute left-[18px] top-0 h-[26px] w-[22px] rounded-bl-[14px] border-b border-l border-border"
@@ -144,6 +148,14 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 													<p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-foreground">
 														{reply.body}
 													</p>
+
+													<div className="mt-1">
+														<CommentLikeButton
+															id={reply.id}
+															initialLikes={reply.totalLikes}
+															isLiked={reply.isLiked}
+														/>
+													</div>
 												</div>
 											</li>
 										);

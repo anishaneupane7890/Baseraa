@@ -3,7 +3,7 @@
 import { useEdenAction } from "@api/hooks/use-eden-action";
 import { useEdenForm } from "@api/hooks/use-eden-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { zIssueCommentInsertBody } from "@models";
+import { zPropertyCommentInsertBody } from "@models";
 import { useAuth } from "@providers/auth-provider";
 import { AlertCircle, Loader2, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -25,10 +25,10 @@ import {
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { CommentsService } from "@/lib/services/comments-service";
+import { PropertyCommentsService } from "@/lib/services/property-comment-service";
 
-type CommentFormInput = z.input<typeof zIssueCommentInsertBody>;
-type CommentFormOutput = z.output<typeof zIssueCommentInsertBody>;
+type CommentFormInput = z.input<typeof zPropertyCommentInsertBody>;
+type CommentFormOutput = z.output<typeof zPropertyCommentInsertBody>;
 
 interface CommentDeleteButtonProps {
 	commentId: string;
@@ -39,7 +39,7 @@ export function CommentDeleteButton({ commentId }: CommentDeleteButtonProps) {
 	const [open, setOpen] = useState(false);
 
 	const { isPending, execute } = useEdenAction({
-		action: async () => await CommentsService.delete(commentId),
+		action: async () => await PropertyCommentsService.delete(commentId),
 		onSuccess: () => {
 			setOpen(false);
 			toast.success("Comment deleted");
@@ -93,18 +93,18 @@ export function CommentDeleteButton({ commentId }: CommentDeleteButtonProps) {
 
 interface CommentReplyBarProps {
 	parentId: string;
-	issueId: string;
+	propertyId: string;
 }
 
-export function CommentReplyBar({ parentId, issueId }: CommentReplyBarProps) {
+export function CommentReplyBar({ parentId, propertyId }: CommentReplyBarProps) {
 	const router = useRouter();
 	const [isOpen, setIsOpen] = useState(false);
 	const { user } = useAuth();
 
 	const form = useForm<CommentFormInput, unknown, CommentFormOutput>({
-		resolver: zodResolver(zIssueCommentInsertBody),
+		resolver: zodResolver(zPropertyCommentInsertBody),
 		defaultValues: {
-			issueId,
+			propertyId,
 			parentId,
 			body: "",
 		},
@@ -113,15 +113,15 @@ export function CommentReplyBar({ parentId, issueId }: CommentReplyBarProps) {
 	const { execute, isPending, serverError } = useEdenForm({
 		form,
 		onSubmit: async (data) => {
-			return await CommentsService.create({
-				issueId,
+			return await PropertyCommentsService.create({
+				propertyId,
 				parentId,
 				body: data.body.trim(),
 			});
 		},
 		onSuccess: () => {
 			toast.success("Reply posted");
-			form.reset({ issueId, parentId, body: "" });
+			form.reset({ propertyId, parentId, body: "" });
 			setIsOpen(false);
 			router.refresh();
 		},
@@ -134,12 +134,12 @@ export function CommentReplyBar({ parentId, issueId }: CommentReplyBarProps) {
 	const rootErrorMessage = serverError ?? form.formState.errors.root?.message;
 
 	function handleCancel() {
-		form.reset({ issueId, parentId, body: "" });
+		form.reset({ propertyId, parentId, body: "" });
 		setIsOpen(false);
 	}
 
 	return (
-		<div className="mt-1.5 flex flex-col gap-2">
+		<div className="flex flex-col gap-2">
 			<div className="flex items-center gap-3">
 				<button
 					type="button"
