@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import CommentLikeButton from "@/components/action-buttons/comment-like-button";
 
 import UserAvatar from "../image/avatar";
+import { RelativeTime } from "../time/relative-time";
 import { CommentDeleteButton, CommentReplyBar } from "./comment-actions";
 import { formatRelativeTime } from "./comment-types";
 
@@ -127,7 +128,7 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 															<span className="truncate text-xs font-semibold text-foreground">
 																{reply.author.name}
 															</span>
-															<time
+															{/* <time
 																dateTime={new Date(
 																	reply.createdAt,
 																).toISOString()}
@@ -135,7 +136,11 @@ export function CommentThread({ comments, currentUserId }: CommentThreadProps) {
 																{formatRelativeTime(
 																	reply.createdAt,
 																)}
-															</time>
+															</time> */}
+															<RelativeTime
+																date={
+																	reply.createdAt
+																}></RelativeTime>
 														</div>
 
 														{isReplyOwner && (

@@ -51,6 +51,9 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"form">
 			router.replace("/verify-email");
 			router.refresh();
 		},
+		onError(error) {
+			console.error(error);
+		},
 	});
 
 	const rootErrorMessage =

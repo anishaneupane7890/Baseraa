@@ -21,10 +21,10 @@ import { Suspense } from "react";
 import WishlistButton from "@/components/action-buttons/wishlist-button";
 import { CommentForm } from "@/components/comments/comment-form";
 import { CommentThread } from "@/components/comments/comment-thread";
-import { formatRelativeTime } from "@/components/comments/comment-types";
 import UserAvatar from "@/components/image/avatar";
 import ImageGallery from "@/components/image/image-gallery";
 import { MapViewOnly } from "@/components/map/map-only-view";
+import { RelativeTime } from "@/components/time/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getImageUrl } from "@/lib/image/get-image-url";
 import { fetchPlaceName } from "@/lib/services/geocode-service";
@@ -466,12 +466,13 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 							<span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
 								Listed
 							</span>
-							<time
+							{/* <time
 								dateTime={createdDate.toISOString()}
 								title={FULL_DATE_FMT.format(createdDate)}
 								className="font-mono text-xs font-medium text-foreground">
 								{formatRelativeTime(createdDate)}
-							</time>
+							</time> */}
+							<RelativeTime date={createdDate}></RelativeTime>
 						</div>
 
 						<div className="flex flex-col gap-2.5 border-t border-border/70 pt-4">

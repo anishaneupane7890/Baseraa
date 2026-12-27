@@ -32,7 +32,14 @@ export const AuthService = {
 		}
 
 		if (res.error) {
-			console.error(`Error fetching session, ${JSON.stringify(res.error.value, null, 2)}`);
+			if (res.error.status == 401) {
+				console.log(`You are not logged in`);
+			} else {
+				/// NON 401 IS THE REAL ERROR TO LOG
+				console.error(
+					`Error fetching session, with status ${res.error.status} and message ${JSON.stringify(res.error.value, null, 2)}`,
+				);
+			}
 		}
 
 		return createAppUser(res.data);

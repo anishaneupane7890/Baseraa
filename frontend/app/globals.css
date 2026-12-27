@@ -392,3 +392,163 @@ input[type="range"].baseraa-range::-moz-range-thumb {
 ::-webkit-scrollbar-thumb:hover {
 	background: var(--muted-foreground);
 }
+
+@property --rt-t {
+	syntax: "<integer>";
+	initial-value: 0;
+	inherits: false;
+}
+
+/* Evaluates to 1 when @property is supported; falls back to 0 when unsupported */
+@property --rt-supported {
+	syntax: "<integer>";
+	initial-value: 1;
+	inherits: false;
+}
+
+@keyframes rt-active {
+	from,
+	to {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		opacity: 1;
+		visibility: visible;
+		pointer-events: auto;
+	}
+}
+
+/* Shared by both 2–59 secs and 2–59 mins */
+@keyframes rt-count-58 {
+	from {
+		--rt-t: 2;
+	}
+	to {
+		--rt-t: 60;
+	}
+}
+
+/* Used by 2–23 hrs */
+@keyframes rt-count-22 {
+	from {
+		--rt-t: 2;
+	}
+	to {
+		--rt-t: 24;
+	}
+}
+
+.rt-time {
+	position: relative;
+	display: inline-flex;
+	align-items: baseline;
+	font-variant-numeric: tabular-nums;
+	contain: layout style;
+}
+
+/* Visually hidden when @property works, but stays readable by screen readers & crawlers */
+.rt-fallback {
+	display: inline-block;
+	max-width: calc((1 - var(--rt-supported, 0)) * 999px);
+	max-height: calc((1 - var(--rt-supported, 0)) * 999px);
+	overflow: hidden;
+	opacity: calc(1 - var(--rt-supported, 0));
+	vertical-align: bottom;
+}
+
+.rt-live {
+	position: relative;
+	display: inline-flex;
+	max-width: calc(var(--rt-supported, 0) * 999px);
+	max-height: calc(var(--rt-supported, 0) * 999px);
+	overflow: hidden;
+	opacity: var(--rt-supported, 0);
+}
+
+/* All layers default to hidden; rt-active reveals them ONLY during their exact window */
+.rt-layer {
+	position: absolute;
+	inset: 0;
+	width: 0;
+	height: 0;
+	overflow: hidden;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	white-space: nowrap;
+}
+
+/* < 24h live layers (driven by --e = elapsed seconds) */
+.rt-now {
+	animation: rt-active 1s linear calc(0s - var(--e)) 1 none;
+}
+
+.rt-sec-1 {
+	animation: rt-active 1s linear calc(1s - var(--e)) 1 none;
+}
+
+.rt-secs {
+	counter-reset: rt-t var(--rt-t);
+	animation:
+		rt-count-58 58s steps(58, end) calc(2s - var(--e)) 1 none,
+		rt-active 58s linear calc(2s - var(--e)) 1 none;
+}
+.rt-secs::after {
+	content: counter(rt-t) " secs ago";
+}
+
+.rt-min-1 {
+	animation: rt-active 60s linear calc(60s - var(--e)) 1 none;
+}
+
+.rt-mins {
+	counter-reset: rt-t var(--rt-t);
+	animation:
+		rt-count-58 3480s steps(58, end) calc(120s - var(--e)) 1 none,
+		rt-active 3480s linear calc(120s - var(--e)) 1 none;
+}
+.rt-mins::after {
+	content: counter(rt-t) " mins ago";
+}
+
+.rt-hr-1 {
+	animation: rt-active 3600s linear calc(3600s - var(--e)) 1 none;
+}
+
+.rt-hrs {
+	counter-reset: rt-t var(--rt-t);
+	animation:
+		rt-count-22 79200s steps(22, end) calc(7200s - var(--e)) 1 none,
+		rt-active 79200s linear calc(7200s - var(--e)) 1 none;
+}
+.rt-hrs::after {
+	content: counter(rt-t) " hrs ago";
+}
+
+/* Terminal cap for < 24h items if a tab stays open past 24 hours */
+.rt-day-cap {
+	animation: rt-active 1ms linear calc(86400s - var(--e)) 1 forwards;
+}
+
+/* 1-step boundary rollover for >= 24h items (days/weeks/months/years within 24h of ticking) */
+.rt-swap-out {
+	animation: rt-active var(--rem) linear 0s 1 none;
+}
+
+.rt-swap-in {
+	animation: rt-active 1ms linear var(--rem) 1 forwards;
+}
+
+/* Protect against global reduced-motion resets by cleanly showing the static SSR fallback */
+@media (prefers-reduced-motion: reduce) {
+	.rt-fallback {
+		max-width: none;
+		max-height: none;
+		opacity: 1;
+	}
+
+	.rt-live {
+		display: none;
+	}
+}

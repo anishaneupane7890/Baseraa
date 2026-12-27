@@ -8,8 +8,8 @@
 			"default": "./dist-types/index.d.mts"
 		},
 		"./app": {
-			"types": "./dist/src/index.d.ts",
-			"default": "./dist/src/index.d.ts"
+			"types": "./dist-types/app.d.mts",
+			"default": "./dist-types/app.d.mts"
 		}
 	},
 	"scripts": {

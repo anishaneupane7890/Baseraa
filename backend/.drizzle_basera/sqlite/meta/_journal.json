@@ -1,13 +1,13 @@
 {
-	"version": "7",
-	"dialect": "sqlite",
-	"entries": [
-		{
-			"idx": 0,
-			"version": "6",
-			"when": 1798213692763,
-			"tag": "0000_sturdy_exodus",
-			"breakpoints": true
-		}
-	]
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1798215573337,
+      "tag": "0000_adorable_celestials",
+      "breakpoints": true
+    }
+  ]
 }
