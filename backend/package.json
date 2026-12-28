@@ -13,7 +13,7 @@
 	"scripts": {
 		"build": "tsc --build tsconfig.json",
 		"build:types": "bun run src/build-types.ts && tsc --build tsconfig.json",
-		"dev": "bun run --watch --hot ./src/index.ts",
+		"dev": "bun run scripts/run.ts",
 		"clean": "tsc --build --clean",
 		"typecheck": "oxlint",
 		"fmt": "oxfmt .",
