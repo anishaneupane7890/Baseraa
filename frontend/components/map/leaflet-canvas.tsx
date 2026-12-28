@@ -51,7 +51,7 @@ export default function LeafletCanvas({
 		L.tileLayer(
 			`https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?key=${process.env.NEXT_PUBLIC_CARTO_API_KEY}`,
 			{
-				attribution: "© OpenStreetMap © Townspark",
+				attribution: "© OpenStreetMap © basera",
 				maxZoom: 19,
 				subdomains: "abcd",
 			},

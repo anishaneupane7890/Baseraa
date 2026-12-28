@@ -1,3 +1,4 @@
+import { optional } from "@schemas/utility_types";
 import type { Static, TSchema } from "elysia";
 import { Elysia, t } from "elysia";
 
@@ -34,9 +35,11 @@ const avatarFileField = t.File({
 	description: "Profile avatar image (max 10MB)",
 });
 
-const whatsappNumberField = t.String({
-	description: "whatsapp contact number of the user",
-});
+const whatsappNumberField = optional(
+	t.String({
+		description: "whatsapp contact number of the user",
+	}),
+);
 
 export const authUserSchema = t.Object(
 	{

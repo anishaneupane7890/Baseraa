@@ -15,7 +15,6 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.8.0",
-		"@basera/backend": "workspace:*",
 		"@elysia/eden": "^1.4.10",
 		"@hookform/resolvers": "^7.0.9",
 		"@mdxeditor/editor": "^4.0.1",
@@ -42,6 +41,7 @@
 		"tailwindcss": "^4.3.3"
 	},
 	"devDependencies": {
+		"@basera/backend": "workspace:*",
 		"@hey-api/openapi-ts": "^0.0.0-next-20260930190945",
 		"@sinclair/typebox": ">= 0.34.0 < 1",
 		"@tailwindcss/postcss": "^4",

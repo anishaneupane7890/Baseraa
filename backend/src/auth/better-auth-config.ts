@@ -100,7 +100,7 @@ export const auth = betterAuth({
 			},
 			whatsappNumber: {
 				type: "string",
-				required: true, // must be provided,
+				required: false, // must be provided,
 				input: true,
 			},
 		},

@@ -20,16 +20,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-	title: "Townspark — Civic Issue Reporting & Tracking",
+	title: "basera — Civic Issue Reporting & Tracking",
 	description: "Civic issue reporting, and municipal progress tracking platform for Nepal.",
 	openGraph: {
-		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		title: "basera — Civic Issue Reporting & Locality Tracking",
 		description: "Report neighborhood issues, and track transparent resolution timelines.",
 		type: "website",
 	},
 	twitter: {
 		card: "summary_large_image",
-		title: "Townspark — Civic Issue Reporting & Locality Tracking",
+		title: "basera — Civic Issue Reporting & Locality Tracking",
 		description: "Report neighborhood issues, and track transparent resolution timelines.",
 	},
 };

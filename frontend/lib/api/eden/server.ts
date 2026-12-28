@@ -1,3 +1,4 @@
+import type { App } from "@basera/backend/app";
 import { treaty } from "@elysia/eden";
 
 import { BACKEND_URL } from "@/lib/const";

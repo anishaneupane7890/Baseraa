@@ -112,7 +112,7 @@ export function MapViewOnly({
 					target="_blank"
 					rel="noopener noreferrer"
 					className="absolute bottom-1.5 right-1.5 z-10 rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-slate-700 hover:underline dark:bg-slate-900/80 dark:text-slate-300">
-					© OpenStreetMap · Townspark
+					© OpenStreetMap · basera
 				</a>
 			</div>
 

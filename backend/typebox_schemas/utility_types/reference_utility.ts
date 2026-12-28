@@ -1,10 +1,4 @@
-import {
-	type SchemaOptions,
-	type TNever,
-	type TObject,
-	type TProperties,
-	type TUnsafe,
-} from "@sinclair/typebox";
+import type { SchemaOptions, TNever, TObject, TProperties, TUnsafe } from "@sinclair/typebox";
 import { type Static, type TSchema, t } from "elysia";
 import type { TEnumValue, TUnionEnum } from "elysia/type-system/types";
 

@@ -1,4 +1,4 @@
-import { type NumberOptions } from "@sinclair/typebox";
+import type { NumberOptions } from "@sinclair/typebox";
 import { t } from "elysia";
 
 /**

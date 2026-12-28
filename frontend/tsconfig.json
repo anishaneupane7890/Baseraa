@@ -1,98 +1,61 @@
 {
-  "compilerOptions": {
-    "esModuleInterop": true,
-    "skipLibCheck": true,
-    "target": "ESNext",
-    "allowJs": false,
-    "allowImportingTsExtensions": true,
-    "resolveJsonModule": true,
-    "moduleDetection": "force",
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "allowArbitraryExtensions": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "forceConsistentCasingInFileNames": true,
-    "noImplicitOverride": true,
-    "module": "preserve",
-    "noEmit": true,
-    "lib": [
-      "ESNext",
-      "dom",
-      "dom.iterable"
-    ],
-    "libReplacement": false,
-    "types": [],
-    "jsx": "react-jsx",
-    "jsxImportSource": "react",
-    "moduleResolution": "Bundler",
-    "useDefineForClassFields": true,
-    "noImplicitThis": true,
-    "allowSyntheticDefaultImports": true,
-    "incremental": true,
-    "tsBuildInfoFile": ".next/cache/tsconfig.tsbuildinfo",
-    "paths": {
-      "@consts": [
-        "./lib/const.ts"
-      ],
-      "@api/client": [
-        "./lib/api/eden/index.ts"
-      ],
-      "@/*": [
-        "./app/*"
-      ],
-      "@api/*": [
-        "./lib/api/*"
-      ],
-      "@auth/*": [
-        "./lib/auth/*"
-      ],
-      "@utils/*": [
-        "./lib/utils/*"
-      ],
-      "@/lib/*": [
-        "./lib/*"
-      ],
-      "@models": [
-        "./lib/generated/zod_schema.ts"
-      ],
-      "@services/*": [
-        "./src/services/*"
-      ],
-      "@/components/*": [
-        "./components/*"
-      ],
-      "@icons/*": [
-        "./icons/*"
-      ],
-      "@providers/*": [
-        "./providers/*"
-      ],
-      "@seo/*": [
-        "./src/seo/*"
-      ]
-    },
-    "plugins": [
-      {
-        "name": "next"
-      }
-    ]
-  },
-  "exclude": [
-    "node_modules",
-    ".output",
-    "dist",
-    "components-old",
-    "../backend/**",
-    ".next/**"
-  ],
-  "include": [
-    "next-env.d.ts",
-    "backend.global.d.mts",
-    ".next/types/**/*.ts",
-    ".next/dev/types/**/*.ts",
-    "**/*.mts",
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+	"compilerOptions": {
+		"esModuleInterop": true,
+		"skipLibCheck": true,
+		"target": "ESNext",
+		"allowJs": false,
+		"allowImportingTsExtensions": true,
+		"resolveJsonModule": true,
+		"moduleDetection": "force",
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"allowArbitraryExtensions": true,
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"forceConsistentCasingInFileNames": true,
+		"noImplicitOverride": true,
+		"module": "preserve",
+		"noEmit": true,
+		"lib": ["ESNext", "dom", "dom.iterable"],
+		"libReplacement": false,
+		"types": [],
+		"jsx": "react-jsx",
+		"jsxImportSource": "react",
+		"moduleResolution": "Bundler",
+		"useDefineForClassFields": true,
+		"noImplicitThis": true,
+		"allowSyntheticDefaultImports": true,
+		"incremental": true,
+		"tsBuildInfoFile": ".next/cache/tsconfig.tsbuildinfo",
+		"paths": {
+			"@consts": ["./lib/const.ts"],
+			"@api/client": ["./lib/api/eden/index.ts"],
+			"@/*": ["./app/*"],
+			"@api/*": ["./lib/api/*"],
+			"@auth/*": ["./lib/auth/*"],
+			"@utils/*": ["./lib/utils/*"],
+			"@/lib/*": ["./lib/*"],
+			"@models": ["./lib/generated/zod_schema.ts"],
+			"@services/*": ["./src/services/*"],
+			"@/components/*": ["./components/*"],
+			"@icons/*": ["./icons/*"],
+			"@providers/*": ["./providers/*"],
+			"@seo/*": ["./src/seo/*"]
+		},
+		"plugins": [
+			{
+				"name": "next"
+			}
+		]
+	},
+	"exclude": ["node_modules", ".output", "dist", "components-old", "../backend/**", ".next/**"],
+	"include": [
+		"next-env.d.ts",
+		"backend.global.d.mts",
+		".next/types/**/*.ts",
+		".next/dev/types/**/*.ts",
+		"**/*.mts",
+		"**/*.ts",
+		"**/*.tsx"
+	]
 }

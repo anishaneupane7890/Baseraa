@@ -4,12 +4,10 @@
 	"private": true,
 	"exports": {
 		"./types": {
-			"types": "./dist-types/index.d.mts",
-			"default": "./dist-types/index.d.mts"
+			"types": "./dist-types/index.d.mts"
 		},
 		"./app": {
-			"types": "./dist-types/app.d.mts",
-			"default": "./dist-types/app.d.mts"
+			"types": "./dist-types/app.d.mts"
 		}
 	},
 	"scripts": {

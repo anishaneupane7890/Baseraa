@@ -20,14 +20,45 @@
 		"frontend/components/shadcn/combobox.tsx",
 		"*.d.*ts",
 		"**tests**",
-		"**/__tests__**"
+		"**/__tests__**",
+		"scripts/**",
+		"drizzle.config.ts"
 	],
 	"rules": {
 		// ---  TypeScript Strictness (Type-Aware) ---
 		"typescript/no-floating-promises": "error", // MUST HAVE: Catches unawaited async calls
 		"typescript/await-thenable": "error", // Prevents awaiting non-promises
 		"typescript/no-explicit-any": "error", // Discourage 'any', but allow warn for migration
-		"typescript/consistent-type-imports": "error", // Enforce `import type` for performance
+		"typescript/consistent-type-imports": [
+			"error",
+			{
+				"prefer": "type-imports",
+				"fixStyle": "separate-type-imports"
+			}
+		], // Enforce `import type` for performance
+		"typescript/no-import-type-side-effects": "error", // Prevent `import { type X }` from emitting runtime side-effect imports
+		"no-restricted-imports": [
+			"error",
+			{
+				"patterns": [
+					{
+						"group": ["@basera/backend", "@basera/backend/*"],
+						"allowTypeImports": true,
+						"message": "Only top-level `import type` is allowed from `@basera/backend` (types only — never runtime imports)."
+					},
+					{
+						"group": [
+							"../backend/**",
+							"../../backend/**",
+							"../../../backend/**",
+							"../../../../backend/**",
+							"../../../../../backend/**"
+						],
+						"message": "Do not import backend files via relative paths; use `import type` from `@basera/backend/*`."
+					}
+				]
+			}
+		],
 		"typescript/ban-tslint-comment": "error",
 		"typescript/use-unknown-in-catch-callback-variable": "error",
 		//

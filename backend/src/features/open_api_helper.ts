@@ -1,4 +1,4 @@
-import { type DocumentDecoration } from "elysia";
+import type { DocumentDecoration } from "elysia";
 
 type OpenApiRouteDetails = DocumentDecoration & {
 	summary: string;
