@@ -5,6 +5,12 @@ import {
 	propertyBookings,
 } from "@database/tables";
 import type {
+	AppointmentDecisionBody,
+	AppointmentDetails,
+	AppointmentSearchFilter,
+	AppointmentSearchResult,
+} from "@schemas/appointment_models";
+import type {
 	BookingReservationSearchFilter,
 	BookingReservationSearchResult,
 } from "@schemas/booking_reservation_models";
@@ -24,10 +30,12 @@ import type {
 	PropertySearchResult,
 	PropertyUpdateBody,
 } from "@schemas/property_models";
+import { appointments } from "@tables/appointments";
 import { eq, sql } from "drizzle-orm";
 
 import type { AppUser } from "@/auth/user_class";
 
+import { AppointmentService } from "../appointments/service";
 import { BookingReservationService } from "../booking_reservations/service";
 import { OwnershipTransferService } from "../ownership_transfers/service";
 import { PropertyService } from "../properties/service";
@@ -81,6 +89,24 @@ class _SellerService {
 		user: AppUser,
 	): Promise<OwnershipTransfer> {
 		return await OwnershipTransferService.insert(data, user);
+	}
+
+	async listAppointments(
+		filters: AppointmentSearchFilter,
+		user: AppUser,
+	): Promise<AppointmentSearchResult> {
+		user.ensureLoggedIn();
+		return await AppointmentService.search(filters, user, [
+			sql`${appointments.propertyId} IN (SELECT id FROM properties WHERE seller_id = ${user.id})`,
+		]);
+	}
+
+	async decideAppointment(
+		id: string,
+		body: AppointmentDecisionBody,
+		user: AppUser,
+	): Promise<AppointmentDetails> {
+		return await AppointmentService.decide(id, body, user);
 	}
 }
 

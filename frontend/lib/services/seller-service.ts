@@ -44,6 +44,22 @@ export const SellerService = {
 		const eden = await getEden();
 		return await eden.seller.transfers.post(data);
 	},
+
+	async listAppointments(searchFilters: AppointmentSearchFilter) {
+		const eden = await getEden();
+		return await eden.seller.appointments.get({
+			query: searchFilters,
+		});
+	},
+
+	async decideAppointment(id: string, data: AppointmentDecisionBody) {
+		const eden = await getEden();
+		return await eden.seller
+			.appointments({
+				id,
+			})
+			.decision.patch(data);
+	},
 };
 
 export const fetchSellerProperties = cache(async (searchFilters: PropertySearchFilter) => {
@@ -79,6 +95,15 @@ export const fetchSellerTransfers = cache(async (searchFilters: OwnershipTransfe
 	const { data, error } = await SellerService.listTransfers(searchFilters);
 	if (error || !data) {
 		console.error("Error when fetching seller transfers:", error);
+		return emptySearchData;
+	}
+	return data;
+});
+
+export const fetchSellerAppointments = cache(async (searchFilters: AppointmentSearchFilter) => {
+	const { data, error } = await SellerService.listAppointments(searchFilters);
+	if (error || !data) {
+		console.error("Error when fetching seller appointments:", error);
 		return emptySearchData;
 	}
 	return data;

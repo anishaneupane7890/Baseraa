@@ -15,7 +15,7 @@ import {
 import { sql } from "drizzle-orm";
 
 import { user } from "./auth";
-import { bookingStatusEnum } from "./enums";
+import { bookingStatusEnum, moderationStatusEnum } from "./enums";
 import { properties } from "./properties";
 
 /**
@@ -150,6 +150,13 @@ export const ownershipTransfers = pgTable(
 		sellerProofImages: json("seller_proof_images").$type<string[]>().notNull().default([]),
 		sellerNote: text("seller_note"),
 
+		adminStatus: moderationStatusEnum("admin_status").notNull().default("pending"),
+		adminReviewedAt: timestamp("admin_reviewed_at", { withTimezone: true }),
+		adminReviewedBy: uuid("admin_reviewed_by").references(() => user.id, {
+			onDelete: "set null",
+		}),
+		adminNote: text("admin_note"),
+
 		buyerVerified: boolean("buyer_verified").notNull().default(false),
 		buyerVerifiedAt: timestamp("buyer_verified_at", { withTimezone: true }),
 		buyerNote: text("buyer_note"),
@@ -167,13 +174,18 @@ export const ownershipTransfers = pgTable(
 			sql`(${t.sellerVerified} = false) OR (${t.sellerVerifiedAt} IS NOT NULL)`,
 		),
 		check(
+			"ck_ownership_transfers_admin_audit",
+			sql`(${t.adminStatus} = 'pending') OR (${t.adminReviewedAt} IS NOT NULL AND ${t.adminReviewedBy} IS NOT NULL)`,
+		),
+		check(
 			"ck_ownership_transfers_buyer_audit",
 			sql`(${t.buyerVerified} = false) OR (${t.buyerVerifiedAt} IS NOT NULL)`,
 		),
 		check(
 			"ck_ownership_transfers_payout_requires_both",
-			sql`(${t.payoutReleased} = false) OR (${t.sellerVerified} = true AND ${t.buyerVerified} = true AND ${t.payoutReleasedAt} IS NOT NULL AND ${t.payoutReleasedBy} IS NOT NULL)`,
+			sql`(${t.payoutReleased} = false) OR (${t.sellerVerified} = true AND ${t.adminStatus} = 'approved' AND ${t.buyerVerified} = true AND ${t.payoutReleasedAt} IS NOT NULL AND ${t.payoutReleasedBy} IS NOT NULL)`,
 		),
+		index("idx_ownership_transfers_admin_status").on(t.adminStatus, t.createdAt),
 		index("idx_ownership_transfers_payout_status").on(t.payoutReleased, t.createdAt),
 	],
 );

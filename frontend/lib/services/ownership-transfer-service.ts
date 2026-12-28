@@ -29,6 +29,27 @@ export const OwnershipTransfersService = {
 		return await eden["ownership-transfers"].post(data);
 	},
 
+	async adminReview(id: string, data: AdminTransferReviewBody) {
+		const eden = await getEden();
+		return await eden["ownership-transfers"]({
+			id,
+		})["admin-review"].patch(data);
+	},
+
+	async approveByAdmin(id: string, note?: string) {
+		return await OwnershipTransfersService.adminReview(id, {
+			status: "approved",
+			note,
+		});
+	},
+
+	async rejectByAdmin(id: string, note?: string) {
+		return await OwnershipTransfersService.adminReview(id, {
+			status: "rejected",
+			note,
+		});
+	},
+
 	async approveByBuyer(id: string, data: BuyerTransferApprovalBody) {
 		const eden = await getEden();
 		return await eden["ownership-transfers"]({
@@ -69,6 +90,7 @@ export async function normalizeOwnershipTransferSearchFilters(
 		SortField: parsed.SortField ?? undefined,
 		orderByDirection: parsed.orderByDirection ?? undefined,
 		sellerVerified: parsed.sellerVerified ?? undefined,
+		adminStatus: parsed.adminStatus ?? undefined,
 		buyerVerified: parsed.buyerVerified ?? undefined,
 		payoutReleased: parsed.payoutReleased ?? undefined,
 		timeRange: parsed.timeRange

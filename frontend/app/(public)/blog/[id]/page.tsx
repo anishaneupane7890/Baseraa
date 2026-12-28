@@ -1,4 +1,4 @@
-import { ArrowLeft, Calendar, Clock } from "lucide-react";
+import { ArrowLeft, Calendar, Clock, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -14,8 +14,18 @@ const FULL_DATE_FMT = new Intl.DateTimeFormat("en-US", {
 	day: "numeric",
 });
 
-function estimateReadTime(content: string): number {
-	const words = content.trim().split(/\s+/).filter(Boolean).length;
+const CATEGORY_LABELS: Record<BlogCategory, string> = {
+	market_trends: "Market Trends",
+	property_deals: "Property Deals",
+	buyer_guides: "Buyer Guides",
+	financing: "Financing",
+};
+
+function getReadTimeMinutes(post: BlogPost): number {
+	if (typeof post.readTimeMinutes === "number" && post.readTimeMinutes > 0) {
+		return post.readTimeMinutes;
+	}
+	const words = post.content.trim().split(/\s+/).filter(Boolean).length;
 	return Math.max(1, Math.ceil(words / 200));
 }
 
@@ -29,7 +39,7 @@ export async function generateMetadata({ params }: BlogDetailsPageProps): Promis
 
 	return {
 		title: `${post.title} — Baseraa Blog`,
-		description: post.content.slice(0, 160),
+		description: (post.excerpt?.trim() || post.content).slice(0, 160),
 	};
 }
 
@@ -38,7 +48,7 @@ export default async function BlogDetailsPage({ params }: BlogDetailsPageProps) 
 	const post = await fetchBlogPostById(id);
 
 	const createdDate = new Date(post.createdAt);
-	const readMinutes = estimateReadTime(post.content);
+	const readMinutes = getReadTimeMinutes(post);
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -54,15 +64,28 @@ export default async function BlogDetailsPage({ params }: BlogDetailsPageProps) 
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
 				<article className="flex min-w-0 flex-col gap-6">
 					<header className="flex flex-col gap-3">
-						<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+						<div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+							{post.isFeatured && (
+								<span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 font-semibold text-primary">
+									<Sparkles className="size-3" aria-hidden="true" />
+									Featured
+								</span>
+							)}
+							{post.category && (
+								<Link
+									href={`/blog?category=${post.category}`}
+									className="inline-flex items-center rounded-full bg-secondary px-2.5 py-0.5 font-semibold text-secondary-foreground transition-colors hover:bg-secondary/80">
+									{CATEGORY_LABELS[post.category]}
+								</Link>
+							)}
 							<span className="inline-flex items-center gap-1.5">
 								<Calendar className="size-3.5" aria-hidden="true" />
 								<time dateTime={createdDate.toISOString()}>
 									{FULL_DATE_FMT.format(createdDate)}
 								</time>
 							</span>
-							<span className="inline-flex items-center gap-1 font-mono">
-								<Clock className="size-3.5" aria-hidden="true" />
+							<span className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/60 px-2.5 py-0.5 font-mono text-foreground">
+								<Clock className="size-3" aria-hidden="true" />
 								{readMinutes} min read
 							</span>
 						</div>
@@ -70,6 +93,12 @@ export default async function BlogDetailsPage({ params }: BlogDetailsPageProps) 
 						<h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
 							{post.title}
 						</h1>
+
+						{post.excerpt?.trim() && (
+							<p className="text-base leading-relaxed text-muted-foreground">
+								{post.excerpt}
+							</p>
+						)}
 					</header>
 
 					<BlogGallery images={post.images} title={post.title} priority />

@@ -4,6 +4,8 @@ import { Elysia } from "elysia";
 
 import { auth, trustedOrigins } from "./auth/better-auth-config";
 import { authModule } from "./auth/routes";
+import { adminRoutes } from "./features/admin/routes";
+import { appointmentRoutes } from "./features/appointments/routes";
 import { blogPostRoutes } from "./features/blog_posts/routes";
 import { bookingReservationRoutes } from "./features/booking_reservations/routes";
 import { buyerRoutes } from "./features/buyer/routes";
@@ -55,6 +57,8 @@ export const app = new Elysia({
 	.use(bookingReservationRoutes)
 	.use(propertyBookingRoutes)
 	.use(ownershipTransferRoutes)
+	.use(appointmentRoutes)
+	.use(adminRoutes)
 	.use(buyerRoutes)
 	.use(sellerRoutes)
 	.mount(auth.handler);

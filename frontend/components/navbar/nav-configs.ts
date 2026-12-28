@@ -1,5 +1,7 @@
 import {
 	BookOpen,
+	Building2,
+	Calculator,
 	CalendarCheck,
 	Compass,
 	Footprints,
@@ -12,7 +14,10 @@ import {
 	MapPin,
 	MessageCircle,
 	Navigation2,
+	PlusCircle,
 	Settings,
+	ShoppingBag,
+	Store,
 	TrendingUp,
 	Users,
 } from "lucide-react";
@@ -21,6 +26,8 @@ import "server-only";
 export const iconMap = {
 	Map,
 	BookOpen,
+	Building2,
+	Calculator,
 	ImageIcon,
 	Footprints,
 	HelpCircle,
@@ -29,6 +36,9 @@ export const iconMap = {
 	LayoutDashboard,
 	CalendarCheck,
 	Navigation2,
+	PlusCircle,
+	ShoppingBag,
+	Store,
 	TrendingUp,
 	Compass,
 	MessageCircle,
@@ -57,9 +67,43 @@ export const navMenus: NavItem[] = [
 		exact: true,
 	},
 	{
-		title: "Report Issue",
-		href: "/report-issue",
-		icon: "TrendingUp",
+		title: "Properties",
+		href: "/properties",
+		icon: "Building2",
+	},
+	{
+		title: "Mortgage",
+		href: "/mortgage",
+		icon: "Calculator",
+	},
+	{
+		title: "Blog",
+		href: "/blog",
+		icon: "BookOpen",
+	},
+	{
+		title: "List Property",
+		href: "/properties/new",
+		icon: "PlusCircle",
+		needsLogin: true,
+	},
+	{
+		title: "Dashboard",
+		href: "/dashboard",
+		icon: "LayoutDashboard",
+		needsLogin: true,
+		children: [
+			{
+				title: "Buyer",
+				href: "/dashboard/buyer",
+				icon: "ShoppingBag",
+			},
+			{
+				title: "Seller",
+				href: "/dashboard/seller",
+				icon: "Store",
+			},
+		],
 	},
 ];
 

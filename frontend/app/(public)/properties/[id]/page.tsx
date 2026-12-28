@@ -3,9 +3,13 @@ import {
 	ArrowLeft,
 	Bath,
 	BedDouble,
+	BookmarkCheck,
+	Calculator,
 	Calendar,
 	CalendarCheck,
+	CalendarClock,
 	Car,
+	ChevronDown,
 	ExternalLink,
 	ImageOff,
 	LogIn,
@@ -24,6 +28,9 @@ import { CommentThread } from "@/components/comments/comment-thread";
 import UserAvatar from "@/components/image/avatar";
 import ImageGallery from "@/components/image/image-gallery";
 import { MapViewOnly } from "@/components/map/map-only-view";
+import { BookPropertyForm } from "@/components/properties/book-property-form";
+import { ReservePropertyForm } from "@/components/properties/reserve-property-form";
+import { ScheduleVisitForm } from "@/components/properties/schedule-visit-form";
 import { RelativeTime } from "@/components/time/relative-time";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getImageUrl } from "@/lib/image/get-image-url";
@@ -129,6 +136,11 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 	]
 		.filter(Boolean)
 		.join(", ");
+
+	const isLoggedIn = user.isLoggedIn();
+	const isOwner = isLoggedIn && user.id === property.seller.id;
+	const canTransact = isLoggedIn && !isOwner && property.status === "available";
+	const mortgageHref = `/mortgage?propertyId=${property.id}`;
 
 	return (
 		<div className="flex flex-col gap-6 pb-24 lg:pb-0">
@@ -483,14 +495,12 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 								className="w-full justify-center"
 							/>
 
-							<button
-								type="button"
-								disabled
-								title="Property booking is coming soon"
-								className="inline-flex h-10 w-full cursor-not-allowed items-center justify-center gap-2 rounded-lg bg-primary/50 px-4 text-sm font-semibold text-primary-foreground opacity-65">
-								<CalendarCheck className="size-4" aria-hidden="true" />
-								<span>Book Property (Coming Soon)</span>
-							</button>
+							<Link
+								href={mortgageHref}
+								className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 text-xs font-semibold text-foreground transition-colors hover:bg-secondary">
+								<Calculator className="size-4 text-primary" aria-hidden="true" />
+								<span>Calculate Mortgage / EMI</span>
+							</Link>
 
 							{videoUrl && (
 								<Link
@@ -502,6 +512,114 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 									<span>See Video</span>
 									<ExternalLink className="size-3.5" aria-hidden="true" />
 								</Link>
+							)}
+						</div>
+
+						{/* Booking, Reservation & Site-Visit Actions */}
+						<div className="flex flex-col gap-2.5 border-t border-border/70 pt-4">
+							{!isLoggedIn ? (
+								<div className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-background/60 p-3.5 text-center">
+									<p className="text-xs text-muted-foreground">
+										Sign in to reserve, book this property, or schedule a site
+										visit.
+									</p>
+									<Link
+										href="/login"
+										className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+										<LogIn className="size-3.5" aria-hidden="true" />
+										<span>Sign in to Book or Visit</span>
+									</Link>
+								</div>
+							) : isOwner ? (
+								<div className="flex flex-col gap-2 rounded-lg border border-border/80 bg-background/60 p-3.5 text-center">
+									<p className="text-xs text-muted-foreground">
+										You are the seller of this listing.
+									</p>
+									<Link
+										href="/dashboard/seller"
+										className="text-xs font-semibold text-primary hover:underline">
+										Manage in Seller Dashboard
+									</Link>
+								</div>
+							) : !canTransact ? (
+								<div className="rounded-lg border border-border/80 bg-background/60 p-3 text-center text-xs text-muted-foreground">
+									This property is currently{" "}
+									<span className="font-semibold text-foreground">
+										{statusStyle.label.toLowerCase()}
+									</span>{" "}
+									and not accepting new bookings.
+								</div>
+							) : (
+								<>
+									<details className="group rounded-lg border border-border bg-background/50">
+										<summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground">
+											<span className="inline-flex items-center gap-2">
+												<BookmarkCheck
+													className="size-4 text-primary"
+													aria-hidden="true"
+												/>
+												<span>Stage 1: Reserve Property</span>
+											</span>
+											<ChevronDown
+												className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+												aria-hidden="true"
+											/>
+										</summary>
+										<div className="border-t border-border/70 p-3.5">
+											<ReservePropertyForm
+												propertyId={property.id}
+												bookingFeeAmount={property.bookingFeeAmount}
+												currencyCode={property.currencyCode}
+											/>
+										</div>
+									</details>
+
+									<details className="group rounded-lg border border-border bg-background/50">
+										<summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground">
+											<span className="inline-flex items-center gap-2">
+												<CalendarCheck
+													className="size-4 text-primary"
+													aria-hidden="true"
+												/>
+												<span>Stage 2: Book Property</span>
+											</span>
+											<ChevronDown
+												className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+												aria-hidden="true"
+											/>
+										</summary>
+										<div className="border-t border-border/70 p-3.5">
+											<BookPropertyForm
+												propertyId={property.id}
+												bookingFeeAmount={property.bookingFeeAmount}
+												currencyCode={property.currencyCode}
+											/>
+										</div>
+									</details>
+
+									<details className="group rounded-lg border border-border bg-background/50">
+										<summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3.5 py-2.5 text-xs font-semibold text-foreground">
+											<span className="inline-flex items-center gap-2">
+												<CalendarClock
+													className="size-4 text-primary"
+													aria-hidden="true"
+												/>
+												<span>Schedule Site Visit</span>
+											</span>
+											<ChevronDown
+												className="size-4 text-muted-foreground transition-transform group-open:rotate-180"
+												aria-hidden="true"
+											/>
+										</summary>
+										<div className="border-t border-border/70 p-3.5">
+											<ScheduleVisitForm
+												propertyId={property.id}
+												defaultName={user.name ?? ""}
+												defaultContact={user.email ?? ""}
+											/>
+										</div>
+									</details>
+								</>
 							)}
 						</div>
 					</section>
@@ -554,14 +672,20 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 							initialWishlisted={property.isWishlisted}
 							propertyTitle={property.title}
 						/>
-						<button
-							type="button"
-							disabled
-							title="Property booking is coming soon"
-							className="inline-flex min-h-[36px] cursor-not-allowed items-center gap-1.5 rounded-full bg-primary/50 px-3.5 text-xs font-semibold text-primary-foreground opacity-65">
-							<CalendarCheck className="size-3.5" aria-hidden="true" />
-							<span>Book (Soon)</span>
-						</button>
+						<Link
+							href={mortgageHref}
+							className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary">
+							<Calculator className="size-3.5 text-primary" aria-hidden="true" />
+							<span>EMI</span>
+						</Link>
+						{!isLoggedIn && (
+							<Link
+								href="/login"
+								className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+								<LogIn className="size-3.5" aria-hidden="true" />
+								<span>Sign in</span>
+							</Link>
+						)}
 					</div>
 				</div>
 			</div>

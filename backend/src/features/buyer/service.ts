@@ -1,5 +1,10 @@
 import { bookingReservations, ownershipTransfers, propertyBookings } from "@database/tables";
 import type {
+	AppointmentDetails,
+	AppointmentSearchFilter,
+	AppointmentSearchResult,
+} from "@schemas/appointment_models";
+import type {
 	BookingReservationDetails,
 	BookingReservationSearchFilter,
 	BookingReservationSearchResult,
@@ -17,10 +22,12 @@ import type {
 	PropertyBookingSearchResult,
 } from "@schemas/property_booking_models";
 import type { WishlistSearchFilter, WishlistSearchResult } from "@schemas/wishlist_models";
+import { appointments } from "@tables/appointments";
 import { eq, sql } from "drizzle-orm";
 
 import type { AppUser } from "@/auth/user_class";
 
+import { AppointmentService } from "../appointments/service";
 import { BookingReservationService } from "../booking_reservations/service";
 import { OwnershipTransferService } from "../ownership_transfers/service";
 import { PropertyBookingService } from "../property_bookings/service";
@@ -83,6 +90,18 @@ class _BuyerService {
 		user: AppUser,
 	): Promise<OwnershipTransferDetails> {
 		return await OwnershipTransferService.approveByBuyer(id, body, user);
+	}
+
+	async listAppointments(
+		filters: AppointmentSearchFilter,
+		user: AppUser,
+	): Promise<AppointmentSearchResult> {
+		user.ensureLoggedIn();
+		return await AppointmentService.search(filters, user, [eq(appointments.buyerId, user.id)]);
+	}
+
+	async cancelAppointment(id: string, user: AppUser): Promise<AppointmentDetails> {
+		return await AppointmentService.cancel(id, user);
 	}
 }
 

@@ -74,7 +74,7 @@ const [backendPkg, frontendPkg, ...globResults] = await Promise.all([
 
 const typeExports: string[] = [];
 for (const file of [...new Set(globResults.flat())].sort()) {
-	const noExt = file.replace(/\.ts$/, "");
+	const noExt = file.replace(/\.ts$/, "").replace(/\\/g, "/");
 	const importPath = noExt.startsWith("src/") ? `./${noExt.slice("src/".length)}` : `../${noExt}`;
 	typeExports.push(`export type * from "${importPath}";`);
 }

@@ -31,6 +31,22 @@ export const BuyerService = {
 		});
 	},
 
+	async listAppointments(searchFilters: AppointmentSearchFilter) {
+		const eden = await getEden();
+		return await eden.buyer.appointments.get({
+			query: searchFilters,
+		});
+	},
+
+	async cancelAppointment(id: string) {
+		const eden = await getEden();
+		return await eden.buyer
+			.appointments({
+				id,
+			})
+			.cancel.patch();
+	},
+
 	async cancelReservation(id: string) {
 		const eden = await getEden();
 		return await eden.buyer
@@ -92,6 +108,15 @@ export const fetchBuyerTransfers = cache(async (searchFilters: OwnershipTransfer
 	const { data, error } = await BuyerService.listTransfers(searchFilters);
 	if (error || !data) {
 		console.error("Error when fetching buyer transfers:", error);
+		return emptySearchData;
+	}
+	return data;
+});
+
+export const fetchBuyerAppointments = cache(async (searchFilters: AppointmentSearchFilter) => {
+	const { data, error } = await BuyerService.listAppointments(searchFilters);
+	if (error || !data) {
+		console.error("Error when fetching buyer appointments:", error);
 		return emptySearchData;
 	}
 	return data;

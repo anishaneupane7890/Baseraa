@@ -1,5 +1,6 @@
 import Elysia, { t } from "elysia";
 
+import { moderationStatusSchema } from "./enums";
 import { propertyBookingSchema } from "./property_booking_models";
 import {
 	buildOrderByFieldEnum,
@@ -88,6 +89,10 @@ export const ownershipTransferSchema = t.Object(
 		sellerVerifiedAt: optional(dateTime("when the seller verified ownership transfer")),
 		sellerProofImages: multipleImageSelect("ownership transfer proof"),
 		sellerNote: optional(t.String({ description: "Seller handover note" })),
+		adminStatus: Ref(moderationStatusSchema),
+		adminReviewedAt: optional(dateTime("when an admin reviewed the ownership transfer proof")),
+		adminReviewedBy: optional(uuid("admin who reviewed the ownership transfer proof")),
+		adminNote: optional(t.String({ description: "Admin review note" })),
 		buyerVerified: booleanIndicator("whether the buyer has verified ownership receipt"),
 		buyerVerifiedAt: optional(dateTime("when the buyer verified ownership receipt")),
 		buyerNote: optional(t.String({ description: "Buyer confirmation note" })),
@@ -96,6 +101,7 @@ export const ownershipTransferSchema = t.Object(
 		payoutReleasedBy: optional(uuid("admin who released the payout")),
 		payoutReference: optional(t.String({ description: "Payout transfer reference" })),
 		booking: Ref(propertyBookingSchema),
+		adminReviewer: optional(Ref(userProfileSchema)),
 		payoutReleaser: optional(Ref(userProfileSchema)),
 	},
 	{
@@ -153,6 +159,7 @@ export const ownershipTransferSearchFilterSchema = t.Object(
 	{
 		..._ownershipTransferSearchFilterSchema.properties,
 		sellerVerified: optional(booleanIndicator("filter by seller verification status")),
+		adminStatus: optional(Ref(moderationStatusSchema)),
 		buyerVerified: optional(booleanIndicator("filter by buyer verification status")),
 		payoutReleased: optional(booleanIndicator("filter by payout release status")),
 	},
@@ -165,6 +172,26 @@ export const ownershipTransferSearchFilterSchema = t.Object(
 
 export type OwnershipTransferSearchFilter = Infer<typeof ownershipTransferSearchFilterSchema>;
 export type OwnershipTransferSearchFilterTSchema = typeof ownershipTransferSearchFilterSchema;
+
+export const adminTransferReviewSchema = t.Object(
+	{
+		status: t.UnionEnum(["approved", "rejected"], {
+			description: "Admin review decision on the seller's ownership transfer proof",
+		}),
+		note: optional(
+			t.String({
+				maxLength: 2000,
+				description: "Optional admin review note",
+			}),
+		),
+	},
+	{
+		$id: "AdminTransferReviewBody",
+		description: "Payload for admin to approve or reject seller ownership transfer proof",
+	},
+);
+
+export type AdminTransferReviewBody = Infer<typeof adminTransferReviewSchema>;
 
 export const buyerTransferApprovalSchema = t.Object(
 	{
@@ -211,6 +238,7 @@ export const ownershipTransferElysiaModels = new Elysia({
 	OwnershipTransferSearchFilter: ownershipTransferSearchFilterSchema,
 	OwnershipTransferSearchField: ownershipTransferSearchFieldSchema,
 	OwnershipTransferSortField: ownershipTransferOrderByFieldSchema,
+	AdminTransferReviewBody: adminTransferReviewSchema,
 	BuyerTransferApprovalBody: buyerTransferApprovalSchema,
 	AdminPayoutReleaseBody: adminPayoutReleaseSchema,
 });

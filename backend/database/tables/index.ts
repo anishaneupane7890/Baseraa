@@ -1,3 +1,4 @@
+export * from "./appointments";
 export * from "./auth";
 export * from "./blog";
 export * from "./buyer_seller";

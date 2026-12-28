@@ -13,7 +13,7 @@ import {
 } from "@schemas/blog_post_models";
 import type { InferOrderByMap, InferSearchFieldMap } from "@schemas/search_filters";
 import type { ToggleLikeResponse } from "@schemas/utility_types";
-import { and, eq, sql, type AnyColumn } from "drizzle-orm";
+import { and, eq, ne, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
@@ -25,6 +25,17 @@ import {
 	type InsertPrepare,
 	type SqlQuery,
 } from "../base_service";
+
+function deriveExcerpt(content: string): string {
+	const normalized = content.replace(/\s+/g, " ").trim();
+	if (normalized.length <= 200) return normalized;
+	return normalized.slice(0, 200).trimEnd();
+}
+
+function deriveReadTimeMinutes(content: string): number {
+	const words = content.trim().split(/\s+/).filter(Boolean).length;
+	return Math.max(1, Math.ceil(words / 200));
+}
 
 function getBlogPostExtraFields(user: AppUser, postIdCol: AnyColumn = blogPosts.id) {
 	return {
@@ -82,16 +93,47 @@ class _BlogPostService extends BaseService<
 		user.ensureAdmin({ operation: "insert blog_posts" });
 
 		const images = data.images ? await this.saveAllFiles(data.images, user) : [];
+		const content = data.content ?? "";
+		const category = data.category ?? "market_trends";
+		const excerpt =
+			data.excerpt != null && data.excerpt.trim().length > 0
+				? data.excerpt.trim()
+				: deriveExcerpt(content);
+		const readTimeMinutes =
+			data.readTimeMinutes != null
+				? Math.max(1, Math.round(data.readTimeMinutes))
+				: deriveReadTimeMinutes(content);
+		const isFeatured = data.isFeatured ?? false;
+		const status = data.status ?? "published";
+		const publishedAt = status === "published" ? new Date() : null;
 
-		await db.insert(blogPosts).values({
+		const insertValues = {
 			id: data.id,
 			createdAt: data.createdAt,
 			updatedAt: data.updatedAt,
 			authorId: user.id,
 			title: data.title,
-			content: data.content,
+			content,
+			category,
+			excerpt,
+			readTimeMinutes,
+			isFeatured,
+			status,
+			publishedAt,
 			images,
-		});
+		};
+
+		if (isFeatured) {
+			await db.transaction(async (tx) => {
+				await tx
+					.update(blogPosts)
+					.set({ isFeatured: false })
+					.where(eq(blogPosts.isFeatured, true));
+				await tx.insert(blogPosts).values(insertValues);
+			});
+		} else {
+			await db.insert(blogPosts).values(insertValues);
+		}
 	}
 
 	override async updateImpl(id: string, data: BlogPostUpdateBody, user: AuthUser): Promise<void> {
@@ -99,15 +141,48 @@ class _BlogPostService extends BaseService<
 		const existing = await this.selectById(id, user);
 
 		const newImages = data.images ? await this.saveAllFiles(data.images, user) : undefined;
+		const nextContent = data.content ?? existing.content;
+		const nextStatus = data.status ?? existing.status;
 
-		await db
-			.update(blogPosts)
-			.set({
-				...(data.title !== undefined ? { title: data.title } : {}),
-				...(data.content !== undefined ? { content: data.content } : {}),
-				...(newImages !== undefined ? { images: newImages } : {}),
-			})
-			.where(eq(blogPosts.id, id));
+		const updateValues: Partial<typeof blogPosts.$inferInsert> = {
+			...(data.title !== undefined ? { title: data.title } : {}),
+			...(data.content !== undefined ? { content: data.content } : {}),
+			...(data.category != null ? { category: data.category } : {}),
+			...(data.excerpt != null
+				? {
+						excerpt:
+							data.excerpt.trim().length > 0
+								? data.excerpt.trim()
+								: deriveExcerpt(nextContent),
+					}
+				: {}),
+			...(data.readTimeMinutes != null
+				? { readTimeMinutes: Math.max(1, Math.round(data.readTimeMinutes)) }
+				: {}),
+			...(data.isFeatured != null ? { isFeatured: data.isFeatured } : {}),
+			...(data.status != null
+				? {
+						status: nextStatus,
+						publishedAt:
+							nextStatus === "published"
+								? (existing.publishedAt ?? new Date())
+								: null,
+					}
+				: {}),
+			...(newImages !== undefined ? { images: newImages } : {}),
+		};
+
+		if (data.isFeatured === true) {
+			await db.transaction(async (tx) => {
+				await tx
+					.update(blogPosts)
+					.set({ isFeatured: false })
+					.where(and(eq(blogPosts.isFeatured, true), ne(blogPosts.id, id)));
+				await tx.update(blogPosts).set(updateValues).where(eq(blogPosts.id, id));
+			});
+		} else {
+			await db.update(blogPosts).set(updateValues).where(eq(blogPosts.id, id));
+		}
 
 		if (newImages && existing.images.length > 0) {
 			await this.deleteAllFiles(existing.images, user);
@@ -130,8 +205,13 @@ class _BlogPostService extends BaseService<
 		user: AppUser,
 		baseConditions: SqlQuery[] = [],
 	): Promise<BlogPostDetails | undefined> {
+		const conditions: SqlQuery[] = [eq(blogPosts.id, id), ...baseConditions];
+		if (!user.isAdmin()) {
+			conditions.push(eq(blogPosts.status, "published"));
+		}
+
 		return await db.query.blogPosts.findFirst({
-			where: and(eq(blogPosts.id, id), ...baseConditions),
+			where: and(...conditions),
 			extras: (fields) => getBlogPostExtraFields(user, fields.id),
 			with: {
 				author: true,
@@ -148,6 +228,20 @@ class _BlogPostService extends BaseService<
 			...baseConditions,
 			this.buildTimeRangeCondition(blogPosts.createdAt, filters.timeRange),
 		];
+
+		if (!user.isAdmin()) {
+			conditions.push(eq(blogPosts.status, "published"));
+		} else if (filters.status != null) {
+			conditions.push(eq(blogPosts.status, filters.status));
+		}
+
+		if (filters.category != null) {
+			conditions.push(eq(blogPosts.category, filters.category));
+		}
+
+		if (filters.isFeatured != null) {
+			conditions.push(eq(blogPosts.isFeatured, filters.isFeatured));
+		}
 
 		const dbFilters = this.buildDbFilters(filters, conditions);
 

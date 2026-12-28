@@ -59,6 +59,24 @@ export const ownershipTransferRoutes = new Elysia({
 		},
 	)
 	.patch(
+		"/:id/admin-review",
+		async ({ params, body, user, status }) => {
+			const data = await OwnershipTransferService.reviewByAdmin(params.id, body, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forApplicationReview,
+				summary: "Admin approve or reject seller ownership transfer proof",
+				operationId: "adminReviewOwnershipTransfer",
+			},
+			body: "AdminTransferReviewBody",
+			response: {
+				200: "OwnershipTransferDetails",
+			},
+		},
+	)
+	.patch(
 		"/:id/buyer-approve",
 		async ({ params, body, user, status }) => {
 			const data = await OwnershipTransferService.approveByBuyer(params.id, body, user);

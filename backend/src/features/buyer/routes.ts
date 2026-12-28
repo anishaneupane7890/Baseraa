@@ -140,4 +140,39 @@ export const buyerRoutes = new Elysia({
 				200: "OwnershipTransferDetails",
 			},
 		},
+	)
+	.get(
+		"/appointments",
+		async ({ query, user, status }) => {
+			const data = await BuyerService.listAppointments(query, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forSearch,
+				summary: "List buyer's site visit appointments",
+				operationId: "buyerListAppointments",
+			},
+			query: "AppointmentSearchFilter",
+			response: {
+				200: "AppointmentSearchResult",
+			},
+		},
+	)
+	.patch(
+		"/appointments/:id/cancel",
+		async ({ params, user, status }) => {
+			const data = await BuyerService.cancelAppointment(params.id, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forUpdate,
+				summary: "Cancel buyer's site visit appointment",
+				operationId: "buyerCancelAppointment",
+			},
+			response: {
+				200: "AppointmentDetails",
+			},
+		},
 	);

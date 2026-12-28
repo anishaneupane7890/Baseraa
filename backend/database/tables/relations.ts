@@ -1,5 +1,6 @@
 import { relations } from "drizzle-orm";
 
+import { appointments } from "./appointments";
 import { account, session, user } from "./auth";
 import { blogPosts, postLikes } from "./blog";
 import { bookingReservations, ownershipTransfers, propertyBookings } from "./buyer_seller";
@@ -16,7 +17,13 @@ export const userRelations = relations(user, ({ many }) => ({
 	postLikes: many(postLikes),
 	bookingReservations: many(bookingReservations),
 	propertyBookings: many(propertyBookings),
-	releasedPayouts: many(ownershipTransfers),
+	appointments: many(appointments),
+	reviewedTransfers: many(ownershipTransfers, {
+		relationName: "ownership_transfer_admin_reviewer",
+	}),
+	releasedPayouts: many(ownershipTransfers, {
+		relationName: "ownership_transfer_payout_releaser",
+	}),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -42,6 +49,7 @@ export const propertiesRelations = relations(properties, ({ one, many }) => ({
 	wishlists: many(wishlists),
 	bookingReservations: many(bookingReservations),
 	bookings: many(propertyBookings),
+	appointments: many(appointments),
 }));
 
 export const propertyCommentsRelations = relations(propertyComments, ({ one, many }) => ({
@@ -138,8 +146,25 @@ export const ownershipTransfersRelations = relations(ownershipTransfers, ({ one 
 		fields: [ownershipTransfers.bookingId],
 		references: [propertyBookings.id],
 	}),
+	adminReviewer: one(user, {
+		fields: [ownershipTransfers.adminReviewedBy],
+		references: [user.id],
+		relationName: "ownership_transfer_admin_reviewer",
+	}),
 	payoutReleaser: one(user, {
 		fields: [ownershipTransfers.payoutReleasedBy],
 		references: [user.id],
+		relationName: "ownership_transfer_payout_releaser",
+	}),
+}));
+
+export const appointmentsRelations = relations(appointments, ({ one }) => ({
+	buyer: one(user, {
+		fields: [appointments.buyerId],
+		references: [user.id],
+	}),
+	property: one(properties, {
+		fields: [appointments.propertyId],
+		references: [properties.id],
 	}),
 }));

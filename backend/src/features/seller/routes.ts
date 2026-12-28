@@ -127,4 +127,40 @@ export const sellerRoutes = new Elysia({
 			},
 			parse: OwnershipTransferService.bodyParseMethod,
 		},
+	)
+	.get(
+		"/appointments",
+		async ({ query, user, status }) => {
+			const data = await SellerService.listAppointments(query, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forSearch,
+				summary: "List site visit appointments on seller's properties",
+				operationId: "sellerListAppointments",
+			},
+			query: "AppointmentSearchFilter",
+			response: {
+				200: "AppointmentSearchResult",
+			},
+		},
+	)
+	.patch(
+		"/appointments/:id/decision",
+		async ({ params, body, user, status }) => {
+			const data = await SellerService.decideAppointment(params.id, body, user);
+			return status(200, data);
+		},
+		{
+			detail: {
+				...openApiDetails.forApplicationReview,
+				summary: "Approve or reject a site visit appointment on seller's property",
+				operationId: "sellerDecideAppointment",
+			},
+			body: "AppointmentDecisionBody",
+			response: {
+				200: "AppointmentDetails",
+			},
+		},
 	);

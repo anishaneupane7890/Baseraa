@@ -6,12 +6,6 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 export const BlogPostsService = {
-	/**
-	 * Searching with no query returns all result
-	 * pair it with limit and  no query you get featured items,
-	 * since isFeatured is removed for good
-	 *
-	 */
 	async search(searchFilters: BlogPostSearchFilter) {
 		const eden = await getEden();
 		return await eden["blog-posts"].get({
@@ -70,6 +64,9 @@ export async function normalizeBlogPostSearchFilters(
 		searchField: parsed.searchField ?? undefined,
 		SortField: parsed.SortField ?? undefined,
 		orderByDirection: parsed.orderByDirection ?? undefined,
+		category: parsed.category ?? undefined,
+		status: parsed.status ?? undefined,
+		isFeatured: parsed.isFeatured ?? undefined,
 		timeRange: parsed.timeRange
 			? {
 					start: new Date(parsed.timeRange.start),

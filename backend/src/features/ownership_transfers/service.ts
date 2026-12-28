@@ -4,6 +4,7 @@ import { ilike } from "@orm/core";
 import {
 	ownershipTransferSearchFilterSchema,
 	type AdminPayoutReleaseBody,
+	type AdminTransferReviewBody,
 	type BuyerTransferApprovalBody,
 	type OwnershipTransfer,
 	type OwnershipTransferDetails,
@@ -169,6 +170,41 @@ class _OwnershipTransferService extends BaseService<
 		}
 	}
 
+	async reviewByAdmin(
+		id: string,
+		body: AdminTransferReviewBody,
+		user: AppUser,
+	): Promise<OwnershipTransferDetails> {
+		user.ensureAdmin({ operation: "reviewByAdmin ownership_transfers" });
+		const existing = await this.selectById(id, user);
+
+		if (!existing.sellerVerified) {
+			throw BadRequestError("Seller must verify ownership transfer first", {
+				user: user.errorContext,
+				operation: "reviewByAdmin ownership_transfers",
+			});
+		}
+
+		if (existing.adminStatus !== "pending") {
+			throw BadRequestError("Ownership transfer has already been reviewed by admin", {
+				user: user.errorContext,
+				operation: "reviewByAdmin ownership_transfers",
+			});
+		}
+
+		await db
+			.update(ownershipTransfers)
+			.set({
+				adminStatus: body.status,
+				adminReviewedAt: new Date(),
+				adminReviewedBy: user.id,
+				adminNote: body.note ?? null,
+			})
+			.where(eq(ownershipTransfers.id, id));
+
+		return await this.selectById(id, user);
+	}
+
 	async approveByBuyer(
 		id: string,
 		body: BuyerTransferApprovalBody,
@@ -189,6 +225,16 @@ class _OwnershipTransferService extends BaseService<
 				user: user.errorContext,
 				operation: "approveByBuyer ownership_transfers",
 			});
+		}
+
+		if (existing.adminStatus !== "approved") {
+			throw BadRequestError(
+				"Admin must approve ownership transfer proof before buyer can approve",
+				{
+					user: user.errorContext,
+					operation: "approveByBuyer ownership_transfers",
+				},
+			);
 		}
 
 		if (existing.buyerVerified) {
@@ -225,9 +271,13 @@ class _OwnershipTransferService extends BaseService<
 		user.ensureAdmin({ operation: "releasePayout ownership_transfers" });
 		const existing = await this.selectById(id, user);
 
-		if (!existing.sellerVerified || !existing.buyerVerified) {
+		if (
+			!existing.sellerVerified ||
+			existing.adminStatus !== "approved" ||
+			!existing.buyerVerified
+		) {
 			throw BadRequestError(
-				"Both seller and buyer must verify ownership transfer before payout release",
+				"Seller verification, admin approval, and buyer verification are required before payout release",
 				{
 					user: user.errorContext,
 					operation: "releasePayout ownership_transfers",
@@ -270,6 +320,7 @@ class _OwnershipTransferService extends BaseService<
 		const row = await db.query.ownershipTransfers.findFirst({
 			where: and(eq(ownershipTransfers.id, id), ...baseConditions),
 			with: {
+				adminReviewer: true,
 				payoutReleaser: true,
 				booking: {
 					with: {
@@ -299,6 +350,9 @@ class _OwnershipTransferService extends BaseService<
 			filters.sellerVerified != null
 				? eq(ownershipTransfers.sellerVerified, filters.sellerVerified)
 				: undefined,
+			filters.adminStatus != null
+				? eq(ownershipTransfers.adminStatus, filters.adminStatus)
+				: undefined,
 			filters.buyerVerified != null
 				? eq(ownershipTransfers.buyerVerified, filters.buyerVerified)
 				: undefined,
@@ -313,6 +367,7 @@ class _OwnershipTransferService extends BaseService<
 			db.query.ownershipTransfers.findMany({
 				...dbFilters,
 				with: {
+					adminReviewer: true,
 					payoutReleaser: true,
 					booking: {
 						with: {

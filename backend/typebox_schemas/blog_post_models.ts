@@ -1,5 +1,6 @@
 import Elysia, { t } from "elysia";
 
+import { blogCategorySchema, blogStatusSchema } from "./enums";
 import {
 	buildOrderByFieldEnum,
 	buildSearchFieldEnum,
@@ -10,11 +11,13 @@ import {
 	baseSelectSchemaProperties,
 	booleanIndicator,
 	buildUpdateSchema,
+	dateTime,
 	listOfObject,
 	multipleImageInsert,
 	multipleImageSelect,
 	numericValue,
 	optional,
+	positiveNumericValue,
 	Ref,
 	toggleLikeResponseSchema,
 	userProfileSchema,
@@ -41,6 +44,21 @@ export const blogPostInsertSchema = t.Object(
 	{
 		...baseInsertSchemaProperties,
 		...baseBlogPostSchema.properties,
+		category: optional(Ref(blogCategorySchema)),
+		excerpt: optional(
+			t.String({
+				maxLength: 500,
+				description: "Short summary excerpt of the blog post (auto-derived if omitted)",
+				examples: ["Property demand in the valley continues to grow..."],
+			}),
+		),
+		readTimeMinutes: optional(
+			positiveNumericValue({
+				description: "Estimated reading time in minutes (auto-derived if omitted)",
+			}),
+		),
+		isFeatured: optional(booleanIndicator("whether this blog post is featured")),
+		status: optional(Ref(blogStatusSchema)),
 		images: optional(multipleImageInsert("blog post", 0)),
 	},
 	{
@@ -59,6 +77,16 @@ export const blogPostSchema = t.Object(
 		...baseSelectSchemaProperties,
 		...baseBlogPostSchema.properties,
 		authorId: uuid("author"),
+		category: Ref(blogCategorySchema),
+		excerpt: t.String({
+			description: "Short summary excerpt of the blog post",
+		}),
+		readTimeMinutes: positiveNumericValue({
+			description: "Estimated reading time in minutes",
+		}),
+		isFeatured: booleanIndicator("whether this blog post is featured"),
+		status: Ref(blogStatusSchema),
+		publishedAt: optional(dateTime("blog post publication")),
 		images: multipleImageSelect("blog post"),
 		likesCount: numericValue({
 			description: "The total number of likes on this blog post",
@@ -105,12 +133,26 @@ export const blogPostOrderByFieldSchema = buildOrderByFieldEnum(blogPostOrderByF
 	itemName: "blogPost",
 });
 
-export const blogPostSearchFilterSchema = buildSearchFilterSchema({
+const _blogPostSearchFilterSchema = buildSearchFilterSchema({
 	itemName: "blogPost",
 	searchFields: blogPostSearchFieldSchema,
 	orderByFields: blogPostOrderByFieldSchema,
 	queryExamples: ["Kathmandu market", "mortgage"],
 });
+
+export const blogPostSearchFilterSchema = t.Object(
+	{
+		..._blogPostSearchFilterSchema.properties,
+		category: optional(Ref(blogCategorySchema)),
+		status: optional(Ref(blogStatusSchema)),
+		isFeatured: optional(booleanIndicator("filter blog posts by featured status")),
+	},
+	{
+		$id: "BlogPostSearchFilter",
+		title: "BlogPostSearchFilter",
+		description: "The search filter for BlogPost",
+	},
+);
 
 export type BlogPostSearchFilter = Infer<typeof blogPostSearchFilterSchema>;
 export type BlogPostSearchFilterTSchema = typeof blogPostSearchFilterSchema;
