@@ -156,3 +156,6 @@ backend.global.d.mts
 
 
 plan.md
+
+.rustfs-data
+backend/.rustfs-data
