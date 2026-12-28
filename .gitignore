@@ -153,3 +153,6 @@ sharp-install/*
 # openapi docs auto generated 
 swagger_*.json
 backend.global.d.mts
+
+
+plan.md
