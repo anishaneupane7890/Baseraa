@@ -5,10 +5,11 @@ import Link from "next/link";
 
 import { PropertyResultTab } from "@/components/properties/property-feed-section";
 import { SearchNotFound } from "@/components/search/search-not-found";
-import type { FilterDefaults } from "@/components/search/search-url";
+import type { FilterDefaults, SearchExtraFilterConfig } from "@/components/search/search-url";
 import SearchView from "@/components/search/search-view";
 import {
 	normalizePropertySearchFilters,
+	propertyCategoryOptions,
 	propertyOrderByOptions,
 	propertySearchFieldOptions,
 	searchProperties,
@@ -25,6 +26,40 @@ const PROPERTY_SEARCH_DEFAULTS: FilterDefaults = {
 	orderByDirection: "descending",
 	limit: 20,
 };
+
+const PROPERTY_CATEGORY_LABELS: Record<PropertyCategory, string> = {
+	home: "Home",
+	land: "Land",
+	apartment: "Apartment",
+};
+
+const PROPERTY_EXTRA_FILTERS: readonly SearchExtraFilterConfig[] = [
+	{
+		kind: "category",
+		paramKey: "category",
+		label: "Category",
+		allLabel: "All Properties",
+		options: propertyCategoryOptions.map((value) => ({
+			value,
+			label: PROPERTY_CATEGORY_LABELS[value],
+		})),
+	},
+	{
+		kind: "numericRange",
+		label: "Price",
+		minKey: "minPrice",
+		maxKey: "maxPrice",
+		unit: "NPR",
+		minPlaceholder: "Min price",
+		maxPlaceholder: "Max price",
+		presets: [
+			{ label: "Under 50 Lakh", max: 5_000_000 },
+			{ label: "50L – 1 Cr", min: 5_000_000, max: 10_000_000 },
+			{ label: "1 – 3 Cr", min: 10_000_000, max: 30_000_000 },
+			{ label: "3 Cr+", min: 30_000_000 },
+		],
+	},
+];
 
 export default async function PropertiesPage({ searchParams }: SearchFilterProps) {
 	const filters = await normalizePropertySearchFilters(searchParams);
@@ -56,9 +91,8 @@ export default async function PropertiesPage({ searchParams }: SearchFilterProps
 				searchFieldOptions={propertySearchFieldOptions}
 				orderByOptions={propertyOrderByOptions}
 				defaults={PROPERTY_SEARCH_DEFAULTS}
+				extraFilters={PROPERTY_EXTRA_FILTERS}
 				pagination={data.meta}
-				title="Properties"
-				subtitle="Find homes, land & apartments"
 				searchPlaceholder="Search by title, city, locality...">
 				<PropertyResults filters={filters} />
 			</SearchView>

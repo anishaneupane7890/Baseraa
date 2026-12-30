@@ -2,10 +2,9 @@ import { Suspense } from "react";
 
 import { type SearchBarProps, SearchBar } from "./search-bar";
 import { SearchPagination } from "./search-pagination";
-import { buildSearchHref } from "./search-url";
+import { buildSearchHref, getExtraFilterKeys } from "./search-url";
 
 export interface SearchViewProps extends SearchBarProps {
-	basePath: string;
 	children: React.ReactNode;
 	pagination?: PaginationMeta;
 	limitPresets?: readonly number[];
@@ -36,34 +35,35 @@ export default function SearchView({
 	fallback,
 	...searchBarProps
 }: SearchViewProps) {
+	const extraFilterKeys = getExtraFilterKeys(searchBarProps.extraFilters);
 	const suspenseKey = buildSearchHref(
 		"",
 		searchBarProps.currentFilters,
 		{},
 		searchBarProps.defaults,
+		extraFilterKeys,
 	);
 
 	return (
-		<section className="relative z-10 rounded-t-[3rem] border-t border-border/40 bg-background/98 pt-6 pb-4 shadow-[0_-20px_40px_rgba(0,0,0,0.05)] sm:pt-8">
-			<div className="flex w-full flex-col gap-8">
-				<SearchBar {...searchBarProps} />
+		<section className="flex w-full flex-col gap-6">
+			<SearchBar basePath={basePath} {...searchBarProps} />
 
-				<div aria-label="Search results" className="min-h-[240px]">
-					<Suspense key={suspenseKey} fallback={fallback ?? <DefaultFallback />}>
-						{children}
-					</Suspense>
-				</div>
-
-				{pagination && (
-					<SearchPagination
-						meta={pagination}
-						basePath={basePath}
-						currentFilters={searchBarProps.currentFilters}
-						defaults={searchBarProps.defaults}
-						limitPresets={limitPresets}
-					/>
-				)}
+			<div aria-label="Search results" className="min-h-[240px]">
+				<Suspense key={suspenseKey} fallback={fallback ?? <DefaultFallback />}>
+					{children}
+				</Suspense>
 			</div>
+
+			{pagination && (
+				<SearchPagination
+					meta={pagination}
+					basePath={basePath}
+					currentFilters={searchBarProps.currentFilters}
+					defaults={searchBarProps.defaults}
+					extraFilterKeys={extraFilterKeys}
+					limitPresets={limitPresets}
+				/>
+			)}
 		</section>
 	);
 }

@@ -8,6 +8,7 @@ export interface SearchPaginationProps {
 	basePath: string;
 	currentFilters: BaseSearchFilter;
 	defaults?: FilterDefaults;
+	extraFilterKeys?: readonly string[];
 	limitPresets?: readonly number[];
 	className?: string;
 }
@@ -26,6 +27,7 @@ export function SearchPagination({
 	basePath,
 	currentFilters,
 	defaults,
+	extraFilterKeys,
 	limitPresets = DEFAULT_LIMIT_PRESETS,
 	className = "",
 }: SearchPaginationProps) {
@@ -37,11 +39,11 @@ export function SearchPagination({
 	const rangeEnd = Math.min(page * limit, totalItems);
 
 	const prevHref = hasPreviousPage
-		? buildSearchHref(basePath, currentFilters, { page: page - 1 }, defaults)
+		? buildSearchHref(basePath, currentFilters, { page: page - 1 }, defaults, extraFilterKeys)
 		: null;
 
 	const nextHref = hasNextPage
-		? buildSearchHref(basePath, currentFilters, { page: page + 1 }, defaults)
+		? buildSearchHref(basePath, currentFilters, { page: page + 1 }, defaults, extraFilterKeys)
 		: null;
 
 	return (
@@ -93,6 +95,7 @@ export function SearchPagination({
 									currentFilters,
 									{ limit: preset, page: 1 },
 									defaults,
+									extraFilterKeys,
 								)}
 								prefetch={false}
 								scroll={false}

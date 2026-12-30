@@ -8,15 +8,15 @@ import { SsrCarousel } from "@/components/carousel/carousel";
 import UserAvatar from "@/components/image/avatar";
 import ResponsiveGrid from "@/components/responsive-grid";
 import { SearchNotFound } from "@/components/search/search-not-found";
-import type { FilterDefaults } from "@/components/search/search-url";
+import type { FilterDefaults, SearchExtraFilterConfig } from "@/components/search/search-url";
 import SearchView from "@/components/search/search-view";
 import {
+	blogCategoryOptions,
 	blogPostOrderByOptions,
 	blogPostSearchFieldOptions,
 	normalizeBlogPostSearchFilters,
 	searchBlogPosts,
 } from "@/lib/services/blog-post-service";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
 	title: "Blog — Baseraa",
@@ -31,19 +31,25 @@ const BLOG_SEARCH_DEFAULTS: FilterDefaults = {
 	limit: 20,
 };
 
-const BLOG_CATEGORIES: { value: BlogCategory; label: string }[] = [
-	{ value: "market_trends", label: "Market Trends" },
-	{ value: "property_deals", label: "Property Deals" },
-	{ value: "buyer_guides", label: "Buyer Guides" },
-	{ value: "financing", label: "Financing" },
-];
-
 const CATEGORY_LABELS: Record<BlogCategory, string> = {
 	market_trends: "Market Trends",
 	property_deals: "Property Deals",
 	buyer_guides: "Buyer Guides",
 	financing: "Financing",
 };
+
+const BLOG_EXTRA_FILTERS: readonly SearchExtraFilterConfig[] = [
+	{
+		kind: "category",
+		paramKey: "category",
+		label: "Category",
+		allLabel: "All Articles",
+		options: blogCategoryOptions.map((value) => ({
+			value,
+			label: CATEGORY_LABELS[value],
+		})),
+	},
+];
 
 function getReadTimeMinutes(post: BlogPost): number {
 	if (typeof post.readTimeMinutes === "number" && post.readTimeMinutes > 0) {
@@ -82,36 +88,6 @@ export default async function BlogPage({ searchParams }: SearchFilterProps) {
 				</p>
 			</header>
 
-			{/* Category Filter Pills (0 KB JS) */}
-			<nav aria-label="Blog categories" className="flex flex-wrap items-center gap-2">
-				<Link
-					href="/blog"
-					className={cn(
-						"inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-						!filters.category
-							? "border-primary bg-primary text-primary-foreground"
-							: "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground",
-					)}>
-					All Articles
-				</Link>
-				{BLOG_CATEGORIES.map((cat) => {
-					const isActive = filters.category === cat.value;
-					return (
-						<Link
-							key={cat.value}
-							href={`/blog?category=${cat.value}`}
-							className={cn(
-								"inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
-								isActive
-									? "border-primary bg-primary text-primary-foreground"
-									: "border-border bg-card text-muted-foreground hover:bg-secondary hover:text-foreground",
-							)}>
-							{cat.label}
-						</Link>
-					);
-				})}
-			</nav>
-
 			{/* Featured Lead Story Banner */}
 			{featuredPost && <FeaturedLeadBanner post={featuredPost} />}
 
@@ -121,9 +97,8 @@ export default async function BlogPage({ searchParams }: SearchFilterProps) {
 				searchFieldOptions={blogPostSearchFieldOptions}
 				orderByOptions={blogPostOrderByOptions}
 				defaults={BLOG_SEARCH_DEFAULTS}
+				extraFilters={BLOG_EXTRA_FILTERS}
 				pagination={data.meta}
-				title="Blog"
-				subtitle="Property trends & buyer guides"
 				searchPlaceholder="Search articles...">
 				<BlogResults posts={data.data} excludeId={featuredPost?.id} />
 			</SearchView>

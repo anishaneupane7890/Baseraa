@@ -5,14 +5,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useTransition } from "react";
 
 import { BaseInput } from "../inputs/keyboard-inputs/base-input";
-import { buildNextSearchUrl, toFilterString } from "./search-url";
+import { type ExtraFilterValue, buildNextSearchUrl, toFilterString } from "./search-url";
 
 const IGNORED_TAGS = new Set(["INPUT", "TEXTAREA", "SELECT"]);
 
 interface SearchInputProps {
 	initialQuery?: string | null;
 	placeholder: string;
-	preservedParams: Record<string, EnumValue | null | undefined>;
+	preservedParams: Record<string, EnumValue | ExtraFilterValue>;
 }
 
 export function SearchInput({ initialQuery, placeholder, preservedParams }: SearchInputProps) {
@@ -72,7 +72,7 @@ export function SearchInput({ initialQuery, placeholder, preservedParams }: Sear
 	};
 
 	return (
-		<form method="GET" onSubmit={handleSubmit} className="flex-1">
+		<form method="GET" onSubmit={handleSubmit} className="relative flex-1">
 			{Object.entries(preservedParams).map(([key, val]) => {
 				const serialized = toFilterString(val);
 				return serialized ? (
@@ -91,6 +91,7 @@ export function SearchInput({ initialQuery, placeholder, preservedParams }: Sear
 				placeholder={placeholder}
 				aria-label={placeholder}
 				autoComplete="off"
+				className="h-10 rounded-xl bg-background/80 transition-shadow focus-visible:ring-2 focus-visible:ring-ring/40"
 				startIcon={
 					isPending ? (
 						<Loader2 className="size-4 animate-spin text-primary" />
@@ -99,6 +100,14 @@ export function SearchInput({ initialQuery, placeholder, preservedParams }: Sear
 					)
 				}
 			/>
+
+			{!initialQuery && (
+				<kbd
+					aria-hidden="true"
+					className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 select-none items-center rounded border border-border/80 bg-muted/70 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex">
+					/
+				</kbd>
+			)}
 		</form>
 	);
 }

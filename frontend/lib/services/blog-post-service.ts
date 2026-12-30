@@ -1,6 +1,11 @@
 import { getEden } from "@api/client";
 import { emptySearchData } from "@consts";
-import { zBlogPostSearchField, zBlogPostSearchFilter, zBlogPostSortField } from "@models";
+import {
+	zBlogCategory,
+	zBlogPostSearchField,
+	zBlogPostSearchFilter,
+	zBlogPostSortField,
+} from "@models";
 import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -47,6 +52,7 @@ export const BlogPostsService = {
 	},
 };
 
+export const blogCategoryOptions = zBlogCategory.unwrap().options;
 export const blogPostSearchFieldOptions = zBlogPostSearchField.unwrap().options;
 export const blogPostOrderByOptions = zBlogPostSortField.unwrap().options;
 

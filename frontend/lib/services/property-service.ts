@@ -1,6 +1,11 @@
 import { getEden } from "@api/client";
 import { emptySearchData } from "@consts";
-import { zPropertySearchField, zPropertySearchFilter, zPropertySortField } from "@models";
+import {
+	zPropertyCategory,
+	zPropertySearchField,
+	zPropertySearchFilter,
+	zPropertySortField,
+} from "@models";
 import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -52,6 +57,7 @@ export const PropertiesService = {
 	},
 };
 
+export const propertyCategoryOptions = zPropertyCategory.unwrap().options;
 export const propertySearchFieldOptions = zPropertySearchField.unwrap().options;
 export const propertyOrderByOptions = zPropertySortField.unwrap().options;
 
@@ -62,6 +68,12 @@ export async function normalizePropertySearchFilters(
 ): Promise<PropertySearchFilter> {
 	const parsed = await normalizeSearchFilters(searchParamsInput, zPropertySearchFilter);
 
+	let minPrice = parsed.minPrice ?? undefined;
+	let maxPrice = parsed.maxPrice ?? undefined;
+	if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+		[minPrice, maxPrice] = [maxPrice, minPrice];
+	}
+
 	return {
 		page: Math.max(1, parsed.page),
 		limit: parsed.limit,
@@ -71,8 +83,8 @@ export async function normalizePropertySearchFilters(
 		orderByDirection: parsed.orderByDirection ?? undefined,
 		category: parsed.category ?? undefined,
 		status: parsed.status ?? undefined,
-		minPrice: parsed.minPrice ?? undefined,
-		maxPrice: parsed.maxPrice ?? undefined,
+		minPrice,
+		maxPrice,
 		city: parsed.city ?? undefined,
 		location: parsed.location ?? undefined,
 		bedrooms: parsed.bedrooms ?? undefined,
