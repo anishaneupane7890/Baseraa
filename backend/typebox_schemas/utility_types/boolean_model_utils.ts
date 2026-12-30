@@ -21,12 +21,24 @@ import { t } from "elysia";
 export function coerecedBoolean(description: string, defaultValue?: boolean) {
 	return t
 		.Transform(
-			t.Union([t.String(), t.Number(), t.Boolean(), t.BooleanString()], {
-				description: `A indicator on ${description}`,
-				error: "This value must be a boolean (true or false) or a string/number that can be coerced to boolean",
-				examples: [true, false, "true", "false", 1, 0],
-				default: defaultValue,
-			}),
+			t.Union(
+				[
+					t.Boolean(),
+					t.BooleanString(),
+					t.Literal("1"),
+					t.Literal("0"),
+					t.Literal("TRUE"),
+					t.Literal("FALSE"),
+					t.Literal(1),
+					t.Literal(0),
+				],
+				{
+					description: `A indicator on ${description}`,
+					error: "This value must be a boolean (true or false) or a string/number that can be coerced to boolean",
+					examples: [true, false, "true", "false", 1, 0],
+					default: defaultValue,
+				},
+			),
 		)
 		.Decode((value) => {
 			if (typeof value == "boolean") {
@@ -37,7 +49,8 @@ export function coerecedBoolean(description: string, defaultValue?: boolean) {
 				const lower = value.toLowerCase();
 				if (lower === "true" || lower === "1") {
 					return true;
-				} else if (lower === "false" || lower === "0") {
+				}
+				if (lower === "false" || lower === "0") {
 					return false;
 				}
 			}
@@ -45,12 +58,13 @@ export function coerecedBoolean(description: string, defaultValue?: boolean) {
 			if (typeof value == "number") {
 				if (value === 1) {
 					return true;
-				} else if (value === 0) {
+				}
+				if (value === 0) {
 					return false;
 				}
 			}
 
-			throw new Error("Invalid boolean value");
+			return false;
 		})
 		.Encode((value) => Boolean(value));
 }

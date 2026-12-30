@@ -1,10 +1,12 @@
 "use client";
 
-import { Trash2, Upload, Video } from "lucide-react";
+import { ExternalLink, RotateCcw, Trash2, Upload, Video } from "lucide-react";
+import Link from "next/link";
 import * as React from "react";
 import { type Control, type FieldPath, type FieldValues, useController } from "react-hook-form";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +22,9 @@ export interface VideoPickerProps<
 	description?: string;
 	disabled?: boolean;
 	maxSizeMB?: number;
+	initialVideoUrl?: string | null;
+	isRemovingExisting?: boolean;
+	onToggleRemoveExisting?: (remove: boolean) => void;
 	className?: string;
 }
 
@@ -33,6 +38,9 @@ export function VideoPicker<
 	description,
 	disabled = false,
 	maxSizeMB = 100,
+	initialVideoUrl,
+	isRemovingExisting = false,
+	onToggleRemoveExisting,
 	className,
 }: VideoPickerProps<TFieldValues, TName>) {
 	const id = React.useId();
@@ -41,6 +49,7 @@ export function VideoPicker<
 
 	const rawValue: unknown = field.value;
 	const selectedFile = rawValue instanceof File ? rawValue : null;
+	const trimmedInitialUrl = initialVideoUrl?.trim() || null;
 
 	const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
 		const file = e.target.files?.[0];
@@ -62,6 +71,7 @@ export function VideoPicker<
 			return;
 		}
 
+		onToggleRemoveExisting?.(false);
 		field.onChange(file);
 	};
 
@@ -78,6 +88,51 @@ export function VideoPicker<
 				onChange={handleFileChange}
 				className="sr-only"
 			/>
+
+			{trimmedInitialUrl && !selectedFile && (
+				<div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
+					<div className="flex items-center gap-2.5">
+						<Video className="size-4 text-primary" aria-hidden="true" />
+						<div className="flex flex-col">
+							<span className="text-sm font-medium text-foreground">
+								{isRemovingExisting
+									? "Current video marked for removal"
+									: "Current Property Video Tour"}
+							</span>
+							<Link
+								href={trimmedInitialUrl}
+								target="_blank"
+								rel="noopener noreferrer"
+								className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">
+								<span>Preview current video</span>
+								<ExternalLink className="size-3" aria-hidden="true" />
+							</Link>
+						</div>
+					</div>
+
+					{onToggleRemoveExisting && (
+						<Button
+							type="button"
+							variant={isRemovingExisting ? "outline" : "destructive"}
+							size="sm"
+							disabled={disabled}
+							onClick={() => onToggleRemoveExisting(!isRemovingExisting)}
+							className="cursor-pointer">
+							{isRemovingExisting ? (
+								<>
+									<RotateCcw className="mr-1.5 size-3.5" aria-hidden="true" />
+									Keep Video
+								</>
+							) : (
+								<>
+									<Trash2 className="mr-1.5 size-3.5" aria-hidden="true" />
+									Remove Video
+								</>
+							)}
+						</Button>
+					)}
+				</div>
+			)}
 
 			{selectedFile ? (
 				<div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5">
@@ -112,7 +167,9 @@ export function VideoPicker<
 					)}>
 					<Upload className="size-5 text-muted-foreground" aria-hidden="true" />
 					<span className="text-sm font-medium text-foreground">
-						Click to upload a property video
+						{trimmedInitialUrl
+							? "Click to replace the property video"
+							: "Click to upload a property video"}
 					</span>
 					<span className="text-xs text-muted-foreground">
 						MP4, WebM, or MOV up to {maxSizeMB}MB (optional)

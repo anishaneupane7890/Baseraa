@@ -2,6 +2,7 @@ import { ArrowRight, Building2, ShoppingBag } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { DashboardErrorState } from "@/components/dashboard/dashboard-error-state";
 import {
 	fetchBuyerAppointments,
 	fetchBuyerBookings,
@@ -49,20 +50,59 @@ export default async function DashboardPage() {
 		fetchSellerAppointments(COUNT_QUERY),
 	]);
 
+	const hasAnyError =
+		buyerWishlists.hasError ||
+		buyerReservations.hasError ||
+		buyerBookings.hasError ||
+		buyerTransfers.hasError ||
+		buyerAppointments.hasError ||
+		sellerProperties.hasError ||
+		sellerReservations.hasError ||
+		sellerBookings.hasError ||
+		sellerTransfers.hasError ||
+		sellerAppointments.hasError;
+
 	const buyerStats = [
-		{ label: "Wishlists", count: buyerWishlists.meta.totalItems },
-		{ label: "Reservations", count: buyerReservations.meta.totalItems },
-		{ label: "Bookings", count: buyerBookings.meta.totalItems },
-		{ label: "Transfers", count: buyerTransfers.meta.totalItems },
-		{ label: "Appointments", count: buyerAppointments.meta.totalItems },
+		{
+			label: "Wishlists",
+			count: buyerWishlists.hasError ? "—" : buyerWishlists.meta.totalItems,
+		},
+		{
+			label: "Reservations",
+			count: buyerReservations.hasError ? "—" : buyerReservations.meta.totalItems,
+		},
+		{ label: "Bookings", count: buyerBookings.hasError ? "—" : buyerBookings.meta.totalItems },
+		{
+			label: "Transfers",
+			count: buyerTransfers.hasError ? "—" : buyerTransfers.meta.totalItems,
+		},
+		{
+			label: "Appointments",
+			count: buyerAppointments.hasError ? "—" : buyerAppointments.meta.totalItems,
+		},
 	];
 
 	const sellerStats = [
-		{ label: "Listings", count: sellerProperties.meta.totalItems },
-		{ label: "Reservations", count: sellerReservations.meta.totalItems },
-		{ label: "Bookings", count: sellerBookings.meta.totalItems },
-		{ label: "Transfers", count: sellerTransfers.meta.totalItems },
-		{ label: "Appointments", count: sellerAppointments.meta.totalItems },
+		{
+			label: "Listings",
+			count: sellerProperties.hasError ? "—" : sellerProperties.meta.totalItems,
+		},
+		{
+			label: "Reservations",
+			count: sellerReservations.hasError ? "—" : sellerReservations.meta.totalItems,
+		},
+		{
+			label: "Bookings",
+			count: sellerBookings.hasError ? "—" : sellerBookings.meta.totalItems,
+		},
+		{
+			label: "Transfers",
+			count: sellerTransfers.hasError ? "—" : sellerTransfers.meta.totalItems,
+		},
+		{
+			label: "Appointments",
+			count: sellerAppointments.hasError ? "—" : sellerAppointments.meta.totalItems,
+		},
 	];
 
 	return (
@@ -73,6 +113,13 @@ export default async function DashboardPage() {
 					Switch between your buyer activity and seller listings.
 				</p>
 			</header>
+
+			{hasAnyError && (
+				<DashboardErrorState
+					title="Some dashboard counts could not be loaded"
+					description="One or more summary requests failed. Open a dashboard below or refresh to retry."
+				/>
+			)}
 
 			<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 				<Link

@@ -241,7 +241,7 @@ export abstract class BaseService<
 		const finalOrderField = filters.SortField as keyof typeof orderMap;
 		const targetColumn = orderMap[finalOrderField] ?? this.table.createdAt;
 
-		return orderByDirection === "descending" ? desc(targetColumn) : asc(targetColumn);
+		return orderByDirection === "ascending" ? asc(targetColumn) : desc(targetColumn);
 	}
 
 	protected buildDbFilters(

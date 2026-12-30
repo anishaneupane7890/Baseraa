@@ -1,6 +1,6 @@
 "use client";
 
-import { User } from "lucide-react";
+import { Building2, LayoutDashboard, ShoppingBag, User } from "lucide-react";
 import Link from "next/link";
 
 import UserAvatar from "@/components/image/avatar";
@@ -38,6 +38,23 @@ export function UserNavMenu({ user }: UserNavMenuProps) {
 						<p className="truncate text-xs text-muted-foreground">{user.email}</p>
 					)}
 				</div>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem render={<Link href="/dashboard" />} className="cursor-pointer">
+					<LayoutDashboard className="size-4" aria-hidden="true" />
+					<span>Dashboard</span>
+				</DropdownMenuItem>
+				<DropdownMenuItem
+					render={<Link href="/dashboard/seller" />}
+					className="cursor-pointer">
+					<Building2 className="size-4" aria-hidden="true" />
+					<span>Seller Dashboard</span>
+				</DropdownMenuItem>
+				<DropdownMenuItem
+					render={<Link href="/dashboard/buyer" />}
+					className="cursor-pointer">
+					<ShoppingBag className="size-4" aria-hidden="true" />
+					<span>Buyer Dashboard</span>
+				</DropdownMenuItem>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem render={<Link href="/profile" />} className="cursor-pointer">
 					<User className="size-4" aria-hidden="true" />

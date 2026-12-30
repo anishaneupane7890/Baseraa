@@ -13,30 +13,35 @@ export const possibleAreaMeasures = [
 export type AreaMeasure = (typeof possibleAreaMeasures)[number];
 export const areaMeasureSchema = t.UnionEnum(possibleAreaMeasures, {
 	$id: "AreaMeasure",
+	default: undefined,
 });
 
 export const possiblePropertyCategories = ["home", "land", "apartment"] as const;
 export type PropertyCategory = (typeof possiblePropertyCategories)[number];
 export const propertyCategorySchema = t.UnionEnum(possiblePropertyCategories, {
 	$id: "PropertyCategory",
+	default: undefined,
 });
 
 export const possibleListingTypes = ["sale", "rent"] as const;
 export type ListingType = (typeof possibleListingTypes)[number];
 export const listingTypeSchema = t.UnionEnum(possibleListingTypes, {
 	$id: "ListingType",
+	default: undefined,
 });
 
 export const possibleRentIntervals = ["monthly", "yearly"] as const;
 export type RentInterval = (typeof possibleRentIntervals)[number];
 export const rentIntervalSchema = t.UnionEnum(possibleRentIntervals, {
 	$id: "RentInterval",
+	default: undefined,
 });
 
 export const possibleModerationStatuses = ["pending", "approved", "rejected"] as const;
 export type ModerationStatus = (typeof possibleModerationStatuses)[number];
 export const moderationStatusSchema = t.UnionEnum(possibleModerationStatuses, {
 	$id: "ModerationStatus",
+	default: undefined,
 });
 
 export const possiblePropertyStatuses = [
@@ -48,6 +53,7 @@ export const possiblePropertyStatuses = [
 export type PropertyStatus = (typeof possiblePropertyStatuses)[number];
 export const propertyStatusSchema = t.UnionEnum(possiblePropertyStatuses, {
 	$id: "PropertyStatus",
+	default: undefined,
 });
 
 // export const possibleMediaTypes = ["photo", "video"] as const;
@@ -60,6 +66,7 @@ export const possibleBookingStatuses = ["reserved", "booked", "cancelled"] as co
 export type BookingStatus = (typeof possibleBookingStatuses)[number];
 export const bookingStatusSchema = t.UnionEnum(possibleBookingStatuses, {
 	$id: "BookingStatus",
+	default: undefined,
 });
 
 export const possibleAppointmentStatuses = [
@@ -71,6 +78,7 @@ export const possibleAppointmentStatuses = [
 export type AppointmentStatus = (typeof possibleAppointmentStatuses)[number];
 export const appointmentStatusSchema = t.UnionEnum(possibleAppointmentStatuses, {
 	$id: "AppointmentStatus",
+	default: undefined,
 });
 
 export const possibleEscrowTransferStatuses = [
@@ -82,12 +90,14 @@ export const possibleEscrowTransferStatuses = [
 export type EscrowTransferStatus = (typeof possibleEscrowTransferStatuses)[number];
 export const escrowTransferStatusSchema = t.UnionEnum(possibleEscrowTransferStatuses, {
 	$id: "EscrowTransferStatus",
+	default: undefined,
 });
 
 export const possibleSellerDecisionStatuses = ["pending", "approved", "rejected"] as const;
 export type SellerDecisionStatus = (typeof possibleSellerDecisionStatuses)[number];
 export const sellerDecisionStatusSchema = t.UnionEnum(possibleSellerDecisionStatuses, {
 	$id: "SellerDecisionStatus",
+	default: undefined,
 });
 
 export const possibleEscrowDealStatuses = [
@@ -100,12 +110,14 @@ export const possibleEscrowDealStatuses = [
 export type EscrowDealStatus = (typeof possibleEscrowDealStatuses)[number];
 export const escrowDealStatusSchema = t.UnionEnum(possibleEscrowDealStatuses, {
 	$id: "EscrowDealStatus",
+	default: undefined,
 });
 
 export const possibleDownPaymentModes = ["percent", "amount"] as const;
 export type DownPaymentMode = (typeof possibleDownPaymentModes)[number];
 export const downPaymentModeSchema = t.UnionEnum(possibleDownPaymentModes, {
 	$id: "DownPaymentMode",
+	default: undefined,
 });
 
 export const possibleBlogCategories = [
@@ -117,12 +129,14 @@ export const possibleBlogCategories = [
 export type BlogCategory = (typeof possibleBlogCategories)[number];
 export const blogCategorySchema = t.UnionEnum(possibleBlogCategories, {
 	$id: "BlogCategory",
+	default: undefined,
 });
 
 export const possibleBlogStatuses = ["draft", "published"] as const;
 export type BlogStatus = (typeof possibleBlogStatuses)[number];
 export const blogStatusSchema = t.UnionEnum(possibleBlogStatuses, {
 	$id: "BlogStatus",
+	default: undefined,
 });
 
 export const enumElysiaModels = new Elysia({

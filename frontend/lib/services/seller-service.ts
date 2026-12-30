@@ -1,6 +1,17 @@
 import { getEden } from "@api/client";
 import { emptySearchData } from "@consts";
+import {
+	zAppointmentSearchFilter,
+	zBookingReservationSearchFilter,
+	zOwnershipTransferSearchFilter,
+	zPropertyBookingSearchFilter,
+} from "@models";
+import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { cache } from "react";
+
+export type DashboardListResult<TData extends { data: unknown[]; meta: PaginationMeta }> = TData & {
+	hasError: boolean;
+};
 
 export const SellerService = {
 	async listProperties(searchFilters: PropertySearchFilter) {
@@ -62,49 +73,117 @@ export const SellerService = {
 	},
 };
 
-export const fetchSellerProperties = cache(async (searchFilters: PropertySearchFilter) => {
-	const { data, error } = await SellerService.listProperties(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching seller properties:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export async function normalizeReservationSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<BookingReservationSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zBookingReservationSearchFilter);
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		bookingStatus: parsed.bookingStatus ?? undefined,
+		propertyId: parsed.propertyId ?? undefined,
+	};
+}
 
-export const fetchSellerReservations = cache(
-	async (searchFilters: BookingReservationSearchFilter) => {
-		const { data, error } = await SellerService.listReservations(searchFilters);
+export async function normalizeBookingSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<PropertyBookingSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zPropertyBookingSearchFilter);
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		propertyId: parsed.propertyId ?? undefined,
+	};
+}
+
+export async function normalizeTransferSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<OwnershipTransferSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zOwnershipTransferSearchFilter);
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		adminStatus: parsed.adminStatus ?? undefined,
+	};
+}
+
+export async function normalizeAppointmentSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<AppointmentSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zAppointmentSearchFilter);
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+		status: parsed.status ?? undefined,
+		propertyId: parsed.propertyId ?? undefined,
+	};
+}
+
+export const fetchSellerProperties = cache(
+	async (
+		searchFilters: PropertySearchFilter,
+	): Promise<DashboardListResult<PropertySearchResult>> => {
+		const { data, error } = await SellerService.listProperties(searchFilters);
 		if (error || !data) {
-			console.error("Error when fetching seller reservations:", error);
-			return emptySearchData;
+			console.error("Error when fetching seller properties:", error);
+			return { ...emptySearchData, data: [], hasError: true };
 		}
-		return data;
+		return { ...data, hasError: false };
 	},
 );
 
-export const fetchSellerBookings = cache(async (searchFilters: PropertyBookingSearchFilter) => {
-	const { data, error } = await SellerService.listBookings(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching seller bookings:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchSellerReservations = cache(
+	async (
+		searchFilters: BookingReservationSearchFilter,
+	): Promise<DashboardListResult<BookingReservationSearchResult>> => {
+		const { data, error } = await SellerService.listReservations(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching seller reservations:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
 
-export const fetchSellerTransfers = cache(async (searchFilters: OwnershipTransferSearchFilter) => {
-	const { data, error } = await SellerService.listTransfers(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching seller transfers:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchSellerBookings = cache(
+	async (
+		searchFilters: PropertyBookingSearchFilter,
+	): Promise<DashboardListResult<PropertyBookingSearchResult>> => {
+		const { data, error } = await SellerService.listBookings(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching seller bookings:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
 
-export const fetchSellerAppointments = cache(async (searchFilters: AppointmentSearchFilter) => {
-	const { data, error } = await SellerService.listAppointments(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching seller appointments:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchSellerTransfers = cache(
+	async (
+		searchFilters: OwnershipTransferSearchFilter,
+	): Promise<DashboardListResult<OwnershipTransferSearchResult>> => {
+		const { data, error } = await SellerService.listTransfers(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching seller transfers:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
+
+export const fetchSellerAppointments = cache(
+	async (
+		searchFilters: AppointmentSearchFilter,
+	): Promise<DashboardListResult<AppointmentSearchResult>> => {
+		const { data, error } = await SellerService.listAppointments(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching seller appointments:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);

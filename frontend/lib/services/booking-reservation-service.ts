@@ -51,8 +51,8 @@ export const BookingReservationsService = {
 	},
 };
 
-export const bookingReservationSearchFieldOptions = zBookingReservationSearchField.unwrap().options;
-export const bookingReservationOrderByOptions = zBookingReservationSortField.unwrap().options;
+export const bookingReservationSearchFieldOptions = zBookingReservationSearchField.options;
+export const bookingReservationOrderByOptions = zBookingReservationSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

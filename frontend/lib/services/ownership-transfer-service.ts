@@ -72,8 +72,8 @@ export const OwnershipTransfersService = {
 	},
 };
 
-export const ownershipTransferSearchFieldOptions = zOwnershipTransferSearchField.unwrap().options;
-export const ownershipTransferOrderByOptions = zOwnershipTransferSortField.unwrap().options;
+export const ownershipTransferSearchFieldOptions = zOwnershipTransferSearchField.options;
+export const ownershipTransferOrderByOptions = zOwnershipTransferSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

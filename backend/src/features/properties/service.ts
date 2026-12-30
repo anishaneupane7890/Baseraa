@@ -17,7 +17,7 @@ import { and, eq, gte, isNull, lte, sql, type AnyColumn } from "drizzle-orm";
 import type { ContentType } from "elysia/types";
 
 import type { AppUser, AuthUser } from "@/auth/user_class";
-import { ForbiddenError } from "@/error_handler";
+import { BadRequestError, ForbiddenError } from "@/error_handler";
 
 import {
 	BaseService,
@@ -155,8 +155,52 @@ class _PropertyService extends BaseService<
 			});
 		}
 
-		const newPhotos = data.photos ? await this.saveAllFiles(data.photos, user) : undefined;
-		const newVideo = data.video ? await this.saveVideoFile(data.video, user) : undefined;
+		if (existing.status !== "available" && !user.isAdmin()) {
+			throw ForbiddenError("Cannot edit a property that is already booked or sold", {
+				user: user.errorContext,
+				operation: "update properties",
+			});
+		}
+
+		const existingPhotos = existing.photos ?? [];
+		const removedList = Array.isArray(data.removedPhotos)
+			? data.removedPhotos
+			: data.removedPhotos
+				? [data.removedPhotos]
+				: [];
+		const removedSet = new Set(removedList);
+		const keysToDelete = existingPhotos.filter((key) => removedSet.has(key));
+		const retainedPhotos = existingPhotos.filter((key) => !removedSet.has(key));
+		const addedFiles = Array.isArray(data.photos)
+			? data.photos
+			: data.photos
+				? [data.photos]
+				: [];
+		const isUpdatingPhotos = addedFiles.length > 0 || removedList.length > 0;
+
+		if (isUpdatingPhotos) {
+			const totalPhotos = retainedPhotos.length + addedFiles.length;
+			if (totalPhotos < 5 || totalPhotos > 10) {
+				throw BadRequestError("A property must have between 5 and 10 photos", {
+					user: user.errorContext,
+					operation: "update properties",
+				});
+			}
+		}
+
+		const newPhotos = addedFiles.length > 0 ? await this.saveAllFiles(addedFiles, user) : [];
+		const finalPhotos = isUpdatingPhotos ? [...retainedPhotos, ...newPhotos] : undefined;
+
+		let videoUpdate: { video: string | null } | undefined;
+		let oldVideoToDelete: string | null = null;
+		if (data.video) {
+			const uploadedVideo = await this.saveVideoFile(data.video, user);
+			videoUpdate = { video: uploadedVideo };
+			oldVideoToDelete = existing.video ?? null;
+		} else if (data.removeVideo === true) {
+			videoUpdate = { video: null };
+			oldVideoToDelete = existing.video ?? null;
+		}
 
 		await db
 			.update(properties)
@@ -197,16 +241,16 @@ class _PropertyService extends BaseService<
 				...(data.region !== undefined ? { region: data.region } : {}),
 				...(data.postalCode !== undefined ? { postalCode: data.postalCode } : {}),
 				...(data.location !== undefined ? { location: data.location } : {}),
-				...(newPhotos !== undefined ? { photos: newPhotos } : {}),
-				...(newVideo !== undefined ? { video: newVideo } : {}),
+				...(finalPhotos !== undefined ? { photos: finalPhotos } : {}),
+				...videoUpdate,
 			})
 			.where(eq(properties.id, id));
 
-		if (newPhotos && existing.photos && existing.photos.length > 0) {
-			await this.deleteAllFiles(existing.photos, user);
+		if (keysToDelete.length > 0) {
+			await this.deleteAllFiles(keysToDelete, user);
 		}
-		if (newVideo && existing.video) {
-			await this.deleteFile(existing.video, user);
+		if (oldVideoToDelete) {
+			await this.deleteFile(oldVideoToDelete, user);
 		}
 	}
 
@@ -214,6 +258,13 @@ class _PropertyService extends BaseService<
 		const existing = await this.selectById(id, user);
 		if (existing.sellerId !== user.id && !user.isAdmin()) {
 			throw ForbiddenError("You can only delete your own properties", {
+				user: user.errorContext,
+				operation: "delete properties",
+			});
+		}
+
+		if (existing.status !== "available" && !user.isAdmin()) {
+			throw ForbiddenError("Cannot delete a property that is already booked or sold", {
 				user: user.errorContext,
 				operation: "delete properties",
 			});

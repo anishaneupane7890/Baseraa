@@ -70,7 +70,6 @@ export const propertyRoutes = new Elysia({
 			response: {
 				200: "Property",
 			},
-			parse: PropertyService.bodyParseMethod,
 		},
 	)
 	.delete(

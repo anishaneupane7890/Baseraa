@@ -141,7 +141,26 @@ export const propertyInsertSchema = t.Object(
 
 export type PropertyInsertBody = Infer<typeof propertyInsertSchema>;
 
-export const propertyUpdateSchema = buildUpdateSchema(propertyInsertSchema);
+export const propertyUpdateSchema = buildUpdateSchema(
+	t.Object(
+		{
+			...baseInsertSchemaProperties,
+			...basePropertySchema.properties,
+			photos: multipleImageInsert("property", 1),
+			removedPhotos: optional(
+				t.Union([t.Array(t.String({ minLength: 1 })), t.String({ minLength: 1 })], {
+					description: "Storage keys of existing property photos to remove",
+				}),
+			),
+			video: optional(videoInsert("property")),
+			removeVideo: optional(
+				booleanIndicator("whether to remove the existing property video"),
+			),
+		},
+		{ $id: "PropertyEditable" },
+	),
+	{ $id: "PropertyUpdateBody", title: "PropertyUpdateBody" },
+);
 export type PropertyUpdateBody = Infer<typeof propertyUpdateSchema>;
 
 export const propertySchema = t.Object(

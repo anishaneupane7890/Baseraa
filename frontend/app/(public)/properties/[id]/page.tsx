@@ -12,10 +12,12 @@ import {
 	ChevronDown,
 	ExternalLink,
 	ImageOff,
+	Lock,
 	LogIn,
 	MapPin,
 	Maximize2,
 	MessageSquare,
+	Pencil,
 	Video,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -139,8 +141,11 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 
 	const isLoggedIn = user.isLoggedIn();
 	const isOwner = isLoggedIn && user.id === property.seller.id;
+	const canEditProperty =
+		(isOwner || user.isAdmin()) && (property.status === "available" || user.isAdmin());
 	const canTransact = isLoggedIn && !isOwner && property.status === "available";
 	const mortgageHref = `/mortgage?propertyId=${property.id}`;
+	const editHref = `/properties/${property.id}/edit`;
 
 	return (
 		<div className="flex flex-col gap-6 pb-24 lg:pb-0">
@@ -531,10 +536,23 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 									</Link>
 								</div>
 							) : isOwner ? (
-								<div className="flex flex-col gap-2 rounded-lg border border-border/80 bg-background/60 p-3.5 text-center">
+								<div className="flex flex-col gap-2.5 rounded-lg border border-border/80 bg-background/60 p-3.5 text-center">
 									<p className="text-xs text-muted-foreground">
 										You are the seller of this listing.
 									</p>
+									{canEditProperty ? (
+										<Link
+											href={editHref}
+											className="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+											<Pencil className="size-3.5" aria-hidden="true" />
+											<span>Edit Property</span>
+										</Link>
+									) : (
+										<span className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-muted/50 px-3 py-1.5 text-xs font-medium text-muted-foreground">
+											<Lock className="size-3.5" aria-hidden="true" />
+											Editing locked ({property.status})
+										</span>
+									)}
 									<Link
 										href="/dashboard/seller"
 										className="text-xs font-semibold text-primary hover:underline">
@@ -678,6 +696,14 @@ export default async function PropertyDetailsPage({ params }: PropertyDetailsPag
 							<Calculator className="size-3.5 text-primary" aria-hidden="true" />
 							<span>EMI</span>
 						</Link>
+						{canEditProperty && (
+							<Link
+								href={editHref}
+								className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-primary px-3.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+								<Pencil className="size-3.5" aria-hidden="true" />
+								<span>Edit</span>
+							</Link>
+						)}
 						{!isLoggedIn && (
 							<Link
 								href="/login"

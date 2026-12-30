@@ -6,7 +6,6 @@ import { authPlugin } from "@/route-macros/auth-macro";
 
 import { getDetails } from "../open_api_helper";
 import { OwnershipTransferService } from "../ownership_transfers/service";
-import { PropertyService } from "../properties/service";
 import { SellerService } from "./service";
 
 const openApiDetails = getDetails("seller");
@@ -52,7 +51,6 @@ export const sellerRoutes = new Elysia({
 			response: {
 				200: "Property",
 			},
-			parse: PropertyService.bodyParseMethod,
 		},
 	)
 	.get(

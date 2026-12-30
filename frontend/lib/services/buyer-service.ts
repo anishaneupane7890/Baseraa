@@ -1,6 +1,10 @@
 import { getEden } from "@api/client";
 import { emptySearchData } from "@consts";
+import { zWishlistSearchFilter } from "@models";
+import { normalizeSearchFilters, type SearchParamsInput } from "@utils/url-helper";
 import { cache } from "react";
+
+import type { DashboardListResult } from "./seller-service";
 
 export const BuyerService = {
 	async listWishlists(searchFilters: WishlistSearchFilter) {
@@ -75,49 +79,78 @@ export const BuyerService = {
 	},
 };
 
-export const fetchBuyerWishlists = cache(async (searchFilters: WishlistSearchFilter) => {
-	const { data, error } = await BuyerService.listWishlists(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching buyer wishlists:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export async function normalizeWishlistSearchFilters(
+	searchParamsInput: SearchParamsInput,
+): Promise<WishlistSearchFilter> {
+	const parsed = await normalizeSearchFilters(searchParamsInput, zWishlistSearchFilter);
+	return {
+		page: Math.max(1, parsed.page),
+		limit: parsed.limit,
+		searchQuery: parsed.searchQuery ?? undefined,
+	};
+}
 
-export const fetchBuyerReservations = cache(
-	async (searchFilters: BookingReservationSearchFilter) => {
-		const { data, error } = await BuyerService.listReservations(searchFilters);
+export const fetchBuyerWishlists = cache(
+	async (
+		searchFilters: WishlistSearchFilter,
+	): Promise<DashboardListResult<WishlistSearchResult>> => {
+		const { data, error } = await BuyerService.listWishlists(searchFilters);
 		if (error || !data) {
-			console.error("Error when fetching buyer reservations:", error);
-			return emptySearchData;
+			console.error("Error when fetching buyer wishlists:", error);
+			return { ...emptySearchData, data: [], hasError: true };
 		}
-		return data;
+		return { ...data, hasError: false };
 	},
 );
 
-export const fetchBuyerBookings = cache(async (searchFilters: PropertyBookingSearchFilter) => {
-	const { data, error } = await BuyerService.listBookings(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching buyer bookings:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchBuyerReservations = cache(
+	async (
+		searchFilters: BookingReservationSearchFilter,
+	): Promise<DashboardListResult<BookingReservationSearchResult>> => {
+		const { data, error } = await BuyerService.listReservations(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching buyer reservations:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
 
-export const fetchBuyerTransfers = cache(async (searchFilters: OwnershipTransferSearchFilter) => {
-	const { data, error } = await BuyerService.listTransfers(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching buyer transfers:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchBuyerBookings = cache(
+	async (
+		searchFilters: PropertyBookingSearchFilter,
+	): Promise<DashboardListResult<PropertyBookingSearchResult>> => {
+		const { data, error } = await BuyerService.listBookings(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching buyer bookings:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
 
-export const fetchBuyerAppointments = cache(async (searchFilters: AppointmentSearchFilter) => {
-	const { data, error } = await BuyerService.listAppointments(searchFilters);
-	if (error || !data) {
-		console.error("Error when fetching buyer appointments:", error);
-		return emptySearchData;
-	}
-	return data;
-});
+export const fetchBuyerTransfers = cache(
+	async (
+		searchFilters: OwnershipTransferSearchFilter,
+	): Promise<DashboardListResult<OwnershipTransferSearchResult>> => {
+		const { data, error } = await BuyerService.listTransfers(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching buyer transfers:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);
+
+export const fetchBuyerAppointments = cache(
+	async (
+		searchFilters: AppointmentSearchFilter,
+	): Promise<DashboardListResult<AppointmentSearchResult>> => {
+		const { data, error } = await BuyerService.listAppointments(searchFilters);
+		if (error || !data) {
+			console.error("Error when fetching buyer appointments:", error);
+			return { ...emptySearchData, data: [], hasError: true };
+		}
+		return { ...data, hasError: false };
+	},
+);

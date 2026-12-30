@@ -6,5 +6,5 @@
 	"schemasFolder": "./database/tables",
 	"dbFilePath": "./database/db.ts",
 	"schemaImportPath": "./database/tables",
-	"$schema": "orm/bridge-config.schema.json"
+	"$schema": "orm\\bridge-config.schema.json"
 }

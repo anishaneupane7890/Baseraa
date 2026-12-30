@@ -60,7 +60,7 @@ export const zAuthUser = z.object({
 	role: z.string(),
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
-	whatsappNumber: z.string(),
+	whatsappNumber: z.string().nullish().default(null),
 });
 
 /**
@@ -156,7 +156,7 @@ export const zSignupBody = z.object({
 	email: z.email(),
 	password: z.string().min(6).max(100),
 	image: z.file().optional(),
-	whatsappNumber: z.string(),
+	whatsappNumber: z.string().nullish().default(null),
 });
 
 /**
@@ -247,8 +247,8 @@ export const zPaginationMeta = z.object({
 	limit: z.coerce.number<number>().gte(0).default(20),
 	totalPages: z.coerce.number<number>().default(1),
 	totalItems: z.coerce.number<number>(),
-	hasPreviousPage: z.boolean(),
-	hasNextPage: z.boolean(),
+	hasPreviousPage: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
+	hasNextPage: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 });
 
 export const zLatitude = z.coerce.number<number>().gte(-90).lte(90);
@@ -285,17 +285,17 @@ export const zUserProfile = z.object({
 });
 
 export const zDeleteResponse = z.object({
-	success: z.boolean(),
+	success: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	message: z.string(),
 });
 
 export const zSuccessResponse = z.object({
-	success: z.boolean(),
+	success: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	message: z.string(),
 });
 
 export const zAdminApproval = z.object({
-	isApproved: z.boolean(),
+	isApproved: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	reason: z.string(),
 });
 
@@ -303,47 +303,57 @@ export const zAdminApproval = z.object({
  * Result of toggling a like on an item
  */
 export const zToggleLikeResponse = z.object({
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	newLikes: z.coerce.number<number>(),
 });
 
-export const zAreaMeasure = z
-	.enum(["kattha", "meter", "acre", "sq_ft", "sq_m", "ropani", "aana", "dhur"])
-	.default("kattha");
+export const zAreaMeasure = z.enum([
+	"kattha",
+	"meter",
+	"acre",
+	"sq_ft",
+	"sq_m",
+	"ropani",
+	"aana",
+	"dhur",
+]);
 
-export const zPropertyCategory = z.enum(["home", "land", "apartment"]).default("home");
+export const zPropertyCategory = z.enum(["home", "land", "apartment"]);
 
-export const zListingType = z.enum(["sale", "rent"]).default("sale");
+export const zListingType = z.enum(["sale", "rent"]);
 
-export const zRentInterval = z.enum(["monthly", "yearly"]).default("monthly");
+export const zRentInterval = z.enum(["monthly", "yearly"]);
 
-export const zModerationStatus = z.enum(["pending", "approved", "rejected"]).default("pending");
+export const zModerationStatus = z.enum(["pending", "approved", "rejected"]);
 
-export const zPropertyStatus = z.enum(["available", "booked", "sold"]).default("available");
+export const zPropertyStatus = z.enum(["available", "booked", "sold"]);
 
-export const zAppointmentStatus = z
-	.enum(["pending", "approved", "rejected", "cancelled"])
-	.default("pending");
+export const zAppointmentStatus = z.enum(["pending", "approved", "rejected", "cancelled"]);
 
-export const zEscrowTransferStatus = z
-	.enum(["pending", "verified", "failed", "refunded"])
-	.default("pending");
+export const zEscrowTransferStatus = z.enum(["pending", "verified", "failed", "refunded"]);
 
-export const zSellerDecisionStatus = z.enum(["pending", "approved", "rejected"]).default("pending");
+export const zSellerDecisionStatus = z.enum(["pending", "approved", "rejected"]);
 
-export const zEscrowDealStatus = z
-	.enum(["active", "completed", "rejected", "expired", "cancelled"])
-	.default("active");
+export const zEscrowDealStatus = z.enum([
+	"active",
+	"completed",
+	"rejected",
+	"expired",
+	"cancelled",
+]);
 
-export const zDownPaymentMode = z.enum(["percent", "amount"]).default("percent");
+export const zDownPaymentMode = z.enum(["percent", "amount"]);
 
-export const zBlogCategory = z
-	.enum(["market_trends", "property_deals", "buyer_guides", "financing"])
-	.default("market_trends");
+export const zBlogCategory = z.enum([
+	"market_trends",
+	"property_deals",
+	"buyer_guides",
+	"financing",
+]);
 
-export const zBlogStatus = z.enum(["draft", "published"]).default("draft");
+export const zBlogStatus = z.enum(["draft", "published"]);
 
-export const zBookingStatus = z.enum(["reserved", "booked", "cancelled"]).default("reserved");
+export const zBookingStatus = z.enum(["reserved", "booked", "cancelled"]);
 
 /**
  * The payload to give when commenting on a property, give parentId for replies
@@ -375,7 +385,7 @@ export const zPropertyComment = z.object({
 	parentId: z.uuid().nullish().default(null),
 	body: z.string().min(1),
 	totalLikes: z.coerce.number<number>(),
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	author: zUserProfile,
 });
 
@@ -398,7 +408,7 @@ export const zPropertyCommentDetails = z.object({
 	parentId: z.uuid().nullish().default(null),
 	body: z.string().min(1),
 	totalLikes: z.coerce.number<number>(),
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	author: zUserProfile,
 	replies: zPropertyCommentList,
 });
@@ -423,12 +433,12 @@ export const zPropertyCommentDetailsSearchResult = z.object({
 /**
  * The field to search the PropertyComment by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zPropertyCommentSearchField = z.enum(["body"]).default("body");
+export const zPropertyCommentSearchField = z.enum(["body"]);
 
 /**
  * The field to sort the PropertyComment by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zPropertyCommentSortField = z.enum(["created_at"]).default("created_at");
+export const zPropertyCommentSortField = z.enum(["created_at"]);
 
 /**
  * PropertyCommentSearchFilter
@@ -439,7 +449,7 @@ export const zPropertyCommentSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyCommentSearchField.nullish(),
 	SortField: zPropertyCommentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -449,7 +459,7 @@ export const zPropertyCommentSearchFilter = z.object({
  * Result of toggling a like on an item
  */
 export const zPropertyCommentLikeResponse = z.object({
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	newLikes: z.coerce.number<number>(),
 });
 
@@ -502,7 +512,7 @@ export const zPropertyInsertBody = z.object({
 /**
  * PropertyUpdateBody
  *
- * Model for updating a Property entity, all fields are optional
+ * Model for updating a PropertyEditable entity, all fields are optional
  */
 export const zPropertyUpdateBody = z.object({
 	title: z.string().min(3).max(160).optional(),
@@ -543,9 +553,11 @@ export const zPropertyUpdateBody = z.object({
 				]),
 		)
 		.max(10, "Maximum 10 photos allowed")
-		.min(5, "At least 5 photos are required")
+		.min(1, "At least 1 photos are required")
 		.optional(),
+	removedPhotos: z.union([z.array(z.string().min(1)), z.string().min(1)]).nullish(),
 	video: z.file().nullish(),
+	removeVideo: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -580,7 +592,7 @@ export const zProperty = z.object({
 	video: z.string().nullish().default(null),
 	deletedAt: z.iso.datetime().nullish().default(null),
 	commentsCount: z.coerce.number<number>(),
-	isWishlisted: z.boolean(),
+	isWishlisted: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	seller: zUserProfile,
 });
 
@@ -623,7 +635,7 @@ export const zPropertyDetails = z.object({
 	video: z.string().nullish().default(null),
 	deletedAt: z.iso.datetime().nullish().default(null),
 	commentsCount: z.coerce.number<number>(),
-	isWishlisted: z.boolean(),
+	isWishlisted: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	seller: zUserProfile,
 	comments: zPropertyCommentDetailsList,
 });
@@ -641,14 +653,18 @@ export const zPropertySearchResult = z.object({
 /**
  * The field to search the Property by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zPropertySearchField = z
-	.enum(["title", "description", "addressLine", "locality", "city"])
-	.default("title");
+export const zPropertySearchField = z.enum([
+	"title",
+	"description",
+	"addressLine",
+	"locality",
+	"city",
+]);
 
 /**
  * The field to sort the Property by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zPropertySortField = z.enum(["created_at", "price", "title"]).default("created_at");
+export const zPropertySortField = z.enum(["created_at", "price", "title"]);
 
 /**
  * PropertySearchFilter
@@ -659,7 +675,7 @@ export const zPropertySearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertySearchField.nullish(),
 	SortField: zPropertySortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -732,12 +748,12 @@ export const zWishlistSearchResult = z.object({
 /**
  * The field to search the Wishlist by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zWishlistSearchField = z.enum(["propertyId"]).default("propertyId");
+export const zWishlistSearchField = z.enum(["propertyId"]);
 
 /**
  * The field to sort the Wishlist by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zWishlistSortField = z.enum(["created_at"]).default("created_at");
+export const zWishlistSortField = z.enum(["created_at"]);
 
 /**
  * WishlistSearchFilter
@@ -748,7 +764,7 @@ export const zWishlistSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zWishlistSearchField.nullish(),
 	SortField: zWishlistSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -758,7 +774,7 @@ export const zWishlistSearchFilter = z.object({
  * Result of toggling a property in the user's wishlist
  */
 export const zWishlistToggleResponse = z.object({
-	isWishlisted: z.boolean(),
+	isWishlisted: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 });
 
 /**
@@ -770,7 +786,7 @@ export const zBlogPostInsertBody = z.object({
 	category: zBlogCategory.nullish(),
 	excerpt: z.string().max(500).nullish().default(null),
 	readTimeMinutes: z.coerce.number<number>().gte(0).nullish().default(null),
-	isFeatured: z.boolean().nullish(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	status: zBlogStatus.nullish(),
 	images: z
 		.array(
@@ -806,7 +822,7 @@ export const zBlogPostUpdateBody = z.object({
 	category: zBlogCategory.nullish(),
 	excerpt: z.string().max(500).nullish().default(null),
 	readTimeMinutes: z.coerce.number<number>().gte(0).nullish().default(null),
-	isFeatured: z.boolean().nullish(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	status: zBlogStatus.nullish(),
 	images: z
 		.array(
@@ -844,12 +860,12 @@ export const zBlogPost = z.object({
 	category: zBlogCategory,
 	excerpt: z.string(),
 	readTimeMinutes: z.coerce.number<number>().gte(0),
-	isFeatured: z.boolean(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	status: zBlogStatus,
 	publishedAt: z.iso.datetime().nullish().default(null),
 	images: z.array(z.string()),
 	likesCount: z.coerce.number<number>(),
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	author: zUserProfile,
 });
 
@@ -873,12 +889,12 @@ export const zBlogPostDetails = z.object({
 	category: zBlogCategory,
 	excerpt: z.string(),
 	readTimeMinutes: z.coerce.number<number>().gte(0),
-	isFeatured: z.boolean(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	status: zBlogStatus,
 	publishedAt: z.iso.datetime().nullish().default(null),
 	images: z.array(z.string()),
 	likesCount: z.coerce.number<number>(),
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	author: zUserProfile,
 });
 
@@ -895,12 +911,12 @@ export const zBlogPostSearchResult = z.object({
 /**
  * The field to search the BlogPost by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zBlogPostSearchField = z.enum(["title", "content"]).default("title");
+export const zBlogPostSearchField = z.enum(["title", "content"]);
 
 /**
  * The field to sort the BlogPost by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zBlogPostSortField = z.enum(["created_at", "title"]).default("created_at");
+export const zBlogPostSortField = z.enum(["created_at", "title"]);
 
 /**
  * BlogPostSearchFilter
@@ -911,20 +927,20 @@ export const zBlogPostSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBlogPostSearchField.nullish(),
 	SortField: zBlogPostSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	category: zBlogCategory.nullish(),
 	status: zBlogStatus.nullish(),
-	isFeatured: z.boolean().nullish(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
  * Result of toggling a like on an item
  */
 export const zBlogPostLikeResponse = z.object({
-	isLiked: z.boolean(),
+	isLiked: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	newLikes: z.coerce.number<number>(),
 });
 
@@ -1003,14 +1019,12 @@ export const zBookingReservationSearchResult = z.object({
 /**
  * The field to search the BookingReservation by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zBookingReservationSearchField = z.enum(["propertyId"]).default("propertyId");
+export const zBookingReservationSearchField = z.enum(["propertyId"]);
 
 /**
  * The field to sort the BookingReservation by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zBookingReservationSortField = z
-	.enum(["created_at", "proposed_meeting_time"])
-	.default("created_at");
+export const zBookingReservationSortField = z.enum(["created_at", "proposed_meeting_time"]);
 
 /**
  * BookingReservationSearchFilter
@@ -1021,7 +1035,7 @@ export const zBookingReservationSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBookingReservationSearchField.nullish(),
 	SortField: zBookingReservationSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1063,7 +1077,7 @@ export const zPropertyBooking = z.object({
 	reservationId: z.uuid().nullish().default(null),
 	amountPaid: z.coerce.number<number>().gte(0),
 	paymentReference: z.string().max(120).nullish().default(null),
-	cancelRequested: z.boolean(),
+	cancelRequested: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	cancelRequestedAt: z.iso.datetime().nullish().default(null),
 	cancelReason: z.string().nullish().default(null),
 	cancelledAt: z.iso.datetime().nullish().default(null),
@@ -1090,7 +1104,7 @@ export const zPropertyBookingDetails = z.object({
 	reservationId: z.uuid().nullish().default(null),
 	amountPaid: z.coerce.number<number>().gte(0),
 	paymentReference: z.string().max(120).nullish().default(null),
-	cancelRequested: z.boolean(),
+	cancelRequested: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	cancelRequestedAt: z.iso.datetime().nullish().default(null),
 	cancelReason: z.string().nullish().default(null),
 	cancelledAt: z.iso.datetime().nullish().default(null),
@@ -1112,14 +1126,12 @@ export const zPropertyBookingSearchResult = z.object({
 /**
  * The field to search the PropertyBooking by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zPropertyBookingSearchField = z.enum(["paymentReference"]).default("paymentReference");
+export const zPropertyBookingSearchField = z.enum(["paymentReference"]);
 
 /**
  * The field to sort the PropertyBooking by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zPropertyBookingSortField = z
-	.enum(["created_at", "amount_paid"])
-	.default("created_at");
+export const zPropertyBookingSortField = z.enum(["created_at", "amount_paid"]);
 
 /**
  * PropertyBookingSearchFilter
@@ -1130,7 +1142,7 @@ export const zPropertyBookingSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyBookingSearchField.nullish(),
 	SortField: zPropertyBookingSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1179,7 +1191,7 @@ export const zOwnershipTransferInsertBody = z.object({
  * Payload to update seller verification, buyer verification, or payout release
  */
 export const zOwnershipTransferUpdateBody = z.object({
-	sellerVerified: z.boolean().nullish(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	sellerProofImages: z
 		.array(
 			z
@@ -1202,9 +1214,9 @@ export const zOwnershipTransferUpdateBody = z.object({
 		.min(0, "At least 0 sellerProofImages are required")
 		.nullish(),
 	sellerNote: z.string().max(2000).nullish().default(null),
-	buyerVerified: z.boolean().nullish(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	buyerNote: z.string().max(2000).nullish().default(null),
-	payoutReleased: z.boolean().nullish(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	payoutReference: z.string().max(120).nullish().default(null),
 });
 
@@ -1216,7 +1228,7 @@ export const zOwnershipTransfer = z.object({
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
 	bookingId: z.uuid(),
-	sellerVerified: z.boolean(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	sellerVerifiedAt: z.iso.datetime().nullish().default(null),
 	sellerProofImages: z.array(z.string()),
 	sellerNote: z.string().nullish().default(null),
@@ -1224,10 +1236,10 @@ export const zOwnershipTransfer = z.object({
 	adminReviewedAt: z.iso.datetime().nullish().default(null),
 	adminReviewedBy: z.uuid().nullish().default(null),
 	adminNote: z.string().nullish().default(null),
-	buyerVerified: z.boolean(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	buyerVerifiedAt: z.iso.datetime().nullish().default(null),
 	buyerNote: z.string().nullish().default(null),
-	payoutReleased: z.boolean(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	payoutReleasedAt: z.iso.datetime().nullish().default(null),
 	payoutReleasedBy: z.uuid().nullish().default(null),
 	payoutReference: z.string().nullish().default(null),
@@ -1251,7 +1263,7 @@ export const zOwnershipTransferDetails = z.object({
 	createdAt: z.iso.datetime(),
 	updatedAt: z.iso.datetime(),
 	bookingId: z.uuid(),
-	sellerVerified: z.boolean(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	sellerVerifiedAt: z.iso.datetime().nullish().default(null),
 	sellerProofImages: z.array(z.string()),
 	sellerNote: z.string().nullish().default(null),
@@ -1259,10 +1271,10 @@ export const zOwnershipTransferDetails = z.object({
 	adminReviewedAt: z.iso.datetime().nullish().default(null),
 	adminReviewedBy: z.uuid().nullish().default(null),
 	adminNote: z.string().nullish().default(null),
-	buyerVerified: z.boolean(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	buyerVerifiedAt: z.iso.datetime().nullish().default(null),
 	buyerNote: z.string().nullish().default(null),
-	payoutReleased: z.boolean(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	payoutReleasedAt: z.iso.datetime().nullish().default(null),
 	payoutReleasedBy: z.uuid().nullish().default(null),
 	payoutReference: z.string().nullish().default(null),
@@ -1284,14 +1296,12 @@ export const zOwnershipTransferSearchResult = z.object({
 /**
  * The field to search the OwnershipTransfer by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zOwnershipTransferSearchField = z.enum(["payoutReference"]).default("payoutReference");
+export const zOwnershipTransferSearchField = z.enum(["payoutReference"]);
 
 /**
  * The field to sort the OwnershipTransfer by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zOwnershipTransferSortField = z
-	.enum(["created_at", "payout_released_at"])
-	.default("created_at");
+export const zOwnershipTransferSortField = z.enum(["created_at", "payout_released_at"]);
 
 /**
  * OwnershipTransferSearchFilter
@@ -1302,14 +1312,14 @@ export const zOwnershipTransferSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zOwnershipTransferSearchField.nullish(),
 	SortField: zOwnershipTransferSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
-	sellerVerified: z.boolean().nullish(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	adminStatus: zModerationStatus.nullish(),
-	buyerVerified: z.boolean().nullish(),
-	payoutReleased: z.boolean().nullish(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -1420,16 +1430,12 @@ export const zAppointmentSearchResult = z.object({
 /**
  * The field to search the Appointment by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zAppointmentSearchField = z
-	.enum(["requesterName", "requesterContact", "note"])
-	.default("requesterName");
+export const zAppointmentSearchField = z.enum(["requesterName", "requesterContact", "note"]);
 
 /**
  * The field to sort the Appointment by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zAppointmentSortField = z
-	.enum(["created_at", "updated_at", "decided_at"])
-	.default("created_at");
+export const zAppointmentSortField = z.enum(["created_at", "updated_at", "decided_at"]);
 
 /**
  * AppointmentSearchFilter
@@ -1440,7 +1446,7 @@ export const zAppointmentSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAppointmentSearchField.nullish(),
 	SortField: zAppointmentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1498,11 +1504,11 @@ export const zAdminUser = z.object({
 	updatedAt: z.iso.datetime(),
 	name: z.string(),
 	email: z.string(),
-	emailVerified: z.boolean(),
+	emailVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	image: z.string().nullish().default(null),
 	whatsappNumber: z.string().nullish().default(null),
 	role: z.string(),
-	banned: z.boolean().nullish(),
+	banned: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	banReason: z.string().nullish().default(null),
 	banExpires: z.iso.datetime().nullish().default(null),
 });
@@ -1520,12 +1526,12 @@ export const zAdminUserSearchResult = z.object({
 /**
  * The field to search the AdminUser by, if given the result will be filtered according to this field, if not given all possible fields will be searched
  */
-export const zAdminUserSearchField = z.enum(["name", "email"]).default("name");
+export const zAdminUserSearchField = z.enum(["name", "email"]);
 
 /**
  * The field to sort the AdminUser by, if given the result will be ordered according to this field, either ascending or descending
  */
-export const zAdminUserSortField = z.enum(["created_at", "name", "email"]).default("created_at");
+export const zAdminUserSortField = z.enum(["created_at", "name", "email"]);
 
 /**
  * AdminUserSearchFilter
@@ -1536,19 +1542,19 @@ export const zAdminUserSearchFilter = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAdminUserSearchField.nullish(),
 	SortField: zAdminUserSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	role: zAdminUserRole.nullish(),
-	banned: z.boolean().nullish(),
+	banned: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
  * Payload to ban or unban a user
  */
 export const zAdminBanUserBody = z.object({
-	banned: z.boolean(),
+	banned: z.union([z.boolean(), z.string(), z.coerce.number<number>()]),
 	banReason: z.string().max(500).nullish().default(null),
 	banExpires: z.iso.datetime().nullish().default(null),
 });
@@ -1666,7 +1672,7 @@ export const zSearchPropertiesQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertySearchField.nullish(),
 	SortField: zPropertySortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1714,7 +1720,7 @@ export const zGetPropertiesByIdPath = z.object({
 export const zGetPropertiesByIdResponse = zPropertyDetails;
 
 /**
- * Model for updating a Property entity, all fields are optional
+ * Model for updating a PropertyEditable entity, all fields are optional
  */
 export const zUpdatePropertiesBody = zPropertyUpdateBody;
 
@@ -1731,7 +1737,7 @@ export const zSearchPropertyCommentsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyCommentSearchField.nullish(),
 	SortField: zPropertyCommentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1797,13 +1803,13 @@ export const zSearchBlogPostsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBlogPostSearchField.nullish(),
 	SortField: zBlogPostSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	category: zBlogCategory.nullish(),
 	status: zBlogStatus.nullish(),
-	isFeatured: z.boolean().nullish(),
+	isFeatured: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -1866,7 +1872,7 @@ export const zSearchWishlistsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zWishlistSearchField.nullish(),
 	SortField: zWishlistSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1890,7 +1896,7 @@ export const zSearchBookingReservationsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBookingReservationSearchField.nullish(),
 	SortField: zBookingReservationSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -1958,7 +1964,7 @@ export const zSearchPropertyBookingsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyBookingSearchField.nullish(),
 	SortField: zPropertyBookingSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2025,14 +2031,14 @@ export const zSearchOwnershipTransfersQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zOwnershipTransferSearchField.nullish(),
 	SortField: zOwnershipTransferSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
-	sellerVerified: z.boolean().nullish(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	adminStatus: zModerationStatus.nullish(),
-	buyerVerified: z.boolean().nullish(),
-	payoutReleased: z.boolean().nullish(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -2114,7 +2120,7 @@ export const zSearchAppointmentsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAppointmentSearchField.nullish(),
 	SortField: zAppointmentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2188,12 +2194,12 @@ export const zListAdminUsersQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAdminUserSearchField.nullish(),
 	SortField: zAdminUserSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
 	role: zAdminUserRole.nullish(),
-	banned: z.boolean().nullish(),
+	banned: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -2233,7 +2239,7 @@ export const zBuyerListWishlistsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zWishlistSearchField.nullish(),
 	SortField: zWishlistSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2248,7 +2254,7 @@ export const zBuyerListReservationsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBookingReservationSearchField.nullish(),
 	SortField: zBookingReservationSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2265,7 +2271,7 @@ export const zBuyerListBookingsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyBookingSearchField.nullish(),
 	SortField: zPropertyBookingSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2281,14 +2287,14 @@ export const zBuyerListTransfersQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zOwnershipTransferSearchField.nullish(),
 	SortField: zOwnershipTransferSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
-	sellerVerified: z.boolean().nullish(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	adminStatus: zModerationStatus.nullish(),
-	buyerVerified: z.boolean().nullish(),
-	payoutReleased: z.boolean().nullish(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -2337,7 +2343,7 @@ export const zBuyerListAppointmentsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAppointmentSearchField.nullish(),
 	SortField: zAppointmentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2364,7 +2370,7 @@ export const zSellerListPropertiesQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertySearchField.nullish(),
 	SortField: zPropertySortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2384,7 +2390,7 @@ export const zSellerListPropertiesQuery = z.object({
 export const zSellerListPropertiesResponse = zPropertySearchResult;
 
 /**
- * Model for updating a Property entity, all fields are optional
+ * Model for updating a PropertyEditable entity, all fields are optional
  */
 export const zSellerUpdatePropertyBody = zPropertyUpdateBody;
 
@@ -2401,7 +2407,7 @@ export const zSellerListReservationsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zBookingReservationSearchField.nullish(),
 	SortField: zBookingReservationSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2418,7 +2424,7 @@ export const zSellerListBookingsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zPropertyBookingSearchField.nullish(),
 	SortField: zPropertyBookingSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
@@ -2434,14 +2440,14 @@ export const zSellerListTransfersQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zOwnershipTransferSearchField.nullish(),
 	SortField: zOwnershipTransferSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),
-	sellerVerified: z.boolean().nullish(),
+	sellerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 	adminStatus: zModerationStatus.nullish(),
-	buyerVerified: z.boolean().nullish(),
-	payoutReleased: z.boolean().nullish(),
+	buyerVerified: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
+	payoutReleased: z.union([z.boolean(), z.string(), z.coerce.number<number>()]).nullish(),
 });
 
 /**
@@ -2463,7 +2469,7 @@ export const zSellerListAppointmentsQuery = z.object({
 	searchQuery: z.string().nullish().default(null),
 	searchField: zAppointmentSearchField.nullish(),
 	SortField: zAppointmentSortField.nullish(),
-	orderByDirection: z.enum(["ascending", "descending"]).optional().default("ascending"),
+	orderByDirection: z.enum(["ascending", "descending"]).optional(),
 	timeRange: zTstzRange.nullish(),
 	page: z.coerce.number<number>().gte(0).default(1),
 	limit: z.coerce.number<number>().gte(0).default(20),

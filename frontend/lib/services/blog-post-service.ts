@@ -52,9 +52,9 @@ export const BlogPostsService = {
 	},
 };
 
-export const blogCategoryOptions = zBlogCategory.unwrap().options;
-export const blogPostSearchFieldOptions = zBlogPostSearchField.unwrap().options;
-export const blogPostOrderByOptions = zBlogPostSortField.unwrap().options;
+export const blogCategoryOptions = zBlogCategory.options;
+export const blogPostSearchFieldOptions = zBlogPostSearchField.options;
+export const blogPostOrderByOptions = zBlogPostSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

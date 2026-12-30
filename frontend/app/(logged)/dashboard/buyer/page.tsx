@@ -3,18 +3,30 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
-import {
-	BuyerAppointmentsSection,
-	BuyerBookingsSection,
-	BuyerReservationsSection,
-	BuyerTransfersSection,
-	BuyerWishlistsSection,
-} from "@/components/dashboard/buyer/buyer-sections";
+import { BuyerAppointmentsSection } from "@/components/dashboard/buyer/buyer-appointments-section";
+import { BuyerBookingsSection } from "@/components/dashboard/buyer/buyer-bookings-section";
+import { BuyerReservationsSection } from "@/components/dashboard/buyer/buyer-reservations-section";
+import { BuyerTransfersSection } from "@/components/dashboard/buyer/buyer-transfers-section";
+import { BuyerWishlistsSection } from "@/components/dashboard/buyer/buyer-wishlists-section";
 import {
 	DashboardSectionSkeleton,
 	DashboardTabs,
 	type DashboardTabItem,
 } from "@/components/dashboard/dashboard-tabs";
+import {
+	fetchBuyerAppointments,
+	fetchBuyerBookings,
+	fetchBuyerReservations,
+	fetchBuyerTransfers,
+	fetchBuyerWishlists,
+	normalizeWishlistSearchFilters,
+} from "@/lib/services/buyer-service";
+import {
+	normalizeAppointmentSearchFilters,
+	normalizeBookingSearchFilters,
+	normalizeReservationSearchFilters,
+	normalizeTransferSearchFilters,
+} from "@/lib/services/seller-service";
 
 export const metadata: Metadata = {
 	title: "Buyer Dashboard — Baseraa",
@@ -32,6 +44,8 @@ const VALID_TABS: readonly BuyerTab[] = [
 	"appointments",
 ];
 
+const COUNT_QUERY = { page: 1, limit: 1 } as const;
+
 function resolveBuyerTab(raw: string | string[] | undefined): BuyerTab {
 	const value = Array.isArray(raw) ? raw[0] : raw;
 	if (value && VALID_TABS.includes(value as BuyerTab)) {
@@ -40,21 +54,77 @@ function resolveBuyerTab(raw: string | string[] | undefined): BuyerTab {
 	return "wishlists";
 }
 
-const BUYER_TABS: DashboardTabItem[] = [
-	{ id: "wishlists", label: "Wishlists", href: "/dashboard/buyer?tab=wishlists" },
-	{ id: "reservations", label: "Reservations", href: "/dashboard/buyer?tab=reservations" },
-	{ id: "bookings", label: "Bookings", href: "/dashboard/buyer?tab=bookings" },
-	{ id: "transfers", label: "Transfers", href: "/dashboard/buyer?tab=transfers" },
-	{ id: "appointments", label: "Appointments", href: "/dashboard/buyer?tab=appointments" },
-];
-
 export default async function BuyerDashboardPage({
 	searchParams,
 }: {
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-	const resolvedParams = await searchParams;
+	const [
+		resolvedParams,
+		wishlistsCount,
+		reservationsCount,
+		bookingsCount,
+		transfersCount,
+		appointmentsCount,
+	] = await Promise.all([
+		searchParams,
+		fetchBuyerWishlists(COUNT_QUERY),
+		fetchBuyerReservations(COUNT_QUERY),
+		fetchBuyerBookings(COUNT_QUERY),
+		fetchBuyerTransfers(COUNT_QUERY),
+		fetchBuyerAppointments(COUNT_QUERY),
+	]);
+
 	const activeTab = resolveBuyerTab(resolvedParams.tab);
+
+	const buyerTabs: DashboardTabItem[] = [
+		{
+			id: "wishlists",
+			label: "Wishlists",
+			href: "/dashboard/buyer?tab=wishlists",
+			count: wishlistsCount.hasError ? undefined : wishlistsCount.meta.totalItems,
+		},
+		{
+			id: "reservations",
+			label: "Reservations",
+			href: "/dashboard/buyer?tab=reservations",
+			count: reservationsCount.hasError ? undefined : reservationsCount.meta.totalItems,
+		},
+		{
+			id: "bookings",
+			label: "Bookings",
+			href: "/dashboard/buyer?tab=bookings",
+			count: bookingsCount.hasError ? undefined : bookingsCount.meta.totalItems,
+		},
+		{
+			id: "transfers",
+			label: "Transfers",
+			href: "/dashboard/buyer?tab=transfers",
+			count: transfersCount.hasError ? undefined : transfersCount.meta.totalItems,
+		},
+		{
+			id: "appointments",
+			label: "Appointments",
+			href: "/dashboard/buyer?tab=appointments",
+			count: appointmentsCount.hasError ? undefined : appointmentsCount.meta.totalItems,
+		},
+	];
+
+	const [
+		wishlistFilters,
+		reservationFilters,
+		bookingFilters,
+		transferFilters,
+		appointmentFilters,
+	] = await Promise.all([
+		activeTab === "wishlists" ? normalizeWishlistSearchFilters(resolvedParams) : null,
+		activeTab === "reservations" ? normalizeReservationSearchFilters(resolvedParams) : null,
+		activeTab === "bookings" ? normalizeBookingSearchFilters(resolvedParams) : null,
+		activeTab === "transfers" ? normalizeTransferSearchFilters(resolvedParams) : null,
+		activeTab === "appointments" ? normalizeAppointmentSearchFilters(resolvedParams) : null,
+	]);
+
+	const suspenseKey = `${activeTab}:${JSON.stringify(resolvedParams)}`;
 
 	return (
 		<div className="flex flex-col gap-6 py-4">
@@ -81,14 +151,24 @@ export default async function BuyerDashboardPage({
 				</Link>
 			</div>
 
-			<DashboardTabs tabs={BUYER_TABS} activeTab={activeTab} />
+			<DashboardTabs tabs={buyerTabs} activeTab={activeTab} />
 
-			<Suspense key={activeTab} fallback={<DashboardSectionSkeleton />}>
-				{activeTab === "wishlists" && <BuyerWishlistsSection />}
-				{activeTab === "reservations" && <BuyerReservationsSection />}
-				{activeTab === "bookings" && <BuyerBookingsSection />}
-				{activeTab === "transfers" && <BuyerTransfersSection />}
-				{activeTab === "appointments" && <BuyerAppointmentsSection />}
+			<Suspense key={suspenseKey} fallback={<DashboardSectionSkeleton />}>
+				{activeTab === "wishlists" && wishlistFilters && (
+					<BuyerWishlistsSection filters={wishlistFilters} />
+				)}
+				{activeTab === "reservations" && reservationFilters && (
+					<BuyerReservationsSection filters={reservationFilters} />
+				)}
+				{activeTab === "bookings" && bookingFilters && (
+					<BuyerBookingsSection filters={bookingFilters} />
+				)}
+				{activeTab === "transfers" && transferFilters && (
+					<BuyerTransfersSection filters={transferFilters} />
+				)}
+				{activeTab === "appointments" && appointmentFilters && (
+					<BuyerAppointmentsSection filters={appointmentFilters} />
+				)}
 			</Suspense>
 		</div>
 	);

@@ -43,6 +43,7 @@ export function buildOrderByFieldEnum<T extends EnumProps>(
 	const itemName = capitalize(options.itemName);
 	return t.UnionEnum(values, {
 		examples: values,
+		default: undefined,
 		...options,
 		description: `The field to sort the ${itemName} by, if given the result will be ordered according to this field, either ascending or descending`,
 		$id: `${itemName}SortField`,
@@ -53,6 +54,7 @@ export function buildSearchFieldEnum<T extends EnumProps>(values: T, options: Un
 	const itemName = capitalize(options.itemName);
 	return t.UnionEnum(values, {
 		examples: values,
+		default: undefined,
 		description: `The field to search the ${itemName} by, if given the result will be filtered according to this field, if not given all possible fields will be searched`,
 		$id: `${itemName}SearchField`,
 		...options,
@@ -75,7 +77,9 @@ export function buildSearchFilterSchema<
 
 			searchField: optional(Ref(props.searchFields)),
 			SortField: optional(Ref(props.orderByFields)),
-			orderByDirection: optional(t.UnionEnum(["ascending", "descending"] as const)),
+			orderByDirection: optional(
+				t.UnionEnum(["ascending", "descending"] as const, { default: undefined }),
+			),
 			timeRange: optional(Ref(tstzRangeSchema)),
 
 			...paginationRequestSchema.properties,

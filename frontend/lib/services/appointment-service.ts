@@ -55,8 +55,8 @@ export const AppointmentsService = {
 	},
 };
 
-export const appointmentSearchFieldOptions = zAppointmentSearchField.unwrap().options;
-export const appointmentOrderByOptions = zAppointmentSortField.unwrap().options;
+export const appointmentSearchFieldOptions = zAppointmentSearchField.options;
+export const appointmentOrderByOptions = zAppointmentSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

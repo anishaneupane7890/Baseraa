@@ -57,9 +57,9 @@ export const PropertiesService = {
 	},
 };
 
-export const propertyCategoryOptions = zPropertyCategory.unwrap().options;
-export const propertySearchFieldOptions = zPropertySearchField.unwrap().options;
-export const propertyOrderByOptions = zPropertySortField.unwrap().options;
+export const propertyCategoryOptions = zPropertyCategory.options;
+export const propertySearchFieldOptions = zPropertySearchField.options;
+export const propertyOrderByOptions = zPropertySortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

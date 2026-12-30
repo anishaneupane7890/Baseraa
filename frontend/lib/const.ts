@@ -18,7 +18,7 @@ export const emptySearchData = {
 		page: 1,
 		limit: 1,
 		totalPages: 1,
-		totalItems: 1,
+		totalItems: 0,
 		hasPreviousPage: false,
 		hasNextPage: false,
 	},

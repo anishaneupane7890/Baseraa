@@ -51,8 +51,8 @@ export const PropertyBookingsService = {
 	},
 };
 
-export const propertyBookingSearchFieldOptions = zPropertyBookingSearchField.unwrap().options;
-export const propertyBookingOrderByOptions = zPropertyBookingSortField.unwrap().options;
+export const propertyBookingSearchFieldOptions = zPropertyBookingSearchField.options;
+export const propertyBookingOrderByOptions = zPropertyBookingSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

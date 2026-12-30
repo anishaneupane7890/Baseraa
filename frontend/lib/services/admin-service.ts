@@ -36,8 +36,8 @@ export const AdminService = {
 	},
 };
 
-export const adminUserSearchFieldOptions = zAdminUserSearchField.unwrap().options;
-export const adminUserOrderByOptions = zAdminUserSortField.unwrap().options;
+export const adminUserSearchFieldOptions = zAdminUserSearchField.options;
+export const adminUserOrderByOptions = zAdminUserSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

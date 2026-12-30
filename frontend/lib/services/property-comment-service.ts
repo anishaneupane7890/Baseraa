@@ -51,8 +51,8 @@ export const PropertyCommentsService = {
 	},
 };
 
-export const propertyCommentSearchFieldOptions = zPropertyCommentSearchField.unwrap().options;
-export const propertyCommentOrderByOptions = zPropertyCommentSortField.unwrap().options;
+export const propertyCommentSearchFieldOptions = zPropertyCommentSearchField.options;
+export const propertyCommentOrderByOptions = zPropertyCommentSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 

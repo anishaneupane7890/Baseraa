@@ -22,8 +22,8 @@ export const WishlistsService = {
 	},
 };
 
-export const wishlistSearchFieldOptions = zWishlistSearchField.unwrap().options;
-export const wishlistOrderByOptions = zWishlistSortField.unwrap().options;
+export const wishlistSearchFieldOptions = zWishlistSearchField.options;
+export const wishlistOrderByOptions = zWishlistSortField.options;
 
 export { sortDirectionOptions } from "@consts";
 
